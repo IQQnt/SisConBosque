@@ -1,0 +1,512 @@
+% =====================================================================
+%  DocVision.tex
+%  Transcripción de DocVision.docx
+%
+%  Documento autónomo (no forma parte de main.tex). Se compila solo.
+%  Contenido conceptual sin cambios. Solo se corrigieron tres erratas
+%  evidentes: "automaticamente" -> "automáticamente",
+%  "Justificicación" -> "Justificación" y "de el" -> "del".
+% =====================================================================
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{babel}
+\babelprovide[import,main]{spanish}
+
+\usepackage{geometry}
+\geometry{letterpaper,left=4cm,right=3cm,top=3cm,bottom=3cm,headheight=15pt}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\tolerance=2000
+\usepackage{indentfirst}
+\usepackage{microtype}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.15}
+
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*,topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=*,topsep=4pt,itemsep=2pt,parsep=0pt}
+
+\usepackage{xcolor}
+\definecolor{azulacademico}{HTML}{1F3864}
+
+\usepackage{titlesec}
+\titleformat{\section}
+  {\normalfont\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}{\thesubsection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{3ex plus 1ex minus .2ex}{1ex plus .2ex}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+\captionsetup[figure]{textfont=it,justification=centering}
+\captionsetup[table]{justification=centering}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  showstringspaces=false,
+  tabsize=2
+}
+
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\figurename}{Figura}%
+}
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=azulacademico,
+  urlcolor=azulacademico,
+  citecolor=azulacademico,
+  pdftitle={Documento de Visión - Sistema Web de Registro de Pagos y Transparencia}
+}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Documento de Visión}\\[0.5em]
+  {\large\bfseries
+    Sistema Web de Registro de Pagos y Transparencia para el Condominio
+    de la Urbanización El Bosque\par}
+  \vspace{0.6em}
+  Versión: 1.0\\
+  Fecha: Noviembre 2026
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Introducción}
+
+\subsection{Propósito}
+
+Este documento define la visión, el alcance y las características de alto
+nivel del Sistema Web de Registro de Pagos y Transparencia, cuyo propósito
+es transformar la gestión administrativa y financiera del condominio de la
+Urbanización El Bosque, sustituyendo los procesos manuales actuales por una
+plataforma digital que garantice la trazabilidad de los pagos y la
+transparencia en el uso de los fondos.
+
+\subsection{Alcance}
+
+Esta visión aplica al desarrollo de un Producto Mínimo Viable (MVP) para la
+junta directiva de la Asociación de Vecinos (ASOBOSQUE) y los propietarios de
+las 535 viviendas de la urbanización. El sistema se enfocará en la gestión de
+cuotas ordinarias, la administración de recaudaciones extraordinarias, la
+generación de comprobantes digitales y la visualización del destino de los
+fondos (egresos). Las funcionalidades de control de asistencia del personal y
+otras problemáticas comunitarias quedan explícitamente fuera del alcance de
+esta versión.
+
+\subsection{Definiciones, Acrónimos y Abreviaciones}
+
+\begin{itemize}
+  \item \textbf{ASOBOSQUE:} Asociación de Vecinos de la Urbanización El Bosque.
+  \item \textbf{Cuota Ordinaria:} Pago mensual fijo que cada vivienda aporta
+        para cubrir los servicios esenciales (vigilancia, limpieza,
+        conservación).
+  \item \textbf{Recaudación Extraordinaria:} Pago único y temporal solicitado
+        por la junta directiva para cubrir una emergencia o un gasto no
+        presupuestado.
+  \item \textbf{Egreso:} Salida de fondos de la cuenta del condominio para
+        pagar a proveedores o personal de servicios.
+  \item \textbf{Recibo Digital:} Comprobante generado por el sistema que
+        certifica que un propietario ha realizado un pago.
+  \item \textbf{MVP (Producto Mínimo Viable):} Versión inicial del sistema con
+        las funcionalidades más críticas para demostrar su valor.
+  \item \textbf{Admin (Administrador):} Rol con acceso a las funciones críticas
+        del sistema, como la gestión de usuarios (crear, editar, eliminar), la
+        asignación de roles y la configuración general. No participa en la
+        operación financiera diaria.
+  \item \textbf{Tesorero:} Rol operativo encargado de la gestión financiera del
+        condominio: registro de pagos, generación de recibos, creación de
+        recaudaciones extraordinarias y registro de egresos. No tiene acceso a
+        la gestión de usuarios ni a la configuración del sistema.
+  \item \textbf{Propietario:} Rol de consulta. Accede a su información personal
+        de pagos, descarga sus recibos y visualiza el historial de transparencia
+        (ingresos vs. egresos). No modifica datos del sistema.
+\end{itemize}
+
+\subsection{Referencias}
+
+\begin{itemize}
+  \item Documento de Diagnóstico Situacional del proyecto (2026).
+  \item Matriz FODA y Estrategias Cruzadas (2026).
+  \item Plantilla de Documento de Visión de IBM Engineering Lifecycle
+        Management.
+\end{itemize}
+
+\subsection{Resumen del Documento}
+
+El documento se estructura en cuatro secciones adicionales: la Sección 2
+describe el problema y a los involucrados; la Sección 3 presenta las
+necesidades clave y las características del producto; la Sección 4 detalla las
+restricciones y los rangos de calidad; y la Sección 5 establece la precedencia
+y prioridad de las funcionalidades.
+
+% ---------------------------------------------------------------------
+\section{Posicionamiento}
+
+\subsection{Declaración del Problema}
+
+El problema de la gestión manual, opaca y centralizada del registro de pagos
+de condominio afecta a los 535 propietarios y a la junta directiva de la
+Urbanización El Bosque. El impacto del problema es una morosidad sostenida,
+una profunda desconfianza en la rendición de cuentas y una sobrecarga
+operativa para el tesorero, lo que pone en riesgo la continuidad de los
+servicios esenciales de la comunidad. Una solución exitosa incluiría un
+sistema digital que automatice el registro de pagos, genere comprobantes
+formales, permita a los residentes consultar su estado de cuenta y transparente
+el destino de los fondos recaudados.
+
+\subsection{Declaración de Posicionamiento del Producto}
+
+Para los propietarios y la junta directiva de la Urbanización El Bosque, que
+necesitan confiar en que sus aportes se gestionan de forma íntegra y
+eficiente. El Sistema Web de Registro de Pagos y Transparencia es una
+plataforma de gestión condominal que automatiza el cobro, emite comprobantes
+digitales y visibiliza el uso de los fondos, a diferencia del registro manual
+en Excel y los recibos manuscritos actuales, nuestro producto reduce la carga
+del tesorero, empodera al residente con información y fortalece la confianza
+en la organización comunitaria.
+
+% ---------------------------------------------------------------------
+\section{Descripción de los Involucrados y Usuarios}
+
+\subsection{Resumen de Involucrados}
+
+\begin{itemize}
+  \item \textbf{Junta Directiva de ASOBOSQUE:} Responsable de la administración
+        y la rendición de cuentas. Utilizará el sistema para gestionar pagos,
+        egresos y recaudaciones.
+  \item \textbf{Tesorero:} Usuario administrador principal. Registra pagos,
+        genera recibos y gestiona las finanzas. Es el principal beneficiario de
+        la automatización.
+  \item \textbf{Propietarios/Residentes:} Usuarios finales. Consultan su estado
+        de cuenta, descargan recibos y verifican el destino de los fondos.
+  \item \textbf{Equipo de Desarrollo:} Responsable de construir el sistema
+        siguiendo las directrices de OpenUP y la arquitectura por capas
+        definida.
+\end{itemize}
+
+\subsection{Resumen de Usuarios}
+
+\begin{table}[H]
+  \centering
+  \caption{Resumen de usuarios}
+  \label{tab:vision-usuarios}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Usuario} & \textbf{Descripción} & \textbf{Responsabilidades Clave} \\
+    \midrule
+    Tesorero (Admin) &
+    Miembro de la junta con conocimientos básicos de informática. &
+    Gestionar viviendas, registrar pagos, crear recaudaciones, registrar
+    egresos, generar reportes. \\
+    \addlinespace
+    Propietario (User) &
+    Residente de la urbanización con acceso a internet y un dispositivo móvil
+    o computadora. &
+    Iniciar sesión, consultar sus meses pagados/adeudados, descargar recibos,
+    ver el historial de transparencia. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Necesidades Clave de los Involucrados}
+
+\begin{itemize}
+  \item \textbf{Tesorero:} Reducir el tiempo dedicado a tareas manuales
+        (verificación bancaria, cálculo de tasas, transcripción de recibos) y
+        eliminar la dependencia de su presencia física para la entrega de
+        comprobantes.
+  \item \textbf{Propietario:} Tener un comprobante formal de sus pagos, conocer
+        su situación de deuda en todo momento y confiar en que los fondos se
+        utilizan para el bien común.
+  \item \textbf{Junta Directiva:} Contar con una herramienta que le permita
+        rendir cuentas de manera objetiva y recuperar la confianza de la
+        comunidad para asegurar la sostenibilidad de los servicios.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Características del Producto}
+
+Esta sección describe las características de alto nivel que el sistema debe
+poseer para satisfacer las necesidades de los involucrados. Cada característica
+será detallada en los casos de uso correspondientes.
+
+% ---------------------------------------------------------------------
+\begin{table}[H]
+  \centering
+  \caption[F1: Autenticación y Gestión de Roles]{Característica F1: Autenticación y Gestión de Roles (Admin, Tesorero y Propietario)}
+  \label{tab:vision-f1}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & F1 \\
+    Característica & Autenticación y Gestión de Roles (Admin, Tesorero y Propietario). \\
+    Descripción & El sistema permitirá el inicio de sesión seguro con tres roles
+    diferenciados. El Administrador gestiona usuarios, asigna roles y configura
+    el sistema; el Tesorero opera la gestión financiera; el Propietario consulta
+    su información. Cada rol solo accede a las funciones que le corresponden. \\
+    Beneficio Clave & Control de acceso granular, segregación de responsabilidades
+    y reducción del riesgo operativo y de seguridad. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\begin{table}[H]
+  \centering
+  \caption[F2: Gestión de Viviendas y Residentes]{Característica F2: Gestión de Viviendas y Residentes}
+  \label{tab:vision-f2}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & F2 \\
+    Característica & Gestión de Viviendas y Residentes. \\
+    Descripción & El administrador podrá registrar y asociar las 535 viviendas
+    con sus respectivos propietarios, permitiendo que cada usuario acceda a la
+    información de su unidad habitacional. \\
+    Beneficio Clave & Base para la organización de la información y la
+    personalización de la experiencia. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\begin{table}[H]
+  \centering
+  \caption[F3: Registro y Administración de Pagos]{Característica F3: Registro y Administración de Pagos}
+  \label{tab:vision-f3}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & F3 \\
+    Característica & Registro y Administración de Pagos. \\
+    Descripción & El administrador podrá marcar los meses pagados por cada
+    vivienda, registrar el monto en USD y Bs (con la tasa ingresada
+    manualmente/automáticamente), la referencia bancaria y generar
+    automáticamente un recibo digital con un código único. \\
+    Beneficio Clave & Automatización del proceso de cobro, reducción de errores
+    y eliminación de la dependencia del tesorero para la entrega de recibos. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\begin{table}[H]
+  \centering
+  \caption[F4: Consulta y Descarga de Recibos]{Característica F4: Consulta y Descarga de Recibos}
+  \label{tab:vision-f4}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & F4 \\
+    Característica & Consulta y Descarga de Recibos. \\
+    Descripción & El propietario podrá visualizar su historial de pagos,
+    verificar los meses pagados y adeudados, y descargar los recibos digitales
+    generados por el administrador. \\
+    Beneficio Clave & Empoderamiento del residente, transparencia sobre su
+    situación financiera y disponibilidad permanente de comprobantes. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\begin{table}[H]
+  \centering
+  \caption[F5: Historial de Egresos (Transparencia)]{Característica F5: Historial de Egresos (Transparencia)}
+  \label{tab:vision-f5}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & F5 \\
+    Característica & Historial de Egresos (Transparencia). \\
+    Descripción & El administrador podrá registrar los pagos a proveedores y
+    servicios (egresos). El propietario podrá visualizar un historial de
+    ingresos vs. egresos, conociendo el destino de los fondos recaudados. \\
+    Beneficio Clave & Transparencia en la gestión financiera, elemento central
+    para recuperar la confianza de la comunidad. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\begin{table}[H]
+  \centering
+  \caption[F6: Gestión de Recaudaciones Extraordinarias]{Característica F6: Gestión de Recaudaciones Extraordinarias}
+  \label{tab:vision-f6}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & F6 \\
+    Característica & Gestión de Recaudaciones Extraordinarias. \\
+    Descripción & El administrador podrá crear una recaudación con un concepto,
+    monto y fecha límite. Los usuarios podrán ver la recaudación activa y su
+    estado de pago. \\
+    Beneficio Clave & Agilidad para cubrir emergencias y claridad sobre los
+    pagos adicionales solicitados por la junta. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\begin{table}[H]
+  \centering
+  \caption[F7: Notificaciones Básicas]{Característica F7: Notificaciones Básicas}
+  \label{tab:vision-f7}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & F7 \\
+    Característica & Notificaciones Básicas. \\
+    Descripción & El sistema mostrará notificaciones dentro de la plataforma al
+    usuario cuando tenga meses atrasados, se cree una nueva recaudación o se
+    genere un recibo a su nombre. \\
+    Beneficio Clave & Comunicación proactiva y oportuna sobre eventos
+    relevantes para el residente. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\medskip
+\noindent\textbf{Características Consideradas pero No Incluidas en el MVP:}
+
+\begin{itemize}
+  \item \textbf{Integración automática con API del BCV para la tasa de cambio:}
+        Se decide que el tesorero ingrese la tasa manualmente para evitar
+        dependencias externas y simplificar el desarrollo inicial.
+  \item \textbf{Envío de notificaciones por correo electrónico o WhatsApp:} En
+        el MVP, las notificaciones serán solo dentro del sistema. El envío
+        externo se deja para una fase posterior.
+  \item \textbf{Módulo de control de asistencia del personal:} Requiere
+        hardware específico (lectores biométricos) y se considera una necesidad
+        secundaria para una fase futura.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Restricciones y Rangos de Calidad}
+
+\subsection{Restricciones}
+
+\begin{itemize}
+  \item \textbf{Tecnológicas:} El sistema se desarrollará con PHP nativo (sin
+        frameworks), MySQL/MariaDB y Apache, como parte de un stack sencillo y
+        de bajo costo. Se desplegará en un hosting gratuito o en un entorno
+        local.
+  \item \textbf{De Recursos:} El equipo de desarrollo es unipersonal (el
+        estudiante) y no cuenta con presupuesto económico, por lo que se
+        utilizarán herramientas open-source y agentes de IA gratuitos para la
+        codificación.
+  \item \textbf{De Tiempo:} El proyecto debe completarse dentro del período
+        académico 2026-2027, siguiendo las fases de OpenUP (Incepción,
+        Elaboración, Construcción y Transición).
+\end{itemize}
+
+\subsection{Rangos de Calidad}
+
+\begin{itemize}
+  \item \textbf{Seguridad:} El sistema debe implementar autenticación con
+        sesiones PHP y \texttt{password\_hash()}, y usar consultas preparadas
+        (PDO) para prevenir inyecciones SQL. Dado que el código será generado
+        con asistencia de IA, se realizará una revisión manual y auditorías con
+        herramientas open-source para mitigar vulnerabilidades.
+  \item \textbf{Usabilidad:} La interfaz debe ser intuitiva y responsive,
+        utilizando Bootstrap 5 para garantizar su funcionamiento en dispositivos
+        móviles y de escritorio, considerando la familiaridad de los usuarios
+        con la tecnología.
+  \item \textbf{Fiabilidad:} El sistema debe garantizar la integridad de los
+        datos transaccionales, evitando la duplicidad de pagos para un mismo
+        período y asegurando que los recibos generados sean únicos e
+        inalterables.
+  \item \textbf{Rendimiento:} El sistema debe ser capaz de gestionar de forma
+        fluida la información de 535 viviendas y sus transacciones asociadas
+        sin degradación significativa del servicio.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\section{Precedencia y Prioridad}
+
+\hyperref[tab:vision-prioridad]{La siguiente tabla} establece el orden en que las características serán
+implementadas durante las iteraciones de la fase de Construcción, asegurando
+que el MVP entregue valor de forma incremental.
+
+\begin{table}[H]
+  \centering
+  \caption{Precedencia y prioridad de las características}
+  \label{tab:vision-prioridad}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Prioridad} & \textbf{Característica} & \textbf{Justificación} \\
+    \midrule
+    1 (Crítica) & F1: Autenticación y Roles &
+    Es la base de seguridad y acceso para todas las demás funcionalidades. \\
+    \addlinespace
+    2 (Crítica) & F3: Registro y Administración de Pagos &
+    Es el núcleo del sistema y la principal fuente de valor para el tesorero. \\
+    \addlinespace
+    3 (Alta) & \textbf{F4}: Consulta y Descarga de Recibos &
+    Sin esta funcionalidad, el residente no obtiene el beneficio directo de la
+    automatización. \\
+    \addlinespace
+    4 (Alta) & F2: Gestión de Viviendas y Residentes &
+    Necesaria para que F3 y F4 funcionen correctamente, pero puede implementarse
+    de forma básica en la primera iteración. \\
+    \addlinespace
+    5 (Media) & F5: Historial de Egresos (Transparencia) &
+    Es el componente que fortalece la confianza, pero requiere que el flujo de
+    ingresos (F3) esté operativo primero. \\
+    \addlinespace
+    6 (Media) & F6: Gestión de Recaudaciones Extraordinarias &
+    Añade flexibilidad financiera, pero puede implementarse después de
+    estabilizar el flujo de pagos ordinarios. \\
+    \addlinespace
+    7 (Baja) & F7: Notificaciones Básicas &
+    Mejora la experiencia del usuario, pero no es bloqueante para el
+    funcionamiento del sistema. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

@@ -1,0 +1,53 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Carta de Postulación}{i}{chapter*.1}%
+\contentsline {chapter}{Carta de Aceptación}{ii}{chapter*.2}%
+\contentsline {chapter}{Carta de Culminación}{iii}{chapter*.3}%
+\contentsline {chapter}{Resumen}{iv}{chapter*.4}%
+\contentsline {chapter}{Introducción}{1}{chapter*.8}%
+\contentsline {chapter}{\numberline {I}Diagnóstico Situacional}{2}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Descripción del Contexto}{3}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Reseña Histórica}{3}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Estructura Organizativa}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Organizaciones Presentes}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Matriz FODA}{3}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Logros}{3}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Problemática y Jerarquización}{3}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Análisis del Diagnóstico Situacional}{3}{section.1.8}%
+\contentsline {section}{\numberline {1.9}Descripción de la Situación Problemática}{3}{section.1.9}%
+\contentsline {section}{\numberline {1.10}Planteamiento del Problema}{3}{section.1.10}%
+\contentsline {section}{\numberline {1.11}Objetivo del Estudio}{3}{section.1.11}%
+\contentsline {subsection}{\numberline {1.11.1}Objetivo General}{3}{subsection.1.11.1}%
+\contentsline {subsection}{\numberline {1.11.2}Objetivos Específicos}{3}{subsection.1.11.2}%
+\contentsline {section}{\numberline {1.12}Justificación e Impacto Social}{3}{section.1.12}%
+\contentsline {section}{\numberline {1.13}Población Beneficiada}{3}{section.1.13}%
+\contentsline {subsection}{\numberline {1.13.1}Población Beneficiada Directa}{3}{subsection.1.13.1}%
+\contentsline {subsection}{\numberline {1.13.2}Población Beneficiada Indirecta}{3}{subsection.1.13.2}%
+\contentsline {section}{\numberline {1.14}Estudio de Factibilidad}{3}{section.1.14}%
+\contentsline {section}{\numberline {1.15}Plan de Acción y Cronograma}{3}{section.1.15}%
+\contentsline {chapter}{\numberline {II}Marco Teórico}{4}{chapter.2}%
+\contentsline {chapter}{\numberline {III}Marco Metodológico}{5}{chapter.3}%
+\contentsline {chapter}{\numberline {IV}Descripción de las Actividades Propuestas e Implementadas}{6}{chapter.4}%
+\contentsline {chapter}{Conclusiones}{7}{chapter*.9}%
+\contentsline {chapter}{Referencias}{8}{section*.11}%
+\contentsline {chapter}{\numberline {A}Documento de Visión}{9}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Introducción}{9}{section.A.1}%
+\contentsline {subsection}{\numberline {A.1.1}Propósito}{9}{subsection.A.1.1}%
+\contentsline {subsection}{\numberline {A.1.2}Alcance}{9}{subsection.A.1.2}%
+\contentsline {subsection}{\numberline {A.1.3}Definiciones, Acrónimos y Abreviaciones}{9}{subsection.A.1.3}%
+\contentsline {subsection}{\numberline {A.1.4}Referencias}{10}{subsection.A.1.4}%
+\contentsline {subsection}{\numberline {A.1.5}Resumen del Documento}{10}{subsection.A.1.5}%
+\contentsline {section}{\numberline {A.2}Posicionamiento}{11}{section.A.2}%
+\contentsline {subsection}{\numberline {A.2.1}Declaración del Problema}{11}{subsection.A.2.1}%
+\contentsline {subsection}{\numberline {A.2.2}Declaración de Posicionamiento del Producto}{11}{subsection.A.2.2}%
+\contentsline {section}{\numberline {A.3}Descripción de los Involucrados y Usuarios}{11}{section.A.3}%
+\contentsline {subsection}{\numberline {A.3.1}Resumen de Involucrados}{11}{subsection.A.3.1}%
+\contentsline {subsection}{\numberline {A.3.2}Resumen de Usuarios}{12}{subsection.A.3.2}%
+\contentsline {subsection}{\numberline {A.3.3}Necesidades Clave de los Involucrados}{12}{subsection.A.3.3}%
+\contentsline {section}{\numberline {A.4}Características del Producto}{12}{section.A.4}%
+\contentsline {section}{\numberline {A.5}Restricciones y Rangos de Calidad}{15}{section.A.5}%
+\contentsline {subsection}{\numberline {A.5.1}Restricciones}{15}{subsection.A.5.1}%
+\contentsline {subsection}{\numberline {A.5.2}Rangos de Calidad}{16}{subsection.A.5.2}%
+\contentsline {section}{\numberline {A.6}Precedencia y Prioridad}{16}{section.A.6}%
+\contentsline {chapter}{\numberline {B}Lista de Elementos de Trabajo}{18}{appendix.B}%
+\contentsline {chapter}{\numberline {C}Cuaderno de Arquitectura}{19}{appendix.C}%
+\contentsline {chapter}{\numberline {D}Casos de Uso}{20}{appendix.D}%

@@ -1,0 +1,299 @@
+% =====================================================================
+%  preambulo.tex
+%  Configuración general del documento.
+%  Proyecto: Sistema Web de Registro de Pagos y Transparencia
+%  Condominio de la Urbanización El Bosque, Cumaná, Estado Sucre.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+%  Codificación e idioma
+% ---------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+% Nota: en esta instalación de TeX Live no está spanish.ldf, por lo que
+% el idioma se carga desde el archivo de localización de babel.
+\usepackage{babel}
+\babelprovide[import,main]{spanish}
+
+% ---------------------------------------------------------------------
+%  Márgenes académicos
+%  Ajustar únicamente si la UPT exige otra medida.
+%  Referencia: izquierda 4 cm, derecha 3 cm, superior 3 cm, inferior 3 cm.
+% ---------------------------------------------------------------------
+\usepackage{geometry}
+\geometry{
+  letterpaper,
+  left=4cm,
+  right=3cm,
+  top=3cm,
+  bottom=3cm,
+  headheight=15pt,
+  headsep=0.5cm,
+  footskip=1.0cm
+}
+
+% ---------------------------------------------------------------------
+%  Interlineado, sangría y justificación
+% ---------------------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\tolerance=2000
+\usepackage{indentfirst}   % sangría también en el primer párrafo
+\usepackage{microtype}     % mejora la justificación y el espaciado
+
+% ---------------------------------------------------------------------
+%  Matemáticas
+% ---------------------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ---------------------------------------------------------------------
+%  Figuras y tablas
+% ---------------------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{pdflscape}
+\renewcommand{\arraystretch}{1.15}
+
+% ---------------------------------------------------------------------
+%  Listas
+% ---------------------------------------------------------------------
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*,topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=*,topsep=4pt,itemsep=2pt,parsep=0pt}
+
+% ---------------------------------------------------------------------
+%  Color de acento (un solo color para enlaces)
+% ---------------------------------------------------------------------
+\usepackage{xcolor}
+\definecolor{azulacademico}{HTML}{1F3864} % azul oscuro sobrio
+
+% ---------------------------------------------------------------------
+%  Títulos de capítulos y secciones
+% ---------------------------------------------------------------------
+\usepackage{titlesec}
+
+% Capítulos numerados: "CAPÍTULO I" centrado y título debajo.
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\centering}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {0.8ex}
+  {\Large}
+
+% Capítulos sin numerar (Introducción, Conclusiones, Resumen, índices):
+% no deben mostrar el rótulo "Capítulo" ni un número.
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\bfseries\centering}
+  {}
+  {0pt}
+  {\Large}
+
+\titlespacing*{\chapter}{0pt}{-10pt}{30pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries}
+  {\thesection}{0.6em}{}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}{0.6em}{}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\itshape}
+  {\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{3ex plus 1ex minus .2ex}{1ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{2.5ex plus 1ex minus .2ex}{0.8ex plus .2ex}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+% ---------------------------------------------------------------------
+%  Numeración de capítulos
+%  Los capítulos se muestran en romanos (Capítulo I) y las secciones
+%  conservan la numeración arábiga habitual de las tesis venezolanas
+%  (1.1, 1.2, ...). Los apéndices se numeran con letras (A, B, ...).
+% ---------------------------------------------------------------------
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
+
+% Cambia la numeración al comenzar un apéndice (A.1, A.2, ...).
+\newcommand{\configuracionApendice}{%
+  \renewcommand{\thesection}{\thechapter.\arabic{section}}%
+  \renewcommand{\thesubsection}{\thesection.\arabic{subsection}}%
+  \renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}%
+  \renewcommand{\thetable}{\thechapter.\arabic{table}}%
+  \renewcommand{\thefigure}{\thechapter.\arabic{figure}}%
+  \renewcommand{\theequation}{\thechapter.\arabic{equation}}%
+}
+
+% ---------------------------------------------------------------------
+%  Encabezados y pies de página
+%  Sin línea decorativa; número de página centrado al pie.
+% ---------------------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+% ---------------------------------------------------------------------
+%  Pies de figura y de tabla
+% ---------------------------------------------------------------------
+\usepackage{caption}
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  labelsep=period,
+  skip=6pt
+}
+\captionsetup[figure]{textfont=it,justification=centering}
+\captionsetup[table]{justification=centering}
+
+% ---------------------------------------------------------------------
+%  Código fuente (PHP y SQL)
+% ---------------------------------------------------------------------
+\usepackage{listings}
+\lstdefinelanguage{PHP}{
+  morekeywords={abstract,and,array,as,break,callable,case,catch,class,clone,const,
+    continue,declare,default,do,echo,else,elseif,empty,enddeclare,endfor,
+    endforeach,endif,endswitch,endwhile,eval,exit,extends,final,finally,fn,
+    for,foreach,function,global,goto,if,implements,include,include_once,
+    instanceof,insteadof,interface,isset,list,match,namespace,new,or,print,
+    private,protected,public,readonly,require,require_once,return,static,
+    switch,throw,trait,try,unset,use,var,while,xor,yield,true,false,null},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]"
+}
+\lstdefinelanguage{SQL}{
+  morekeywords={SELECT,FROM,WHERE,INSERT,INTO,VALUES,UPDATE,SET,DELETE,CREATE,
+    TABLE,ALTER,DROP,JOIN,LEFT,RIGHT,INNER,OUTER,ON,GROUP,BY,ORDER,HAVING,
+    LIMIT,AND,OR,NOT,NULL,PRIMARY,KEY,FOREIGN,REFERENCES,CONSTRAINT,INDEX,
+    UNIQUE,DEFAULT,AUTO_INCREMENT,INT,VARCHAR,TEXT,DECIMAL,DATE,DATETIME,
+    TIMESTAMP,BOOLEAN,ENGINE,CHARSET},
+  sensitive=false,
+  morecomment=[l]{--},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]'
+}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=2,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  numbersep=8pt,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape,
+  stringstyle=\ttfamily,
+  captionpos=b,
+  extendedchars=true,
+  inputencoding=utf8
+}
+
+% ---------------------------------------------------------------------
+%  Nombres de los índices y de la bibliografía
+% ---------------------------------------------------------------------
+\renewcommand{\contentsname}{Índice General}
+\renewcommand{\listtablename}{Índice de Tablas}
+\renewcommand{\listfigurename}{Índice de Figuras}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\bibname}{Referencias}
+\renewcommand{\appendixname}{Apéndice}
+\renewcommand{\chaptername}{Capítulo}
+
+% babel vuelve a fijar los nombres al seleccionar el idioma; se
+% redefinen también en el gancho de español para que prevalezcan.
+\addto\captionsspanish{%
+  \renewcommand{\contentsname}{Índice General}%
+  \renewcommand{\listtablename}{Índice de Tablas}%
+  \renewcommand{\listfigurename}{Índice de Figuras}%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\figurename}{Figura}%
+  \renewcommand{\bibname}{Referencias}%
+  \renewcommand{\appendixname}{Apéndice}%
+  \renewcommand{\chaptername}{Capítulo}%
+}
+
+% ---------------------------------------------------------------------
+%  Hyperref (debe cargarse al final)
+% ---------------------------------------------------------------------
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=azulacademico,
+  citecolor=azulacademico,
+  urlcolor=azulacademico,
+  pdftitle={Desarrollo de un Sistema Web de Registro de Pagos y Transparencia para el Condominio de la Urbanización El Bosque},
+  pdfsubject={Trabajo de Grado - Programa Nacional de Formación en Informática},
+  pdfkeywords={condominio, pagos, transparencia, PHP, MySQL, OpenUP},
+  pdfauthor={}
+}
+
+% Anclas únicas para hyperref cuando la numeración visible cambia.
+\def\theHsection{\thesection}
+\def\theHsubsection{\thesubsection}
+\def\theHsubsubsection{\thesubsubsection}
+\def\theHtable{\thetable}
+\def\theHfigure{\thefigure}
+\def\theHequation{\theequation}
+
+% ---------------------------------------------------------------------
+%  Utilidades
+% ---------------------------------------------------------------------
+\usepackage{etoolbox}
+% Ensancha la caja del número de capítulo en el índice general para
+% que los números romanos de tres cifras (III, VII, ...) no se
+% solapen con el título.
+\makeatletter
+\patchcmd{\l@chapter}
+  {\setlength\@tempdima{1.5em}}
+  {\setlength\@tempdima{2.2em}}
+  {}{}
+\makeatother
+
+% Capítulo sin numerar con entrada en el índice general.
+\newcommand{\capitulolibre}[1]{%
+  \chapter*{#1}%
+  \addcontentsline{toc}{chapter}{#1}%
+}
+
+% Entrada de sección sin numerar con entrada en el índice.
+\newcommand{\seccionlibre}[1]{%
+  \section*{#1}%
+  \addcontentsline{toc}{section}{#1}%
+}
+
+\raggedbottom

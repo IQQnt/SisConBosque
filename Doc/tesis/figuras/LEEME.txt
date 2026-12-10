@@ -1,0 +1,25 @@
+# Imágenes del documento
+
+Esta carpeta está vacía a propósito. El documento compila sin imágenes
+porque los bloques `figure` están comentados hasta que existan los archivos.
+
+Cuando tengas las imágenes, colócalas aquí con estos nombres exactos y
+descomenta el bloque `figure` correspondiente en el archivo .tex indicado:
+
+| Archivo                          | Contenido                         | Archivo .tex                        |
+|----------------------------------|-----------------------------------|-------------------------------------|
+| `mapa_elbosque.png`              | Mapa de la Urbanización El Bosque | `capitulos/capitulo1.tex`           |
+| `organigrama_asobosque.png`      | Organigrama de ASOBOSQUE          | `capitulos/capitulo1.tex`           |
+| `arbol_problemas.png`            | Árbol de problemas                | `capitulos/capitulo1.tex`           |
+| `arquitectura_capas.png`         | Diagrama de arquitectura por capas| `anexos/cuaderno_arquitectura.tex`  |
+| `der.png`                        | Diagrama Entidad-Relación (DER)   | `anexos/cuaderno_arquitectura.tex`  |
+
+También se prevén, si se incorporan las cartas escaneadas:
+
+| Archivo                    | Contenido                | Archivo .tex                          |
+|----------------------------|--------------------------|---------------------------------------|
+| `carta_postulacion.pdf`    | Carta de Postulación     | `preliminares/carta_postulacion.tex`  |
+| `carta_aceptacion.pdf`     | Carta de Aceptación      | `preliminares/carta_aceptacion.tex`   |
+| `carta_culminacion.pdf`    | Carta de Culminación     | `preliminares/carta_culminacion.tex`  |
+
+Formatos recomendados: PNG a 300 dpi o PDF vectorial para diagramas.

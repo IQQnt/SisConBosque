@@ -1,0 +1,39 @@
+% =====================================================================
+%  Referencias
+%
+%  Se usa thebibliography (sin bibtex) porque las entradas ya están
+%  transcritas en los archivos Word. El formato de lista sigue el
+%  estilo APA 7.ª edición: sin numeración y con sangría francesa.
+%
+%  TODO: completar los datos bibliográficos faltantes (autor, año,
+%  título, editorial, URL) y añadir las referencias del Marco Teórico
+%  a medida que se transcriban los demás archivos.
+% =====================================================================
+
+\makeatletter
+\renewcommand{\@biblabel}[1]{}          % APA: sin numeración
+\renewcommand{\@openbib@code}{%         % sangría francesa APA
+  \setlength{\leftmargin}{1.27cm}%
+  \setlength{\itemindent}{-1.27cm}%
+  \setlength{\labelwidth}{0pt}%
+  \setlength{\labelsep}{0pt}%
+  \setlength{\itemsep}{0.5\baselineskip}%
+  \setlength{\parsep}{0pt}%
+}
+\makeatother
+
+\begin{thebibliography}{9}
+\phantomsection
+\addcontentsline{toc}{chapter}{Referencias}
+
+% Referencias transcritas del Documento de Visión (2026).
+\bibitem{diag2026}
+Documento de Diagnóstico Situacional del proyecto (2026).
+
+\bibitem{foda2026}
+Matriz FODA y Estrategias Cruzadas (2026).
+
+\bibitem{ibmvision}
+Plantilla de Documento de Visión de IBM Engineering Lifecycle Management.
+
+\end{thebibliography}

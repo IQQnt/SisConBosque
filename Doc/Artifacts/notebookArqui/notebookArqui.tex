@@ -1,0 +1,359 @@
+% =====================================================================
+%  notebookArqui.tex
+%  Transcripción de notebookArqui.docx
+%
+%  Documento autónomo (no forma parte de main.tex). Se compila solo.
+%  Se conserva el contenido y el orden original de las decisiones.
+%  No se renumeraron los ID ni se completaron secciones faltantes.
+% =====================================================================
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{babel}
+\babelprovide[import,main]{spanish}
+
+\usepackage{geometry}
+\geometry{letterpaper,left=4cm,right=3cm,top=3cm,bottom=3cm,headheight=15pt}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\tolerance=2000
+\usepackage{indentfirst}
+\usepackage{microtype}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\usepackage{graphicx}
+\graphicspath{{figuras/}}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.15}
+
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*,topsep=4pt,itemsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=*,topsep=4pt,itemsep=2pt,parsep=0pt}
+
+\usepackage{xcolor}
+\definecolor{azulacademico}{HTML}{1F3864}
+
+\usepackage{titlesec}
+\titleformat{\section}
+  {\normalfont\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}{\thesubsection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\setcounter{secnumdepth}{3}
+
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+\captionsetup[figure]{textfont=it,justification=centering}
+\captionsetup[table]{justification=centering}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  showstringspaces=false,
+  tabsize=2
+}
+
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\figurename}{Figura}%
+}
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=azulacademico,
+  urlcolor=azulacademico,
+  citecolor=azulacademico,
+  pdftitle={Cuaderno de Arquitectura - Sistema Web de Registro de Pagos y Transparencia}
+}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Cuaderno de Arquitectura}\\[0.5em]
+  {\large Sistema Web de Registro de Pagos y Transparencia para el
+   Condominio de la Urbanización El Bosque\par}
+\end{center}
+
+\medskip
+\noindent\textbf{Proyecto:} Sistema Web de Registro de Pagos y Transparencia para el Condominio de la Urbanización El Bosque\\
+\textbf{Versión:} 1.0\\
+\textbf{Fecha:} Noviembre 2026
+
+% =====================================================================
+\section*{1. Propósito y Alcance}
+
+Este cuaderno registra las decisiones arquitectónicas adoptadas para el
+Producto Mínimo Viable (MVP) del Sistema Web de Registro de Pagos y
+Transparencia de la Urbanización El Bosque. Su propósito es documentar las
+decisiones técnicas fundamentales, las alternativas consideradas y las razones
+que justifican cada elección, de modo que sirva como referencia durante la
+fase de Construcción y como insumo para la defensa del proyecto.
+
+El alcance de este cuaderno corresponde exclusivamente al MVP definido en el
+Documento de Visión: autenticación con tres roles (Administrador, Tesorero y
+Propietario), gestión de viviendas, registro de pagos ordinarios, generación
+de recibos digitales, consulta del estado de cuenta por parte del propietario,
+registro de egresos para la rendición de cuentas, gestión de recaudaciones
+extraordinarias y notificaciones básicas dentro del sistema.
+
+% TODO: el documento original no incluye el título de la sección 2.
+% Los bloques DA-01 a DA-07 se conservan en el orden original.
+
+% ---------------------------------------------------------------------
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & DA-01. \\
+  Decisión & Usar PHP nativo (sin framework) como lenguaje de backend. \\
+  Alternativa considerada & Laravel. \\
+  Justificación & El equipo no tiene experiencia previa en programación.
+  Laravel exige dominar POO, MVC, Composer y Artisan, lo que duplica la curva
+  de aprendizaje. Además, su despliegue en hosting compartido gratuito
+  presenta limitaciones técnicas (versiones de PHP, extensiones, acceso a CLI)
+  que podrían bloquear la entrega del proyecto. \\
+  Consecuencia & El código será más explícito y fácil de rastrear. Se renuncia
+  a las utilidades de Laravel (ORM, migraciones, autenticación integrada), que
+  deberán implementarse manualmente con PDO y sesiones PHP. \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% ---------------------------------------------------------------------
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & DA-02. \\
+  Decisión & Adoptar una arquitectura por capas con separación de
+  responsabilidades, incluyendo una capa de persistencia diferenciada:
+  controladores, modelos, repositorios, vistas, helpers y configuración. \\
+  Alternativa considerada & Clean Architecture o DDD completos; monolito sin
+  separación; modelos que mezclan reglas de negocio y acceso a datos. \\
+  Justificación & Clean Architecture y DDD son valiosos para dominios complejos
+  y equipos grandes, pero introducen una sobrecarga de archivos e interfaces
+  que dispersa la lógica y dificulta la comprensión para un equipo unipersonal
+  sin experiencia. El monolito desordenado, en cambio, produce código difícil
+  de mantener y evaluar. La arquitectura por capas ofrece orden sin complejidad
+  excesiva. Además, separar la capa de persistencia en repositorios aísla el
+  acceso a datos (SQL con PDO) de las reglas de negocio, lo que evita que los
+  modelos acumulen responsabilidades, facilita el testeo de la lógica sin base
+  de datos y permite cambiar el motor de almacenamiento sin afectar el resto
+  del sistema. \\
+  Consecuencia & La estructura del proyecto será: \texttt{/public} (punto de
+  entrada), \texttt{/app/controllers} (reciben peticiones y orquestan),
+  \texttt{/app/models} (entidades y reglas de negocio, sin SQL),
+  \texttt{/app/repositories} (capa de persistencia: todo el acceso a datos con
+  PDO), \texttt{/app/views} (presentación), \texttt{/app/helpers} (utilidades
+  transversales) y \texttt{/app/config} (conexión a BD y constantes). Cada capa
+  tiene una responsabilidad clara y delimitada. El flujo de una operación es:
+  Controlador $\rightarrow$ Modelo (reglas) $\rightarrow$ Repositorio
+  (persistencia) $\rightarrow$ Base de Datos. \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% ---------------------------------------------------------------------
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & DA-03 \\
+  Decisión & Implementar tres roles diferenciados: Administrador, Tesorero y
+  Propietario. \\
+  Alternativa considerada & Dos roles (Admin y Usuario). \\
+  Justificación & El principio de menor privilegio exige separar las funciones
+  críticas del sistema (gestión de usuarios, asignación de roles,
+  configuración) de las funciones operativas (registro de pagos, generación de
+  recibos, creación de recaudaciones). Esto reduce el riesgo operativo y de
+  seguridad, y facilita la auditoría de acciones críticas. \\
+  Consecuencia & La tabla usuarios incluirá una columna rol con tres valores
+  posibles. Cada controlador verificará el rol antes de ejecutar acciones
+  sensibles. El Administrador no participa en la operación financiera diaria;
+  el Tesorero no gestiona cuentas de usuario. \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% ---------------------------------------------------------------------
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & DA-04 \\
+  Decisión & Usar sesiones PHP + \texttt{password\_hash()} para autenticación
+  y PDO con consultas preparadas para acceso a datos. \\
+  Alternativa considerada & JWT, OAuth, ORM. \\
+  Justificación & Las sesiones PHP son nativas, simples y suficientes para un
+  MVP con dos tipos de actores claramente diferenciados.
+  \texttt{password\_hash()} es el estándar recomendado por PHP para
+  almacenamiento seguro de contraseñas. PDO con consultas preparadas previene
+  inyecciones SQL sin requerir un ORM. \\
+  Consecuencia & No se requiere infraestructura adicional para autenticación.
+  El control de acceso se implementa en un helper (\texttt{auth.php}) que
+  verifica la sesión activa y el rol del usuario antes de permitir el acceso a
+  cada controlador. \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% ---------------------------------------------------------------------
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & DA-05 \\
+  Decisión & Usar Bootstrap 5 como framework de frontend, cargado vía CDN. \\
+  Alternativa considerada & Tailwind CSS. \\
+  Justificación & Bootstrap ofrece componentes preconstruidos (formularios,
+  tablas, modales, botones) que aceleran la construcción de un panel de
+  administración y un portal de consulta. Su HTML resultante es más limpio y
+  semántico para un principiante. Tailwind exige un paso de compilación
+  adicional y produce HTML con mayor densidad de clases, lo que dificulta la
+  lectura. \\
+  Consecuencia & La interfaz será responsive por defecto y funcional en
+  dispositivos móviles y de escritorio. No se requiere un proceso de build
+  para el CSS. \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% ---------------------------------------------------------------------
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & DA-06 \\
+  Decisión & Desplegar en hosting compartido gratuito o en entorno local con
+  Apache + PHP + MariaDB. \\
+  Alternativa considerada & VPS, servidor dedicado, servicios en la nube. \\
+  Justificación & El proyecto no cuenta con presupuesto económico. El hosting
+  compartido gratuito cubre los requisitos del MVP (PHP, MySQL, Apache). El
+  entorno local permite desarrollar y probar sin depender de conectividad
+  externa. \\
+  Consecuencia & Se deben evitar dependencias de extensiones PHP poco comunes
+  o de acceso a línea de comandos. El despliegue se realiza subiendo los
+  archivos por FTP o panel de control. \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% ---------------------------------------------------------------------
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & \textbf{DA-07} \\
+  Decisión & Usar OpenCode con modelos gratuitos como asistente de
+  codificación, con revisión manual obligatoria de cada archivo generado. \\
+  Alternativa considerada & Codificación manual exclusiva; agentes de pago. \\
+  Justificación & El equipo no domina PHP y requiere asistencia para traducir
+  la lógica de negocio a código funcional. OpenCode es open-source y permite
+  usar modelos gratuitos, lo que se alinea con el presupuesto cero. La
+  revisión manual es obligatoria porque los agentes de IA pueden generar código
+  con vulnerabilidades o errores lógicos que un principiante no detectaría de
+  inmediato. \\
+  Consecuencia & Cada archivo generado se verificará con \texttt{php -l} antes
+  de integrarse. Las consultas SQL se revisan manualmente para confirmar el uso
+  de PDO con parámetros vinculados. Las sesiones y el control de roles se
+  prueban funcionalmente en cada iteración. \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% TODO: el documento original repite el ID DA-08 en la decisión siguiente.
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & DA-08 \\
+  Decisión & Automatizar la obtención de la tasa de cambio oficial consumiendo
+  la API de dolarapi.com (\texttt{GET /v1/dolares/oficial/ultimo}), con opción
+  de ajuste manual por parte del tesorero como mecanismo de respaldo. \\
+  Alternativa considerada & Ingreso exclusivamente manual de la tasa. \\
+  Justificación & La API es gratuita, no requiere autenticación y devuelve el
+  valor oficial del BCV en el campo promedio junto con la fecha de
+  actualización. Esto reduce el error humano y agiliza el registro de pagos. El
+  ajuste manual cubre caídas de la API o valores atípicos. \\
+  Consecuencia & Se crea un servicio de tasa de cambio (helper
+  \texttt{tasa.php}) que consulta la API con cURL y devuelve el valor de
+  promedio. El tesorero puede sobrescribir el valor en el formulario antes de
+  guardar el pago o egreso. Si la API falla, el sistema muestra un mensaje y
+  permite el ingreso manual. \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% =====================================================================
+\section*{3. Vista de Arquitectura}
+
+El sistema se organiza en seis capas lógicas que se comunican de forma
+descendente. El siguiente diagrama representa el flujo de una petición desde el
+navegador hasta la base de datos:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=0.8\textheight,keepaspectratio]{image1.png}
+  \caption{Vista de Arquitectura}
+  \label{fig:vista-arquitectura}
+\end{figure}
+
+% =====================================================================
+\section*{4. Modelo de Datos}
+
+El modelo de datos del MVP se compone de las siguientes entidades y relaciones.
+
+% TODO: el original indica "PEGAR png ENTIDAD RELACION"; se conserva el
+% marcador hasta que se incorpore el diagrama.
+\begin{center}
+  \textit{PEGAR png ENTIDAD RELACION}
+\end{center}
+
+% =====================================================================
+\section*{5. Riesgos Arquitectónicos}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Riesgo} & \textbf{Mitigación} \\
+  \midrule
+  El agente de IA genera consultas SQL vulnerables (inyección). &
+  Revisión manual de cada consulta para confirmar el uso de PDO con parámetros
+  vinculados. \\
+  \addlinespace
+  El agente de IA genera código con errores lógicos que el programador no
+  detecta. &
+  Pruebas funcionales por cada caso de uso antes de avanzar al siguiente.
+  Verificación de sintaxis con \texttt{php -l}. \\
+  \addlinespace
+  El hosting gratuito bloquea alguna funcionalidad requerida. &
+  Validar el entorno de despliegue antes de la fase de Transición. Tener un
+  entorno local funcional como respaldo para la demostración. \\
+  \addlinespace
+  Pérdida de la base de datos o del código fuente. &
+  Uso de Git + GitHub para el control de versiones. Respaldos periódicos de la
+  base de datos mediante exportación SQL. \\
+  \addlinespace
+  La API de dolarapi.com no está disponible (caída, timeout, bloqueo) &
+  El helper \texttt{tasa.php} captura la excepción y devuelve \texttt{null}.
+  El formulario de pago/egreso muestra un campo de tasa editable con un valor
+  por defecto (0 o el último valor conocido) para que el tesorero lo ingrese
+  manualmente. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\medskip
+Este cuaderno constituye el artefacto central de la fase de Elaboración y
+servirá como referencia para la Construcción y la Transición.
+
+\end{document}

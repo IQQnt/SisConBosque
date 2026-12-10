@@ -1,0 +1,107 @@
+% =====================================================================
+%  main.tex
+%
+%  Documento principal del Trabajo de Grado:
+%  "Desarrollo de un Sistema Web de Registro de Pagos y Transparencia
+%   Dirigido para el Condominio de la Urbanización El Bosque,
+%   Cumaná, Estado Sucre, Año 2026-2027"
+%
+%  Estructura de archivos elegida: Opción B (main.tex + carpetas).
+%  Se eligió esta opción porque el documento es extenso y se irá
+%  completando por partes (Diagnóstico, Marco Teórico, Marco
+%  Metodológico, Artefactos OpenUP), lo que hace más mantenible
+%  trabajar con un archivo por capítulo.
+%
+%  Clase elegida: book, 12 pt, una cara (oneside).
+%  Se usa book porque ofrece capítulos, apéndices, preliminares con
+%  numeración romana y cuerpo con numeración arábiga de forma nativa,
+%  que es exactamente la estructura de una tesis de pregrado.
+%  Se usa oneside porque el documento se presenta y empasta en una
+%  sola cara; si la universidad exige doble cara, cambiar a twoside.
+% =====================================================================
+
+\documentclass[12pt,letterpaper,oneside]{book}
+
+\input{preambulo}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+%  PORTADA (sin numeración)
+% ---------------------------------------------------------------------
+\input{portada}
+
+% ---------------------------------------------------------------------
+%  PÁGINAS PRELIMINARES (numeración romana: i, ii, iii, ...)
+% ---------------------------------------------------------------------
+\frontmatter
+\input{preliminares/carta_postulacion}
+\input{preliminares/carta_aceptacion}
+\input{preliminares/carta_culminacion}
+\input{preliminares/resumen}
+
+\clearpage
+\tableofcontents
+
+\clearpage
+\listoftables
+
+\clearpage
+\listoffigures
+
+% ---------------------------------------------------------------------
+%  CUERPO DEL DOCUMENTO (numeración arábiga: 1, 2, 3, ...)
+% ---------------------------------------------------------------------
+\mainmatter
+
+\input{capitulos/introduccion}
+\input{capitulos/capitulo1}
+\input{capitulos/capitulo2}
+\input{capitulos/capitulo3}
+\input{capitulos/capitulo4}
+\input{capitulos/conclusiones}
+
+% ---------------------------------------------------------------------
+%  REFERENCIAS
+% ---------------------------------------------------------------------
+\input{capitulos/referencias}
+
+% ---------------------------------------------------------------------
+%  APÉNDICES Y ANEXOS
+%  Artefactos OpenUP transcritos como apéndices independientes.
+% ---------------------------------------------------------------------
+\appendix
+% Si la universidad prefiere rotular esta parte como "Anexos" en lugar
+% de "Apéndices", descomentar la línea siguiente:
+% \renewcommand{\appendixname}{Anexo}
+\input{anexos/vision}
+\input{anexos/lista_elementos_trabajo}
+\input{anexos/cuaderno_arquitectura}
+\input{anexos/casos_uso}
+
+\end{document}
+
+% =====================================================================
+%  INSTRUCCIONES DE COMPILACIÓN
+% =====================================================================
+%
+%  Desde la carpeta Doc/tesis/:
+%
+%      latexmk -pdf -interaction=nonstopmode -halt-on-error \
+%              -outdir=../logs main.tex
+%      cp ../logs/main.pdf ../proyecto.pdf
+%
+%  O bien, sin latexmk (tres pasadas para estabilizar índices):
+%
+%      pdflatex -output-directory=../logs main.tex
+%      pdflatex -output-directory=../logs main.tex
+%      pdflatex -output-directory=../logs main.tex
+%      cp ../logs/main.pdf ../proyecto.pdf
+%
+%  No se requiere bibtex/biber: las referencias se escriben con
+%  thebibliography. Si más adelante se migra a biblatex + biber,
+%  añadir la pasada de biber entre la primera y la segunda de pdflatex.
+%
+%  El PDF final queda en Doc/proyecto.pdf y todos los archivos
+%  auxiliares (.aux, .log, .toc, .lof, .lot, .out) en Doc/logs/.
+% =====================================================================
