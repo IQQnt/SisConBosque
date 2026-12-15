@@ -1,0 +1,47 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{Cómo usar este libro}{3}{section*.2}%
+\contentsline {paragraph}{Regla de uso.}{3}{section*.3}%
+\contentsline {paragraph}{Regla de oro.}{3}{section*.4}%
+\contentsline {section}{\numberline {1}Principios transversales}{4}{section.1}%
+\contentsline {section}{\numberline {2}Capa de configuración}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Propósito}{5}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Contrato}{5}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Forma correcta}{5}{subsection.2.3}%
+\contentsline {paragraph}{Por qué cada decisión.}{5}{section*.6}%
+\contentsline {subsection}{\numberline {2.4}Forma casi-correcta (near-miss)}{6}{subsection.2.4}%
+\contentsline {paragraph}{Defectos invisibles hasta que rompen.}{6}{section*.7}%
+\contentsline {subsection}{\numberline {2.5}Forma incorrecta (anti-patrón)}{6}{subsection.2.5}%
+\contentsline {paragraph}{Errores de fondo.}{6}{section*.8}%
+\contentsline {subsection}{\numberline {2.6}Checklist de auditoría}{7}{subsection.2.6}%
+\contentsline {section}{\numberline {3}Front Controller}{8}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Propósito}{8}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Contrato}{8}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Forma correcta}{8}{subsection.3.3}%
+\contentsline {paragraph}{Por qué cada decisión.}{9}{section*.9}%
+\contentsline {subsection}{\numberline {3.4}Forma casi-correcta (near-miss)}{9}{subsection.3.4}%
+\contentsline {paragraph}{Defectos.}{9}{section*.10}%
+\contentsline {subsection}{\numberline {3.5}Forma incorrecta (anti-patrón)}{10}{subsection.3.5}%
+\contentsline {paragraph}{Errores de fondo.}{10}{section*.11}%
+\contentsline {subsection}{\numberline {3.6}Checklist de auditoría}{10}{subsection.3.6}%
+\contentsline {section}{\numberline {4}Capa de helpers}{11}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Propósito}{11}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Contrato}{11}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Forma correcta}{11}{subsection.4.3}%
+\contentsline {paragraph}{Por qué cada decisión.}{12}{section*.12}%
+\contentsline {subsection}{\numberline {4.4}Forma casi-correcta (near-miss)}{13}{subsection.4.4}%
+\contentsline {paragraph}{Defectos.}{13}{section*.13}%
+\contentsline {subsection}{\numberline {4.5}Forma incorrecta (anti-patrón)}{13}{subsection.4.5}%
+\contentsline {paragraph}{Errores de fondo.}{13}{section*.14}%
+\contentsline {subsection}{\numberline {4.6}Checklist de auditoría}{14}{subsection.4.6}%
+\contentsline {section}{\numberline {5}Capa de controladores}{15}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Propósito}{15}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Contrato}{15}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Forma correcta}{15}{subsection.5.3}%
+\contentsline {paragraph}{Por qué cada decisión.}{16}{section*.15}%
+\contentsline {subsection}{\numberline {5.4}Forma casi-correcta (near-miss)}{16}{subsection.5.4}%
+\contentsline {paragraph}{Defectos.}{17}{section*.16}%
+\contentsline {subsection}{\numberline {5.5}Forma incorrecta (anti-patrón)}{17}{subsection.5.5}%
+\contentsline {paragraph}{Errores de fondo.}{17}{section*.17}%
+\contentsline {subsection}{\numberline {5.6}Checklist de auditoría}{18}{subsection.5.6}%
+\contentsline {section}{Capítulos pendientes}{19}{section*.18}%
+\contentsline {section}{Apéndices}{19}{section*.19}%

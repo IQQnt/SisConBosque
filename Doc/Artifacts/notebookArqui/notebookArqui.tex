@@ -122,11 +122,11 @@ que justifican cada elección, de modo que sirva como referencia durante la
 fase de Construcción y como insumo para la defensa del proyecto.
 
 El alcance de este cuaderno corresponde exclusivamente al MVP definido en el
-Documento de Visión: autenticación con tres roles (Administrador, Tesorero y
-Propietario), gestión de viviendas, registro de pagos ordinarios, generación
-de recibos digitales, consulta del estado de cuenta por parte del propietario,
-registro de egresos para la rendición de cuentas, gestión de recaudaciones
-extraordinarias y notificaciones básicas dentro del sistema.
+Documento de Visión: autenticación con tres roles (Administrador, Junta
+Directiva y Propietario), gestión de viviendas, registro de pagos ordinarios,
+generación de solvencias, consulta del estado de cuenta por parte del
+propietario, subida del Debe-Haber mensual para la transparencia, gestión de
+recaudaciones extraordinarias y notificaciones básicas dentro del sistema.
 
 % TODO: el documento original no incluye el título de la sección 2.
 % Los bloques DA-01 a DA-07 se conservan en el orden original.
@@ -184,18 +184,19 @@ extraordinarias y notificaciones básicas dentro del sistema.
 \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
   ID & DA-03 \\
-  Decisión & Implementar tres roles diferenciados: Administrador, Tesorero y
-  Propietario. \\
+  Decisión & Implementar tres roles diferenciados: Administrador, Junta
+  Directiva y Propietario. \\
   Alternativa considerada & Dos roles (Admin y Usuario). \\
   Justificación & El principio de menor privilegio exige separar las funciones
   críticas del sistema (gestión de usuarios, asignación de roles,
-  configuración) de las funciones operativas (registro de pagos, generación de
-  recibos, creación de recaudaciones). Esto reduce el riesgo operativo y de
-  seguridad, y facilita la auditoría de acciones críticas. \\
-  Consecuencia & La tabla usuarios incluirá una columna rol con tres valores
-  posibles. Cada controlador verificará el rol antes de ejecutar acciones
-  sensibles. El Administrador no participa en la operación financiera diaria;
-  el Tesorero no gestiona cuentas de usuario. \\
+  configuración) de las funciones operativas (confirmación de pagos, generación
+  de solvencias, creación de recaudaciones). Esto reduce el riesgo operativo y
+  de seguridad, y facilita la auditoría de acciones críticas. \\
+  Consecuencia & La tabla usuarios incluirá una columna rol con los valores
+  ENUM('admin', 'junta', 'propietario'). Cada controlador verificará el rol
+  antes de ejecutar acciones sensibles. El Administrador no participa en la
+  operación financiera diaria; la Junta Directiva no gestiona cuentas de
+  usuario. \\
 \bottomrule\end{tabularx}\normalsize\par
 
 % ---------------------------------------------------------------------
@@ -279,7 +280,7 @@ extraordinarias y notificaciones básicas dentro del sistema.
   ID & DA-08 \\
   Decisión & Automatizar la obtención de la tasa de cambio oficial consumiendo
   la API de dolarapi.com (\texttt{GET /v1/dolares/oficial/ultimo}), con opción
-  de ajuste manual por parte del tesorero como mecanismo de respaldo. \\
+  de ajuste manual por parte de la Junta Directiva como mecanismo de respaldo. \\
   Alternativa considerada & Ingreso exclusivamente manual de la tasa. \\
   Justificación & La API es gratuita, no requiere autenticación y devuelve el
   valor oficial del BCV en el campo promedio junto con la fecha de
@@ -287,8 +288,8 @@ extraordinarias y notificaciones básicas dentro del sistema.
   ajuste manual cubre caídas de la API o valores atípicos. \\
   Consecuencia & Se crea un servicio de tasa de cambio (helper
   \texttt{tasa.php}) que consulta la API con cURL y devuelve el valor de
-  promedio. El tesorero puede sobrescribir el valor en el formulario antes de
-  guardar el pago o egreso. Si la API falla, el sistema muestra un mensaje y
+  promedio. La Junta Directiva puede sobrescribir el valor en el formulario
+  antes de guardar el pago. Si la API falla, el sistema muestra un mensaje y
   permite el ingreso manual. \\
 \bottomrule\end{tabularx}\normalsize\par
 
@@ -316,6 +317,29 @@ El modelo de datos del MVP se compone de las siguientes entidades y relaciones.
 \begin{center}
   \textit{PEGAR png ENTIDAD RELACION}
 \end{center}
+
+El Debe-Haber mensual se modela con la tabla \texttt{debe\_haber}, con los
+siguientes campos:
+
+\begin{itemize}
+  \item \texttt{id} (INT, clave primaria).
+  \item \texttt{periodo} (VARCHAR(7), formato YYYY-MM).
+  \item \texttt{archivo\_url} (VARCHAR(255)).
+  \item \texttt{tipo} (ENUM('imagen', 'pdf')).
+  \item \texttt{subido\_por} (INT, FK a usuarios.id).
+  \item \texttt{subido\_en} (DATETIME).
+\end{itemize}
+
+Existe un archivo por período mensual; si ya existe uno para el período, se
+reemplaza. Cualquier usuario autenticado puede visualizarlo.
+
+La solvencia se genera con un JOIN adicional a \texttt{usuarios} por
+\texttt{pagos.creado\_por}, e incluye los campos: datos del propietario, datos
+de la vivienda, período, monto USD, monto Bs, fecha, referencia y ``Confirmado
+por: [nombre]''.
+
+El Debe-Haber se expone mediante \texttt{DebeHaberRepository} (persistencia) y
+\texttt{DebeHaberController} (subida y consulta).
 
 % =====================================================================
 \section*{5. Riesgos Arquitectónicos}
@@ -345,9 +369,9 @@ El modelo de datos del MVP se compone de las siguientes entidades y relaciones.
   \addlinespace
   La API de dolarapi.com no está disponible (caída, timeout, bloqueo) &
   El helper \texttt{tasa.php} captura la excepción y devuelve \texttt{null}.
-  El formulario de pago/egreso muestra un campo de tasa editable con un valor
-  por defecto (0 o el último valor conocido) para que el tesorero lo ingrese
-  manualmente. \\
+  El formulario de pago muestra un campo de tasa editable con un valor
+  por defecto (0 o el último valor conocido) para que la Junta Directiva lo
+  ingrese manualmente. \\
   \bottomrule
 \end{tabularx}
 \end{center}

@@ -1,0 +1,979 @@
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================
+% PAQUETES
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{parskip}
+\usepackage{enumitem}
+
+% ============================================================
+% ESTILOS DE CÓDIGO
+% ============================================================
+\definecolor{codebg}{gray}{0.95}
+\definecolor{codecomment}{rgb}{0.4,0.4,0.4}
+\definecolor{codekeyword}{rgb}{0.0,0.0,0.6}
+\definecolor{codestring}{rgb}{0.55,0.1,0.1}
+\definecolor{badbg}{rgb}{1.0,0.92,0.92}
+\definecolor{goodbg}{rgb}{0.92,1.0,0.92}
+
+\lstdefinestyle{base}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codestring},
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray},
+  showstringspaces=false,
+  columns=fullflexible
+}
+\lstdefinestyle{php}{style=base,language=PHP,morekeywords={public,private,protected,function,return,class,new,extends,implements,static,const,declare,strict_types}}
+\lstdefinestyle{sql}{style=base,language=SQL,morekeywords={AUTO_INCREMENT,TINYINT,ENUM,UNSIGNED,ENGINE,CHARSET,COLLATE,TIMESTAMP,CURRENT_TIMESTAMP}}
+\lstdefinestyle{good}{style=base,backgroundcolor=\color{goodbg}}
+\lstdefinestyle{bad}{style=base,backgroundcolor=\color{badbg}}
+\lstdefinestyle{goodphp}{style=php,backgroundcolor=\color{goodbg}}
+\lstdefinestyle{badphp}{style=php,backgroundcolor=\color{badbg}}
+\lstdefinestyle{goodsql}{style=sql,backgroundcolor=\color{goodbg}}
+\lstdefinestyle{badsql}{style=sql,backgroundcolor=\color{badbg}}
+
+% Permite caracteres acentuados y multibyte dentro de los listados
+\lstset{
+  extendedchars=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+    {ü}{{\"u}}1 {Ü}{{\"U}}1
+    {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+% ============================================================
+% METADATOS
+% ============================================================
+\title{\textbf{Libro de Arquitectura por Capas}\\[0.3em]
+       \large MVC + Front Controller + Repositorios: patrones, anti-patrones\\ y verificación para auditoría de código generado por IA}
+\author{Guía de estudio}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\emph{Un arquitecto no se distingue de un tecleador por saber escribir código,\\
+sino por saber qué código \textbf{no} debe existir.}
+\end{center}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+% CÓMO USAR ESTE LIBRO
+% ============================================================
+\section*{Cómo usar este libro}
+\addcontentsline{toc}{section}{Cómo usar este libro}
+
+Cada capítulo describe una capa o un componente transversal del sistema. Todos
+siguen la misma estructura:
+
+\begin{enumerate}
+  \item \textbf{Propósito}: qué responsabilidad tiene.
+  \item \textbf{Contrato}: qué debe hacer y qué tiene prohibido hacer.
+  \item \textbf{Forma correcta}: código de referencia + justificación línea a línea.
+  \item \textbf{Forma casi-correcta (near-miss)}: se ve bien, compila, ``funciona'',
+        pero rompe un principio. Es el caso más importante: es el que la IA suele
+        entregar y el revisor novato aprueba.
+  \item \textbf{Forma incorrecta (anti-patrón)}: viola el contrato de la capa.
+  \item \textbf{Checklist}: preguntas para auditar el archivo que entregue el agente.
+\end{enumerate}
+
+\paragraph{Regla de uso.} Antes de leer el código de cada capítulo, escribe en
+papel tu \textbf{predicción} de cómo debería verse. Compara con la forma
+correcta. La diferencia entre tu predicción y la forma correcta es tu curva de
+aprendizaje. No la evites: es el mecanismo.
+
+\paragraph{Regla de oro.} El reconocimiento (ver código y saber si está bien)
+detecta errores de comisión. La predicción (saber qué debe aparecer antes de
+abrir el archivo) detecta errores de omisión. Los errores de omisión son los que
+la IA comete con más frecuencia y los que más caro se pagan en producción.
+Este libro entrena predicción, no reconocimiento.
+
+\newpage
+
+% ============================================================
+% CAPÍTULO 0
+% ============================================================
+\section{Principios transversales}
+
+Estos diez principios aplican a \textbf{todas} las capas. Si un archivo viola
+cualquiera de ellos, \textbf{no pasa revisión}, aunque compile y aunque la
+funcionalidad ``se vea bien''. Son el contrato mínimo de un sistema auditable.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{ID} & \textbf{Principio} \\
+\midrule
+P1  & El SQL vive solo en la capa de repositorios y solo con \texttt{prepare()} + marcadores. Prohibido: \texttt{query()}, \texttt{exec()}, concatenar variables, \texttt{SELECT *}. \\
+P2  & Las superglobales (\texttt{\$\_GET}, \texttt{\$\_POST}, \texttt{\$\_SESSION}, \texttt{\$\_FILES}) se leen \textbf{solo} en controladores. \\
+P3  & Ningún \texttt{DELETE} sobre entidades con valor histórico. Se usa \textit{soft delete}: columna de estado + quién anuló + cuándo + por qué. \\
+P4  & Toda acción que muta estado exige \texttt{POST} + token CSRF válido. \\
+P5  & Cada controlador verifica sesión Y rol antes de cualquier acción. Cada repo filtra por propietario cuando el dominio lo exija (defensa en profundidad). \\
+P6  & Toda salida HTML pasa por \texttt{htmlspecialchars(\$v, ENT\_QUOTES, 'UTF-8')}. \\
+P7  & Contraseñas con \texttt{password\_hash()} y \texttt{password\_verify()}. Prohibido MD5, SHA1, base64, texto plano. \\
+P8  & Los errores no se muestran al usuario. \texttt{display\_errors=Off} en producción, \texttt{error\_log} interno, mensaje genérico al usuario. \\
+P9  & Todo input se valida antes de llegar a la capa de persistencia: tipo (\texttt{filter\_var}), rango, longitud, formato. \\
+P10 & Operaciones que tocan más de una tabla van en transacción (\texttt{beginTransaction}/\texttt{commit}/\texttt{rollBack}). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Por qué P2 es el meta-principio}
+P2 no protege contra un ataque concreto. Hace que los otros nueve sean
+\textbf{verificables por carpeta} en vez de \textbf{verificables archivo por
+archivo}. Sin P2, auditar el sistema exige abrir cada archivo del proyecto.
+Con P2, auditar el SQL es abrir la carpeta de repositorios; auditar la
+validación de input es abrir la carpeta de controladores. Un sistema es tan
+auditable como su punto de entrada más difuso.
+
+\newpage
+
+% ============================================================
+% CAPÍTULO 1
+% ============================================================
+\section{Capa de configuración}
+
+\subsection{Propósito}
+Ser el \textbf{único} punto del sistema que conoce los parámetros de
+infraestructura: credenciales de base de datos, rutas base, modo de operación
+(desarrollo/producción), configuración de errores. Ningún otro archivo debe
+tener credenciales ni constantes de entorno.
+
+\subsection{Contrato}
+\begin{itemize}
+  \item \textbf{Debe}: exponer la conexión PDO como un objeto reutilizable,
+        configurar \texttt{PDO::ATTR\_ERRMODE} a \texttt{EXCEPTION},
+        deshabilitar emulación de prepares, fijar charset utf8mb4 en la DSN.
+  \item \textbf{Debe}: leer credenciales de un archivo no versionado
+        (\texttt{.env} o \texttt{config.local.php} excluido por
+        \texttt{.gitignore}).
+  \item \textbf{No debe}: ejecutar queries, definir reglas de negocio, imprimir
+        nada, ni ser accesible desde el navegador (debe quedar fuera de
+        \texttt{/public}).
+\end{itemize}
+
+\subsection{Forma correcta}
+
+\begin{lstlisting}[style=goodphp]
+<?php
+declare(strict_types=1);
+
+// app/config/database.php
+
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo instanceof PDO) {
+        return $pdo;
+    }
+
+    $host   = $_ENV['DB_HOST']    ?? 'localhost';
+    $name   = $_ENV['DB_NAME']    ?? '';
+    $user   = $_ENV['DB_USER']    ?? '';
+    $pass   = $_ENV['DB_PASS']    ?? '';
+    $port   = $_ENV['DB_PORT']    ?? '3306';
+
+    $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
+
+    $pdo = new PDO($dsn, $user, $pass, [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
+    ]);
+
+    return $pdo;
+}
+\end{lstlisting}
+
+\paragraph{Por qué cada decisión.}
+\begin{itemize}
+  \item \texttt{static \$pdo}: una sola conexión por request. Sin esto, cada
+        llamada abre una conexión nueva.
+  \item \texttt{charset=utf8mb4} \textbf{en la DSN}, no con un \texttt{SET
+        NAMES} posterior. La DSN es atómica; un \texttt{SET NAMES} fuera puede
+        dejar el primer query antes del \texttt{SET}.
+  \item \texttt{ERRMODE\_EXCEPTION}: sin esto, PDO falla en silencio y los
+        errores SQL son invisibles.
+  \item \texttt{EMULATE\_PREPARES => false}: obliga a MySQL a hacer prepares
+        reales en servidor. Con emulación activada, algunos ataques de
+        inyección por charset vuelven a ser posibles.
+  \item \texttt{FETCH\_ASSOC} por defecto: evita columnas duplicadas por nombre
+        (que ocurren con \texttt{FETCH\_BOTH}).
+  \item Credenciales vía \texttt{\$\_ENV}: si vienen hardcodeadas en el archivo,
+        un \texttt{git push} accidental las expone para siempre.
+\end{itemize}
+
+\subsection{Forma casi-correcta (near-miss)}
+
+\begin{lstlisting}[style=badphp]
+<?php
+// app/config/database.php
+$host = 'localhost';
+$db   = 'condominio';
+$user = 'root';
+$pass = '';
+
+$pdo = new PDO("mysql:host=$host;dbname=$db", $user, $pass);
+\end{lstlisting}
+
+\paragraph{Defectos invisibles hasta que rompen.}
+\begin{itemize}
+  \item \textbf{Sin charset en la DSN}: ``Peña'' y ``María'' se guardan
+        corruptos en algunas instalaciones. El bug es silencioso y aparece
+        semanas después.
+  \item \textbf{Sin \texttt{ERRMODE\_EXCEPTION}}: los errores SQL no lanzan
+        excepción; el código sigue como si nada. Peor: en algunos contextos
+        los warnings de PDO \textbf{imprimen la query completa con los
+        valores} en la salida HTML, lo que es filtración de datos.
+  \item \textbf{Emulación activada (default)}: pierdes la protección real de
+        prepares contra ciertos ataques de inyección por charset.
+  \item \textbf{Credenciales hardcodeadas}: el día que subas a GitHub, quedan
+        en el historial. Aunque las cambies, quedan en commits anteriores.
+  \item \textbf{\texttt{root} sin contraseña}: en producción real, el sistema
+        opera con privilegios totales de MySQL.
+  \item \textbf{\$pdo global implícito}: cualquier archivo que haga
+        \texttt{require 'database.php'} puede usar \texttt{\$pdo} desde
+        cualquier función, incluso donde no debería.
+\end{itemize}
+
+\subsection{Forma incorrecta (anti-patrón)}
+
+\begin{lstlisting}[style=badphp]
+<?php
+// database.php (dentro de /public, accesible por navegador)
+$conn = mysqli_connect("localhost", "root", "", "condominio");
+
+function getPagos($mes) {
+    global $conn;
+    return mysqli_query($conn, "SELECT * FROM pagos WHERE mes='$mes'");
+}
+\end{lstlisting}
+
+\paragraph{Errores de fondo.}
+\begin{itemize}
+  \item \textbf{El archivo vive en \texttt{/public}}: cualquiera puede pedir
+        \texttt{https://sistema/database.php} y ver el código PHP (o la
+        respuesta si no hay PHP activo). Credenciales expuestas.
+  \item \textbf{\texttt{mysqli} en lugar de PDO}: API más antigua, sin
+        \texttt{prepare} con tipos, sin transacciones portables.
+  \item \textbf{Query concatenada con \texttt{\$mes}}: inyección SQL.
+  \item \textbf{Capa de datos mezclada con acceso}: la ``configuración''
+        ejecuta SQL. Viola P2 y el contrato de la capa.
+\end{itemize}
+
+\subsection{Checklist de auditoría}
+\begin{enumerate}
+  \item ¿La DSN incluye \texttt{charset=utf8mb4}?
+  \item ¿Se configura \texttt{ERRMODE\_EXCEPTION}?
+  \item ¿Se configura \texttt{EMULATE\_PREPARES => false}?
+  \item ¿Las credenciales vienen de variables de entorno, no del código?
+  \item ¿El archivo está fuera de \texttt{/public}?
+  \item ¿El archivo \textbf{no} contiene queries?
+  \item ¿La conexión se reutiliza (singleton o inyección), no se crea una por
+        función?
+\end{enumerate}
+
+\newpage
+
+% ============================================================
+% CAPÍTULO 2
+% ============================================================
+\section{Front Controller}
+
+\subsection{Propósito}
+Ser el \textbf{único} punto de entrada HTTP del sistema. Toda petición pasa
+por \texttt{public/index.php}, que se encarga de: cargar configuración,
+iniciar sesión, cargar helpers, despachar al controlador correcto. Ningún otro
+archivo PHP es accesible directamente desde el navegador.
+
+\subsection{Contrato}
+\begin{itemize}
+  \item \textbf{Debe}: capturar todas las peticiones (vía
+        \texttt{.htaccess} con \texttt{RewriteRule} o vía \texttt{php -S} con
+        router).
+  \item \textbf{Debe}: delegar el enrutamiento en una estructura de datos
+        (mapa ruta→controlador), no en una cadena gigante de \texttt{if}.
+  \item \textbf{Debe}: manejar 404, 405 (método no permitido) y errores 500
+        con respuestas genéricas.
+  \item \textbf{No debe}: contener lógica de negocio, queries, ni
+        verificaciones de rol específicas de un caso de uso.
+\end{itemize}
+
+\subsection{Forma correcta}
+
+\begin{lstlisting}[style=goodphp]
+<?php
+declare(strict_types=1);
+
+// public/index.php
+
+define('BASE_PATH', dirname(__DIR__));
+
+require BASE_PATH . '/app/config/bootstrap.php';
+
+$method = $_SERVER['REQUEST_METHOD'];
+$path   = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$path   = rtrim($path, '/') ?: '/';
+
+$routes = [
+    'GET  /'               => [HomeController::class,   'index'],
+    'GET  /login'          => [AuthController::class,   'showLogin'],
+    'POST /login'          => [AuthController::class,   'login'],
+    'POST /logout'         => [AuthController::class,   'logout'],
+    'GET  /dashboard'      => [DashboardController::class, 'index'],
+    'GET  /pagos'          => [PagoController::class,   'index'],
+    'POST /pagos'          => [PagoController::class,   'store'],
+];
+
+$key = $method . ' ' . $path;
+
+if (!isset($routes[$key])) {
+    http_response_code(404);
+    require BASE_PATH . '/app/views/errors/404.php';
+    exit;
+}
+
+[$controllerClass, $action] = $routes[$key];
+
+try {
+    $controller = new $controllerClass();
+    $controller->$action();
+} catch (Throwable $e) {
+    error_log($e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    http_response_code(500);
+    require BASE_PATH . '/app/views/errors/500.php';
+}
+\end{lstlisting}
+
+\paragraph{Por qué cada decisión.}
+\begin{itemize}
+  \item \textbf{Mapa de rutas como array}: agregar una ruta es agregar una
+        línea. Buscar rutas es leer un solo lugar. Una cadena de \texttt{if}
+        crece linealmente y se vuelve ilegible.
+  \item \textbf{Clave \texttt{'METODO /ruta'}}: distingue \texttt{GET} de
+        \texttt{POST} sin lógica extra. Aplica P4 (mutaciones solo por POST).
+  \item \textbf{\texttt{Throwable}} (no \texttt{Exception}): captura también
+        \texttt{Error} (TypeError, ParseError, etc.), que no heredan de
+        \texttt{Exception}.
+  \item \textbf{\texttt{error\_log}} en vez de \texttt{echo} o
+        \texttt{var\_dump}: el detalle va al log, el usuario ve 500 genérico.
+        Aplica P8.
+  \item \textbf{La vista 404/500 vive en \texttt{/app/views/errors}}: HTML
+        consistente con el resto del sitio, sin exponer rutas internas.
+\end{itemize}
+
+\subsection{Forma casi-correcta (near-miss)}
+
+\begin{lstlisting}[style=badphp]
+<?php
+// public/index.php
+
+require 'config.php';
+require 'auth.php';
+
+$action = $_GET['action'] ?? 'home';
+
+if ($action === 'login') {
+    require 'app/controllers/AuthController.php';
+    $c = new AuthController();
+    $c->login();
+} elseif ($action === 'logout') {
+    require 'app/controllers/AuthController.php';
+    $c = new AuthController();
+    $c->logout();
+} elseif ($action === 'pagos') {
+    require 'app/controllers/PagoController.php';
+    $c = new PagoController();
+    $c->index();
+} else {
+    echo "Página no encontrada";
+}
+\end{lstlisting}
+
+\paragraph{Defectos.}
+\begin{itemize}
+  \item \textbf{\texttt{\$\_GET['action']} sin validar contra una lista
+        blanca}: aunque aquí hay \texttt{if} que actúa de lista blanca
+        implícita, el patrón invita a que mañana alguien escriba
+        \texttt{require "app/controllers/" . \$action . ".php"} y se convierta
+        en \textit{path traversal} o \textit{local file inclusion}. La forma
+        correcta (mapa) hace ese error imposible.
+  \item \textbf{Sin separación GET/POST}: \texttt{?action=logout} puede
+        ejecutarse por un simple enlace, violando P4. Un
+        \texttt{<img src=".../?action=logout">} cierra sesión sin clic.
+  \item \textbf{\texttt{require} repetido del mismo controlador}: si
+        \texttt{AuthController} se usa en dos ramas, puede requerirse dos veces
+        (warning) o no requerirse en absoluto si se refactoriza.
+  \item \textbf{Sin \texttt{try/catch}}: un \texttt{Throwable} no capturado
+        imprime el stack trace con rutas absolutas del servidor. Filtración
+        de información.
+  \item \textbf{404 como texto plano}: no hay página consistente, sin
+        CSS, sin navegación. Mala experiencia de usuario y pista visual de
+        ``sistema casero''.
+  \item \textbf{\texttt{require 'config.php'} con ruta relativa}: depende del
+        \textit{current working directory}, que cambia según cómo se invoque
+        el script. Debe usarse \texttt{\_\_DIR\_\_} o una constante como
+        \texttt{BASE\_PATH}.
+\end{itemize}
+
+\subsection{Forma incorrecta (anti-patrón)}
+
+\begin{lstlisting}[style=badphp]
+<?php
+// public/index.php
+$action = $_GET['a'] ?? 'home';
+
+// require dinámico sin whitelist
+require "app/controllers/{$action}Controller.php";
+$className = "{$action}Controller";
+$controller = new $className();
+$controller->{$_GET['m']}();
+\end{lstlisting}
+
+\paragraph{Errores de fondo.}
+\begin{itemize}
+  \item \textbf{Path traversal}: \texttt{?a=../../etc/passwd} intenta cargar
+        un archivo fuera del proyecto. Dependiendo del SO y del servidor,
+        puede funcionar o filtrar rutas.
+  \item \textbf{Llamada a método arbitrario}: \texttt{?\&m=constructor} o
+        \texttt{m=destruct} invocan métodos privados o mágicos no previstos.
+        \textit{Remote code execution} potencial.
+  \item \textbf{Sin 404, sin 500}: cualquier ruta inexistente lanza un
+        \texttt{fatal error} que el usuario ve como página en blanco o con
+        ruta interna.
+\end{itemize}
+
+\subsection{Checklist de auditoría}
+\begin{enumerate}
+  \item ¿Las rutas están en una lista blanca (mapa o equivalente)?
+  \item ¿Se distingue GET de POST en la clave de ruta?
+  \item ¿Hay \texttt{try/catch(Throwable)} envolviendo el despacho?
+  \item ¿Los errores se registran en log y el usuario ve 500 genérico?
+  \item ¿Las rutas a archivos internos usan \texttt{BASE\_PATH}, no rutas
+        relativas?
+  \item ¿Existe página 404 y 500 consistentes con el diseño?
+  \item ¿\texttt{index.php} contiene queries o lógica de negocio? (No debe.)
+\end{enumerate}
+
+\newpage
+
+% ============================================================
+% CAPÍTULO 3
+% ============================================================
+\section{Capa de helpers}
+
+\subsection{Propósito}
+Concentrar utilidades \textbf{transversales} que no pertenecen a una capa
+específica: verificación de sesión, verificación de rol, generación y
+validación de tokens CSRF, escape de HTML, validación de input, obtención de
+tasa de cambio. Son funciones (o clases estáticas) reutilizables, sin estado,
+sin queries.
+
+\subsection{Contrato}
+\begin{itemize}
+  \item \textbf{Debe}: cada helper hace \textbf{una sola cosa} y no depende de
+        otros helpers para su lógica de seguridad.
+  \item \textbf{Debe}: \texttt{auth.php} verifica sesión; \texttt{rol.php}
+        verifica rol; \texttt{csrf.php} genera y valida tokens;
+        \texttt{sanitize.php} escapa salida HTML; \texttt{validate.php} valida
+        entrada.
+  \item \textbf{No debe}: mezclar responsabilidades (un helper que hace
+        autenticación \textbf{y} escapado \textbf{y} tasa de cambio es un
+        anti-patrón).
+  \item \textbf{No debe}: ejecutar queries. Los helpers \textit{usan} el
+        resultado de los repositorios, no acceden a la base de datos.
+\end{itemize}
+
+\subsection{Forma correcta}
+
+\begin{lstlisting}[style=goodphp]
+<?php
+declare(strict_types=1);
+
+// app/helpers/session.php
+
+function session_start_secure(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'secure'   => isset($_SERVER['HTTPS']),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+    session_regenerate_id(true);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=goodphp]
+<?php
+// app/helpers/auth.php
+
+function require_auth(): void
+{
+    if (empty($_SESSION['usuario_id'])) {
+        header('Location: /login');
+        exit;
+    }
+}
+
+function require_role(array $rolesPermitidos): void
+{
+    require_auth();
+    if (!in_array($_SESSION['rol'] ?? '', $rolesPermitidos, true)) {
+        http_response_code(403);
+        require BASE_PATH . '/app/views/errors/403.php';
+        exit;
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=goodphp]
+<?php
+// app/helpers/csrf.php
+
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf_token" value="'
+         . htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8')
+         . '">';
+}
+
+function csrf_check(): void
+{
+    $enviado = $_POST['csrf_token'] ?? '';
+    if (empty($_SESSION['csrf_token'])
+        || !hash_equals($_SESSION['csrf_token'], $enviado)) {
+        http_response_code(403);
+        require BASE_PATH . '/app/views/errors/403.php';
+        exit;
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=goodphp]
+<?php
+// app/helpers/sanitize.php
+
+function e(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+}
+\end{lstlisting}
+
+\paragraph{Por qué cada decisión.}
+\begin{itemize}
+  \item \textbf{\texttt{session\_set\_cookie\_params} antes de
+        \texttt{session\_start}}: si llamas \texttt{session\_start} primero,
+        las opciones se ignoran. Es un orden que la IA confunde con frecuencia.
+  \item \textbf{\texttt{httponly=true}}: JavaScript no puede leer la cookie
+        de sesión. Mitiga robo de sesión por XSS.
+  \item \textbf{\texttt{samesite='Lax'}}: el navegador no envía la cookie en
+        peticiones POST cross-site. Defensa en profundidad contra CSRF.
+  \item \textbf{\texttt{session\_regenerate\_id(true)}}: cambia el ID de
+        sesión al iniciar. Sin esto, un atacante que fijó un ID antes del
+        login controla la sesión posterior (\textit{session fixation}).
+  \item \textbf{\texttt{random\_bytes(32)}}: criptográficamente seguro. Nunca
+        \texttt{rand()}, \texttt{mt\_rand()} ni \texttt{uniqid()}.
+  \item \textbf{\texttt{hash\_equals}}: comparación en tiempo constante. Un
+        \texttt{===} filtra información por timing attack (avanzado, pero la
+        primitiva está y se usa igual).
+  \item \textbf{\texttt{require\_role} recibe array}: un controlador declara
+        ``solo tesorero o admin''. El helper decide. Si mañana agregas rol
+        ``auditor'', cambias una línea, no todos los controladores.
+\end{itemize}
+
+\subsection{Forma casi-correcta (near-miss)}
+
+\begin{lstlisting}[style=badphp]
+<?php
+// app/helpers/auth.php
+
+function esta_logueado() {
+    return isset($_SESSION['usuario']);
+}
+
+function es_admin() {
+    return $_SESSION['rol'] == 'admin';
+}
+
+function es_tesorero() {
+    return $_SESSION['rol'] == 'tesorero';
+}
+\end{lstlisting}
+
+\paragraph{Defectos.}
+\begin{itemize}
+  \item \textbf{No llama a \texttt{exit}}: el controlador debe recordar
+        \texttt{if (!esta\_logueado()) { redirect; exit; }} \textbf{en cada
+        método}. Un olvido es acceso no autorizado.
+  \item \textbf{\texttt{==} en vez de \texttt{===}}: \texttt{'0' == 0 ==
+        false} son iguales. Un rol \texttt{'0'} pasa como admin si algún día
+        los roles cambian a numéricos.
+  \item \textbf{Funciones separadas por rol}: cada rol nuevo agrega una
+        función. Diez roles, diez funciones, y el controlador decide cuál
+        llamar. Un controlador que olvida la llamada, no verifica nada.
+  \item \textbf{Nombre \texttt{esta\_logueado} sin contexto}: no dice qué
+        hace si no lo está. La función \texttt{require\_auth} comunica en el
+        nombre que \textbf{falla} si no hay sesión.
+\end{itemize}
+
+\subsection{Forma incorrecta (anti-patrón)}
+
+\begin{lstlisting}[style=badphp]
+<?php
+// auth.php
+
+function login($email, $pass) {
+    global $pdo;
+    $r = $pdo->query("SELECT * FROM usuarios WHERE email='$email'")->fetch();
+    if ($r && $r['password'] == $pass) {
+        $_SESSION['user'] = $r;
+        return true;
+    }
+    return false;
+}
+
+function csrf() {
+    return md5(session_id());
+}
+\end{lstlisting}
+
+\paragraph{Errores de fondo.}
+\begin{itemize}
+  \item \textbf{Query concatenada}: inyección SQL en el helper de
+        autenticación, el peor lugar posible.
+  \item \textbf{\texttt{==} en contraseña}: comparación en texto plano (si
+        \texttt{password} guarda hash, esto rompe; si guarda plano, es
+        catástrofe).
+  \item \textbf{Guarda el usuario completo en sesión}: el hash de contraseña
+        viaja en la cookie de sesión en el servidor y puede filtrarse en
+        \texttt{var\_dump} o logs.
+  \item \textbf{\texttt{md5(session\_id())} como CSRF}: el token es
+        \textbf{predecible} si conoces el session\_id (que viaja en la cookie
+        y puede estar en logs). CSRF sin secreto real. Inútil.
+  \item \textbf{No llama a \texttt{session\_regenerate\_id}}: session
+        fixation.
+\end{itemize}
+
+\subsection{Checklist de auditoría}
+\begin{enumerate}
+  \item ¿\texttt{session\_set\_cookie\_params} se llama antes de
+        \texttt{session\_start}?
+  \item ¿\texttt{httponly} y \texttt{samesite} están configurados?
+  \item ¿Hay \texttt{session\_regenerate\_id} al iniciar sesión?
+  \item ¿CSRF usa \texttt{random\_bytes} y \texttt{hash\_equals}?
+  \item ¿Los helpers de verificación llaman a \texttt{exit} o \texttt{die}
+        cuando fallan (no solo \texttt{return false})?
+  \item ¿Se usa \texttt{===}, no \texttt{==}, en comparaciones de rol?
+  \item ¿El helper de sanitización usa \texttt{ENT\_QUOTES | ENT\_HTML5} y
+        \texttt{UTF-8}?
+  \item ¿Ningún helper ejecuta queries? (Excepción legítima:
+        \texttt{tasa.php} hace cURL a una API externa, no a la BD.)
+\end{enumerate}
+
+\newpage
+
+% ============================================================
+% CAPÍTULO 4
+% ============================================================
+\section{Capa de controladores}
+
+\subsection{Propósito}
+Orquestar una petición HTTP: \textbf{leer} la entrada del usuario,
+\textbf{validarla}, \textbf{verificar} permisos, \textbf{invocar} la lógica de
+negocio y \textbf{devolver} una respuesta (redirección o vista). Es el
+\textbf{único} lugar del sistema que lee superglobales (P2).
+
+\subsection{Contrato}
+\begin{itemize}
+  \item \textbf{Debe}: verificar sesión (\texttt{require\_auth}) y rol
+        (\texttt{require\_role}) en cada método público, antes de cualquier
+        otra cosa.
+  \item \textbf{Debe}: leer \texttt{\$\_GET}, \texttt{\$\_POST},
+        \texttt{\$\_SESSION}, \texttt{\$\_FILES} y pasarlos a variables
+        locales.
+  \item \textbf{Debe}: validar cada input (P9), usando
+        \texttt{filter\_var} o helpers, \textbf{antes} de llamar a cualquier
+        capa inferior.
+  \item \textbf{Debe}: validar el token CSRF en métodos POST (P4).
+  \item \textbf{Debe}: delegar la lógica de negocio a los modelos y la
+        persistencia a los repositorios. \textbf{No} escribe SQL.
+  \item \textbf{No debe}: contener SQL, HTML de presentación, o verificación
+        de datos de la base \textbf{sin} pasar por el modelo.
+\end{itemize}
+
+\subsection{Forma correcta}
+
+\begin{lstlisting}[style=goodphp]
+<?php
+declare(strict_types=1);
+
+// app/controllers/AuthController.php
+
+class AuthController
+{
+    private UsuarioRepository $usuarios;
+
+    public function __construct()
+    {
+        $this->usuarios = new UsuarioRepository(db());
+    }
+
+    public function showLogin(): void
+    {
+        if (!empty($_SESSION['usuario_id'])) {
+            header('Location: /dashboard');
+            exit;
+        }
+        require BASE_PATH . '/app/views/auth/login.php';
+    }
+
+    public function login(): void
+    {
+        csrf_check();
+
+        $email = filter_var(
+            trim($_POST['email'] ?? ''),
+            FILTER_VALIDATE_EMAIL
+        );
+        $pass = $_POST['password'] ?? '';
+
+        if ($email === false || $pass === '') {
+            $_SESSION['flash_error'] = 'Credenciales inválidas.';
+            header('Location: /login');
+            exit;
+        }
+
+        $usuario = $this->usuarios->buscarPorEmail($email);
+
+        if ($usuario === null
+            || !password_verify($pass, $usuario->passwordHash)
+            || !$usuario->activo) {
+            $_SESSION['flash_error'] = 'Credenciales inválidas.';
+            header('Location: /login');
+            exit;
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['usuario_id'] = $usuario->id;
+        $_SESSION['rol']        = $usuario->rol;
+        $_SESSION['nombre']     = $usuario->nombre;
+
+        header('Location: /dashboard');
+        exit;
+    }
+}
+\end{lstlisting}
+
+\paragraph{Por qué cada decisión.}
+\begin{itemize}
+  \item \textbf{\texttt{csrf\_check()} como primera línea de
+        \texttt{login}}: lo que venga después no se ejecuta si el token es
+        inválido. Si se pusiera al final, un ataque podría consumir recursos
+        antes de ser bloqueado.
+  \item \textbf{\texttt{filter\_var(..., FILTER\_VALIDATE\_EMAIL)}}: valida
+        \textbf{formato} de email y devuelve \texttt{false} si no es válido.
+        No es una regex frágil.
+  \item \textbf{Respuesta idéntica para ``usuario no existe'', ``contraseña
+        incorrecta'' y ``usuario inactivo''}: no revelar qué falló. Impide
+        enumeración de usuarios.
+  \item \textbf{\texttt{password\_verify} \textbf{antes} de
+        \texttt{session\_regenerate\_id}}: si se regenera primero, un atacante
+        que obtuvo el ID previo pierde la sesión antes de que se le pueda
+        detectar el intento.
+  \item \textbf{\texttt{session\_regenerate\_id(true)}}: cambia el ID al
+        autenticarse. Elimina el session fixation.
+  \item \textbf{\texttt{header('Location: ...') + exit}}: el \texttt{exit} es
+        obligatorio. Sin él, el resto del método se ejecuta y puede haber
+        fuga de datos antes del redirect (headers ya enviados).
+  \item \textbf{La lógica vive en el repositorio}: el controlador no escribe
+        SQL. Solo invoca \texttt{buscarPorEmail}.
+\end{itemize}
+
+\subsection{Forma casi-correcta (near-miss)}
+
+\begin{lstlisting}[style=badphp]
+<?php
+// app/controllers/AuthController.php
+
+class AuthController {
+    public function login() {
+        $email = $_POST['email'];
+        $pass  = $_POST['password'];
+
+        $repo  = new UsuarioRepository();
+        $user  = $repo->buscarPorEmail($email);
+
+        if ($user && password_verify($pass, $user->passwordHash)) {
+            $_SESSION['usuario_id'] = $user->id;
+            $_SESSION['rol']        = $user->rol;
+            header('Location: /dashboard');
+        } else {
+            echo "Credenciales inválidas";
+        }
+    }
+}
+\end{lstlisting}
+
+\paragraph{Defectos.}
+\begin{itemize}
+  \item \textbf{Sin \texttt{csrf\_check()}}: un sitio externo puede forzar
+        intentos de login con credenciales conocidas (login CSRF).
+  \item \textbf{Acceso directo a \texttt{\$\_POST} sin validar}:
+        \texttt{\$\_POST['email']} podría no existir (Notice + \texttt{null}).
+        Tampoco valida formato.
+  \item \textbf{Sin \texttt{exit} después de \texttt{header}}: el script
+        continúa. Si después hay \texttt{echo}, el usuario ve output
+        inesperado y la redirección falla (headers already sent).
+  \item \textbf{Mensaje distinto según resultado}: el flujo alternativo no lo
+        vimos, pero es frecuente que el near-miss escriba
+        \texttt{"Usuario no existe"} vs \texttt{"Contraseña incorrecta"}.
+        Enumeración de usuarios.
+  \item \textbf{Sin verificar \texttt{activo}}: un usuario desactivado entra
+        igual.
+  \item \textbf{Sin \texttt{session\_regenerate\_id}}: session fixation.
+  \item \textbf{\texttt{echo}} directo en el controlador: mezcla presentación
+        con lógica. Viola el contrato.
+\end{itemize}
+
+\subsection{Forma incorrecta (anti-patrón)}
+
+\begin{lstlisting}[style=badphp]
+<?php
+// app/controllers/AuthController.php
+
+require '../config.php';
+
+if ($_POST['email']) {
+    $q = "SELECT * FROM usuarios WHERE email='" . $_POST['email'] . "'";
+    $r = $pdo->query($q)->fetch();
+
+    if ($r && $r['password'] == $_POST['password']) {
+        $_SESSION['user'] = $r;
+        echo "<script>window.location='/dashboard';</script>";
+        echo "<table><tr><td>" . $r['nombre'] . "</td></tr></table>";
+    } else {
+        echo "Usuario o contraseña incorrectos: " . $_POST['email'];
+    }
+}
+\end{lstlisting}
+
+\paragraph{Errores de fondo.}
+\begin{itemize}
+  \item \textbf{Query concatenada}: SQL injection clásica en login. Con
+        \texttt{email=' OR '1'='1' --} el atacante entra sin contraseña.
+  \item \textbf{Contraseña en texto plano con \texttt{==}}: catastrófico.
+  \item \textbf{Guarda el usuario completo en sesión}: hash de contraseña
+        expuesto.
+  \item \textbf{\texttt{echo} de \texttt{\$\_POST['email']}}: XSS reflejado.
+        Enviando \texttt{<script>...</script>} en el email, el atacante
+        ejecuta código en el navegador de la víctima.
+  \item \textbf{XSS en \texttt{\$r['nombre']}}: XSS almacenado si el nombre
+        se registró con payload.
+  \item \textbf{Redirect con JavaScript}: no funciona si hay JS desactivado,
+        no envía cabecera HTTP correcta, no actualiza el historial. Usar
+        \texttt{header('Location: ...')}.
+  \item \textbf{Sin \texttt{prepare}}: primera violación de P1, y encima en
+        autenticación.
+  \item \textbf{Controlador que contiene HTML}: mezcla capas. La vista
+        desaparece.
+\end{itemize}
+
+\subsection{Checklist de auditoría}
+\begin{enumerate}
+  \item ¿Cada método POST llama a \texttt{csrf\_check()} como primera línea?
+  \item ¿Cada acceso a \texttt{\$\_POST} / \texttt{\$\_GET} está protegido
+        contra índice inexistente (\texttt{?? ''})?
+  \item ¿Cada input pasa por \texttt{filter\_var} o validación equivalente
+        antes de usarse?
+  \item ¿El controlador verifica sesión y rol (\texttt{require\_auth},
+        \texttt{require\_role})?
+  \item ¿El controlador contiene algún \texttt{SELECT}, \texttt{INSERT},
+        \texttt{UPDATE} o \texttt{DELETE}? (No debe.)
+  \item ¿El controlador contiene \texttt{echo} o HTML? (No debe, salvo
+        \texttt{require} de una vista.)
+  \item ¿Cada \texttt{header('Location:...')} está seguido de \texttt{exit}?
+  \item ¿El mensaje de error distingue ``usuario existe'' de ``contraseña
+        incorrecta''? (No debe.)
+  \item ¿Llama a \texttt{session\_regenerate\_id} al autenticar?
+\end{enumerate}
+
+\newpage
+
+% ============================================================
+% CAPÍTULOS PENDIENTES (ESBOZO)
+% ============================================================
+\section*{Capítulos pendientes de redacción}
+\addcontentsline{toc}{section}{Capítulos pendientes}
+
+Los siguientes capítulos siguen la misma estructura (propósito, contrato,
+correcta, near-miss, incorrecta, checklist) y se redactarán en sesiones
+posteriores:
+
+\begin{description}
+  \item[Cap. 5 — Capa de modelos.] Entidades, reglas de negocio,
+        validaciones, sin SQL. Hidratación desde el repositorio. Reglas
+        invariantes (ej. monto $> 0$). Excepciones de dominio.
+  \item[Cap. 6 — Capa de repositorios.] PDO con \texttt{prepare()},
+        transacciones, retorno de entidades hidratadas. Convenciones de
+        nombres (\texttt{buscarPorX}, \texttt{listar}, \texttt{guardar},
+        \texttt{actualizar}). Prohibiciones: superglobales, lógica de negocio,
+        \texttt{SELECT *}.
+  \item[Cap. 7 — Capa de vistas.] Solo presentación. Escapado XSS
+        obligatorio con \texttt{e()}. Prohibiciones: queries, lógica,
+        \texttt{\$\_SESSION} para decisiones de permiso. Estructura
+        \texttt{layout.php + contenido}.
+  \item[Cap. 8 — Capa de datos.] Modelo relacional, tipos, restricciones
+        (\texttt{UNIQUE}, \texttt{NOT NULL}, \texttt{FK}), índices,
+        \texttt{ENGINE=InnoDB}, \texttt{utf8mb4}, migraciones idempotentes.
+  \item[Cap. 9 — Flujos transversales.] Transacciones (P10), soft delete
+        (P3), auditoría, subida de archivos, consumo de APIs externas con
+        manejo de fallo, manejo uniforme de errores.
+\end{description}
+
+\section*{Apéndices}
+\addcontentsline{toc}{section}{Apéndices}
+
+\begin{description}
+  \item[A — Checklist maestra] Consolidado de todas las checklists por capa,
+        para auditar cualquier archivo en menos de 5 minutos.
+  \item[B — Catálogo de anti-patrones] Cada error visto, con su corrección,
+        referenciando el principio violado.
+  \item[C — Glosario] PDO, prepare, CSRF, XSS, session fixation, transacción,
+        singleton, inyección SQL, path traversal, whitelist, near-miss.
+\end{description}
+
+\end{document}
