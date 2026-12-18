@@ -114,54 +114,59 @@
   \toprule
   \textbf{ID} & \textbf{Caso de Uso} & \textbf{Actor(es)} & \textbf{Prioridad} \\
   \midrule
-  CU-01 & Iniciar sesión & Admin, Tesorero, Propietario & Crítica \\
+  CU-01 & Iniciar sesión & Admin, Junta Directiva, Usuario & Crítica \\
   \addlinespace
-  CU-02 & Registrar pago (extra)ordinario & Tesorero & Crítica \\
+  CU-02 & Subir comprobante de pago (extra)ordinario & Usuario (propietario o inquilino con acceso activo) & Crítica \\
   \addlinespace
-  CU-03 & Consultar estado de cuenta y descargar recibo & Propietario & Crítica \\
+  CU-03 & Consultar estado de cuenta y descargar solvencia & Usuario (propietario o inquilino con acceso activo) & Crítica \\
   \addlinespace
   CU-04 & Gestionar usuarios y roles & Admin & Alta \\
   \addlinespace
-  CU-05 & Gestionar viviendas & Admin/Tesorero & Alta \\
+  CU-05 & Gestionar viviendas & Admin & Alta \\
   \addlinespace
-  CU-06 & Registrar egreso & Tesorero & Crítica \\
+  CU-06 & Subir Debe-Haber mensual & Junta Directiva & Crítica \\
   \addlinespace
-  CU-07 & Visualizar historial de transparencia & Propietario & Crítica \\
+  CU-07 & Visualizar Debe-Haber mensual & Todos (Admin, Junta Directiva, Usuario) & Crítica \\
   \addlinespace
-  CU-08 & Crear recaudación extraordinaria & Tesorero & Alta \\
+  CU-08 & Crear recaudación extraordinaria & Junta Directiva & Alta \\
   \addlinespace
-  CU-09 & Consultar notificaciones & Propietario & Baja \\
+  CU-09 & Consultar notificaciones & Todos (Admin, Junta Directiva, Usuario) & Baja \\
   \addlinespace
-  CU-10 & Cerrar sesión & Todos & Media \\
+  CU-10 & Confirmar o rechazar pago & Junta Directiva & Crítica \\
+  \addlinespace
+  CU-11 & Gestionar accesos de inquilino & Usuario titular o Admin & Alta \\
   \bottomrule
 \end{tabularx}
 \end{center}
 
 \medskip
-\noindent\textbf{Se redactaron los detalles de los casos determinados con prioridad Crítica.}
+\noindent\textbf{Se redactaron los detalles de los casos de prioridad Crítica y de CU-11 (Gestión de accesos de inquilino).}
 
 % =====================================================================
 \subsection*{Detalles CU-01: Iniciar sesión.}
 
+\noindent\textbf{Actores:} Admin, Junta Directiva, Usuario.
+
+\smallskip
 \noindent\textbf{Descripción:} Un usuario registrado accede al sistema mediante sus credenciales para utilizar las funcionalidades correspondientes a su rol.
 
 \smallskip
 \noindent\textbf{Precondiciones:} El usuario debe existir en la tabla usuarios con estado activo = 1.
 
 \smallskip
-\noindent\textbf{Postcondiciones:} Se crea una sesión PHP con los datos del usuario (id, nombre, rol). Se redirige al dashboard correspondiente a su rol.
+\noindent\textbf{Postcondiciones:} Se crea una sesión PHP con los datos del usuario (id, nombre, rol). Se redirige al dashboard correspondiente a su rol (dashboard/admin, dashboard/junta o dashboard/usuario).
 
 \medskip
 \noindent\textbf{Flujo principal:}
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
   \item El usuario ingresa a \texttt{public/index.php} y es redirigido al formulario de login.
-  \item El usuario ingresa su email (o cédula) y contraseña.
+  \item El usuario ingresa su email, cédula o username y contraseña.
   \item El sistema valida los campos (no vacíos, formato de email).
-  \item El sistema busca al usuario en la base de datos por email/cédula.
+  \item El sistema busca al usuario en la base de datos por email, cédula o username.
   \item El sistema verifica la contraseña con \texttt{password\_verify()} contra el \texttt{password\_hash} almacenado.
   \item El sistema verifica que activo = 1.
   \item El sistema crea la sesión (\texttt{\$\_SESSION['usuario\_id']}, \texttt{\$\_SESSION['rol']}, \texttt{\$\_SESSION['nombre']}).
-  \item El sistema redirige según el rol.
+  \item El sistema redirige al dashboard según el rol (admin, junta o usuario).
 \end{enumerate}
 
 \smallskip
@@ -185,46 +190,51 @@
   \item La contraseña se almacena con \texttt{password\_hash()} y se verifica con \texttt{password\_verify()}.
   \item No se permite el acceso a rutas protegidas sin sesión activa (middleware \texttt{auth.php}).
   \item El rol determina las rutas accesibles (middleware \texttt{rol.php}).
+  \item Los usuarios con rol usuario acceden únicamente a las viviendas donde tienen un registro en \texttt{accesos\_vivienda} con activo = 1.
 \end{itemize}
 
 % =====================================================================
-\subsection*{Detalles CU-02: Registrar pago (extra)ordinario.}
+\subsection*{Detalles CU-02: Subir comprobante de pago (extra)ordinario.}
 
-\noindent\textbf{Descripción:} El tesorero registra en el sistema un pago recibido de una vivienda, sea una cuota ordinaria mensual o un pago extraordinario. El tesorero escribe el concepto que lo describe. El sistema genera automáticamente un recibo digital único.
-
-\smallskip
-\noindent\textbf{Precondiciones:} El tesorero tiene sesión activa con rol tesorero. La vivienda existe y está activa. Para pagos ordinarios: el período no ha sido registrado previamente como pagado para esa vivienda. Para pagos extraordinarios: la recaudación existe y está activa.
+\noindent\textbf{Actores:} Usuario (propietario o inquilino con acceso activo a la vivienda).
 
 \smallskip
-\noindent\textbf{Postcondiciones:} Se inserta un registro en pagos con estado aprobado y un \texttt{recibo\_codigo} único. Se crea una notificación para el propietario. El recibo queda disponible para consulta y descarga.
+\noindent\textbf{Descripción:} Cualquier usuario con acceso activo a una vivienda sube un comprobante de pago (imagen o PDF) indicando tipo de pago, período, monto, tasa de cambio, referencia y método. El pago queda en estado ``pendiente'' hasta que la Junta Directiva lo confirme o rechace.
+
+\smallskip
+\noindent\textbf{Precondiciones:} Sesión activa con rol usuario. El usuario tiene un registro en \texttt{accesos\_vivienda} con activo = 1 para la vivienda seleccionada. Para pagos ordinarios: el período no tiene un pago aprobado previo para esa vivienda. Para pagos extraordinarios: la recaudación existe y está activa (si se vincula a una).
+
+\smallskip
+\noindent\textbf{Postcondiciones:} Se inserta un registro en pagos con estado ``pendiente''. Se crea una notificación para la Junta Directiva (todos los miembros si el método es transferencia o pago móvil; solo el miembro seleccionado si el método es efectivo). El pago queda visible en la cola de pendientes de la Junta.
 
 \medskip
 \noindent\textbf{Flujo principal:}
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
-  \item El tesorero accede a ``Registrar pago'' desde su dashboard.
-  % TODO: el original dice "buscador por" (frase incompleta); se conserva.
-  \item El sistema muestra un formulario con: selector de vivienda (buscador por), selector de tipo de pago (ordinario / extraordinario), selector de período (mes/año), monto en USD, tasa de cambio (precargada automáticamente desde dolarapi.com y editable), monto en Bs (calculado automáticamente), campo de concepto (texto libre), referencia bancaria.
-  \item El tesorero selecciona la vivienda.
-  \item El sistema consulta \texttt{viviendas.propietario\_id} y muestra el nombre del propietario (solo lectura, para confirmación visual).
-  \item El tesorero selecciona el tipo de pago: Ordinario: el sistema precarga el concepto ``Cuota ordinaria -- [mes] [año]'' y el monto. Extraordinario: el sistema muestra un selector opcional de recaudaciones activas. Si el tesorero selecciona una, el concepto y el monto se precargan desde la recaudación; si no selecciona ninguna, el tesorero escribe el concepto y el monto manualmente.
-  \item Se selecciona el período (ej. 2026-03).
+  \item El usuario accede a ``Subir comprobante de pago'' desde su dashboard.
+  \item El sistema muestra un formulario con: selector de vivienda (solo las viviendas con acceso activo del usuario), selector de tipo de pago (ordinario / extraordinario), selector de período (mes/año), monto en USD, tasa de cambio (precargada automáticamente desde dolarapi.com y editable), monto en Bs (calculado automáticamente), referencia bancaria, método de pago (transferencia, pago móvil, efectivo), campo de comprobante (imagen o PDF) y campo ``Recibido por'' (solo visible si el método es efectivo).
+  \item El usuario selecciona la vivienda de entre sus accesos activos.
+  \item El sistema muestra el nombre del propietario titular (solo lectura, para confirmación visual).
+  \item El usuario selecciona el tipo de pago: Ordinario: el sistema precarga el concepto ``Cuota ordinaria -- [mes] [año]'' y el monto de 8 USD. Extraordinario: el sistema muestra un selector opcional de recaudaciones activas; si selecciona una, se precargan concepto y monto desde la recaudación; si no, el usuario ingresa concepto y monto manualmente.
+  \item El usuario selecciona el período (ej. 2026-03).
   \item Si el tipo es ordinario, el sistema verifica que no exista un pago aprobado para esa vivienda y período. Si no existe, continúa.
-  \item El tesorero confirma o ajusta manualmente la tasa de cambio (si la API falló o si necesita un valor distinto) y la referencia bancaria.
-  \item El sistema calcula \texttt{monto\_bs = monto\_usd * tasa}
-  \item El tesorero envía el formulario.
-  \item El sistema genera un \texttt{recibo\_codigo} único (formato EB-YYYY-NNNNNN) o formato propio.
-  \item El sistema inserta el registro en pagos con estado aprobado, tipo según la selección y \texttt{recaudacion\_id} (si aplica).
-  \item El sistema crea una notificación para el propietario (\texttt{usuario\_id = viviendas.propietario\_id}).
-  \item El sistema redirige a la vista del recibo generado.
+  \item El usuario confirma o ajusta manualmente la tasa de cambio y la referencia bancaria.
+  \item El sistema calcula \texttt{monto\_bs = monto\_usd * tasa}.
+  \item El usuario selecciona el método de pago. Si es efectivo, selecciona en ``Recibido por'' al miembro de la Junta Directiva que recibió el dinero.
+  \item El usuario adjunta el comprobante (imagen o PDF).
+  \item El usuario envía el formulario.
+  \item El sistema valida campos obligatorios, formato y tamaño del archivo (JPG, PNG o PDF, máximo 5 MB).
+  \item El sistema inserta el registro en pagos con estado ``pendiente'', \texttt{creado\_por} = usuario en sesión, y \texttt{recibido\_por} = miembro seleccionado (si aplica).
+  \item El sistema crea la notificación para la Junta Directiva: si el método es transferencia o pago móvil, notifica a todos los miembros; si es efectivo, notifica solo al miembro seleccionado en ``Recibido por''.
+  \item El sistema muestra confirmación y redirige al panel del usuario.
 \end{enumerate}
 
 \smallskip
 \noindent\textbf{Flujos alternativos:}
 \begin{itemize}[leftmargin=*]
+  \item 5a. (Extraordinario) No hay recaudaciones activas: el sistema muestra los campos de concepto y monto en blanco para que el usuario los ingrese manualmente.
   \item 7a. (Ordinario) El período ya está pagado: el sistema muestra ``Esta vivienda ya tiene un pago ordinario registrado para el período seleccionado'' y no permite continuar.
-  \item 5a. (Extraordinario) No hay recaudaciones activas: el sistema muestra el campo de concepto y monto en blanco para que el tesorero los ingrese manualmente, con el mensaje ``No hay recaudaciones activas. Ingrese el concepto y monto manualmente''.
-  \item 8a. El tesorero ingresa un monto distinto al precargado: el sistema permite continuar pero muestra una advertencia visual (``Monto distinto al esperado'').
-  \item 11a. Error al generar el código único: el sistema reintenta una vez; si falla, muestra error y no inserta el pago.
+  \item 10a. El método es efectivo y el usuario no selecciona ``Recibido por'': el sistema muestra ``Debe seleccionar al miembro de la Junta Directiva que recibió el dinero'' y no permite continuar.
+  \item 13a. Formato o tamaño de archivo inválido: el sistema muestra el error correspondiente y no inserta el pago.
 \end{itemize}
 
 \smallskip
@@ -232,172 +242,268 @@
 \begin{itemize}[leftmargin=*]
   \item E1. Pérdida de conexión durante el envío: el sistema muestra un mensaje de error y no inserta el registro.
   \item E2. Referencia bancaria duplicada: el sistema advierte (``Ya existe un pago con esta referencia'') y pide confirmación antes de continuar.
-  \item E3. El usuario intenta acceder sin rol de tesorero o admin: el helper \texttt{auth.php} deniega el acceso.
+  \item E3. El usuario intenta subir un pago para una vivienda sobre la que no tiene acceso activo: el sistema deniega el acceso.
 \end{itemize}
 
 \smallskip
 \noindent\textbf{Reglas de negocio:}
 \begin{itemize}[leftmargin=*]
-  \item No puede existir más de un pago ordinario aprobado por vivienda y período. Los pagos extraordinarios no tienen esta restricción (una vivienda puede pagar varias recaudaciones en el mismo período).
-  \item El \texttt{recibo\_codigo} es único e inmutable.
-  \item El monto en Bs se calcula con la tasa ingresada por el tesorero.
-  \item El recibo siempre sale a nombre de \texttt{viviendas.propietario\_id}.
-  \item El campo concepto es obligatorio y lo escribe el tesorero; el sistema solo lo precarga cuando hay una recaudación seleccionada o cuando el tipo es ordinario.
-  \item La tasa de cambio se obtiene automáticamente de \url{https://ve.dolarapi.com/v1/dolares/oficial/ultimo} (campo promedio) al cargar el formulario. El tesorero puede modificarla manualmente antes de guardar el pago. Si la API no responde, el campo queda vacío y el tesorero debe ingresar la tasa manualmente.
+  \item Solo un usuario con acceso activo a la vivienda puede subir un comprobante para esa vivienda.
+  \item No puede existir más de un pago aprobado por vivienda y período para pagos ordinarios. Los pagos extraordinarios no tienen esta restricción.
+  \item El pago subido queda en estado ``pendiente'' y no genera solvencia hasta ser confirmado por la Junta Directiva.
+  \item El comprobante es obligatorio para transferencia, pago móvil y efectivo.
+  \item El campo concepto es obligatorio y lo escribe el usuario (o se precarga desde la recaudación cuando aplica).
+  \item La tasa de cambio se obtiene automáticamente de \url{https://ve.dolarapi.com/v1/dolares/oficial/ultimo} (campo promedio) al cargar el formulario. El usuario puede modificarla manualmente antes de guardar. Si la API no responde, el campo queda vacío y el usuario debe ingresarla manualmente.
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Datos de entrada/salida:}
+\begin{itemize}[leftmargin=*]
+  \item Entrada: \texttt{vivienda\_id}, \texttt{tipo}, \texttt{periodo}, \texttt{monto\_usd}, \texttt{tasa}, \texttt{concepto}, \texttt{referencia}, \texttt{metodo}, \texttt{recibido\_por} (si efectivo), comprobante (archivo).
+  \item Salida: id del pago, estado ``pendiente'', notificación creada para la Junta Directiva.
 \end{itemize}
 
 % =====================================================================
-\subsection*{Detalles CU-03: Consultar estado de cuenta y descargar recibo/solvencia.}
+\subsection*{Detalles CU-03: Consultar estado de cuenta y descargar solvencia.}
 
-\noindent\textbf{Descripción:} El propietario consulta los 12 meses del año, identifica cuáles están pagados y cuáles adeudados, y descarga los recibos digitales de los pagos registrados a su nombre.
-
-\smallskip
-\noindent\textbf{Precondiciones:} El propietario tiene sesión activa con rol propietario. Existe al menos una vivienda asociada a su \texttt{usuario\_id} en \texttt{viviendas.propietario\_id}.
+\noindent\textbf{Descripción:} El usuario consulta los 12 meses del año, identifica cuáles están pagados y cuáles adeudados, y descarga las solvencias de los pagos registrados a su nombre.
 
 \smallskip
-\noindent\textbf{Postcondiciones:} El propietario visualiza su estado de cuenta. Si descarga un recibo, obtiene el archivo (PDF o HTML imprimible).
+\noindent\textbf{Precondiciones:} El usuario tiene sesión activa con rol usuario. Existe al menos un registro en \texttt{accesos\_vivienda} con activo = 1 para su \texttt{usuario\_id}.
+
+\smallskip
+\noindent\textbf{Postcondiciones:} El usuario visualiza su estado de cuenta. Si descarga una solvencia, obtiene el archivo (PDF o HTML imprimible).
 
 \medskip
 \noindent\textbf{Flujo principal:}
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
-  \item El propietario inicia sesión y es redirigido a su dashboard.
-  \item El sistema consulta las viviendas donde \texttt{propietario\_id = \$\_SESSION['usuario\_id']}.
+  \item El usuario inicia sesión y es redirigido a su dashboard.
+  \item El sistema consulta las viviendas donde el usuario tiene un acceso activo (JOIN con \texttt{accesos\_vivienda.activo = 1}).
   \item Si tiene una sola vivienda, la muestra directamente. Si tiene varias, muestra un selector.
   \item El sistema consulta los pagos aprobados de esa vivienda para el año en curso.
-  \item El sistema construye una vista con los 12 meses del año: cada mes muestra su estado (pagado / pendiente / adeudado).
-  \item El propietario hace clic en un mes pagado para ver el detalle del recibo.
-  \item El sistema muestra el recibo con: código, período, monto USD, monto Bs, fecha, referencia, nombre del propietario, código de vivienda.
-  \item El propietario hace clic en ``Descargar recibo''.
+  \item El sistema construye una vista con los 12 meses del año: cada mes muestra su estado (pagado / pendiente de validación / adeudado).
+  \item El usuario hace clic en un mes pagado para ver el detalle de la solvencia.
+  \item El sistema muestra la solvencia con: código, período, monto USD, monto Bs, fecha, referencia, nombre del propietario, código de vivienda y ``Confirmado por: [nombre]''.
+  \item El usuario hace clic en ``Descargar solvencia''.
   \item El sistema genera el archivo (HTML imprimible o PDF) y lo entrega.
 \end{enumerate}
 
 \smallskip
 \noindent\textbf{Flujos alternativos:}
 \begin{itemize}[leftmargin=*]
-  \item 3a. El propietario no tiene viviendas asociadas: el sistema muestra ``No tiene viviendas registradas. Contacte al administrador''.
-  \item 6a. El propietario hace clic en un mes adeudado: el sistema muestra ``Este mes no registra pago'' y no permite descargar recibo.
-  \item 8a. El recibo no existe (error de integridad): el sistema muestra ``Recibo no disponible. Contacte al tesorero''.
+  \item 3a. El usuario no tiene viviendas asociadas: el sistema muestra ``No tiene viviendas registradas. Contacte al administrador''.
+  \item 6a. El usuario hace clic en un mes adeudado: el sistema muestra ``Este mes no registra pago'' y no permite descargar solvencia.
+  \item 6b. El usuario hace clic en un mes pendiente de validación: el sistema muestra ``Este mes tiene un pago pendiente de confirmación'' y no permite descargar solvencia.
+  \item 8a. La solvencia no existe (error de integridad): el sistema muestra ``Solvencia no disponible. Contacte a la Junta Directiva''.
 \end{itemize}
 
 \smallskip
-\noindent\textbf{Excepciones:} E1. El propietario intenta acceder a un recibo de otra vivienda: el sistema valida que \texttt{viviendas.propietario\_id = \$\_SESSION['usuario\_id']} y deniega el acceso.
+\noindent\textbf{Excepciones:} E1. El usuario intenta acceder a una solvencia de otra vivienda: el sistema valida que exista un registro en \texttt{accesos\_vivienda} con activo = 1 para el usuario en sesión y la vivienda solicitada, y deniega el acceso.
 
 \smallskip
 \noindent\textbf{Reglas de negocio:}
 \begin{itemize}[leftmargin=*]
-  \item Un propietario solo puede ver los recibos de las viviendas donde es \texttt{propietario\_id}.
-  \item El recibo se genera dinámicamente a partir de los datos de pagos, viviendas y usuarios (JOIN de tres tablas).
-  \item El estado del mes se determina por la existencia o no de un pago aprobado para ese periodo.
+  \item Un usuario solo puede ver las solvencias de las viviendas donde tiene un acceso activo (\texttt{accesos\_vivienda.activo = 1}).
+  \item La solvencia se genera dinámicamente a partir de los datos de pagos, viviendas y usuarios, con un JOIN adicional a usuarios por \texttt{pagos.confirmado\_por} para mostrar quién confirmó el pago.
+  \item El estado del mes se determina por la existencia de un pago en estado ``aprobado'' (pagado), ``pendiente'' (pendiente de validación) o la ausencia de pago (adeudado).
 \end{itemize}
 
 % =====================================================================
-\subsection*{Detalles CU-06: Registrar egreso.}
+\subsection*{Detalles CU-06: Subir Debe-Haber mensual.}
 
-\noindent\textbf{Descripción:} El tesorero registra en el sistema una salida de fondos del condominio (pago a proveedores, personal de vigilancia, limpieza, mantenimiento o cualquier gasto operativo), indicando el concepto, el monto, la fecha y el comprobante que respalda la operación. Este registro alimenta el módulo de transparencia que consultan los propietarios.
-
-\smallskip
-\noindent\textbf{Precondiciones:} El tesorero tiene sesión activa con rol tesorero o admin. Existe al menos un ingreso registrado en pagos (no es obligatorio, pero es el escenario esperado).
+\noindent\textbf{Actores:} Junta Directiva.
 
 \smallskip
-\noindent\textbf{Postcondiciones:} Se inserta un registro en egresos con estado registrado. El egreso queda disponible de inmediato en el historial de transparencia (CU-07). Se actualiza el saldo disponible del período.
+\noindent\textbf{Descripción:} El miembro de la Junta Directiva sube el documento del Debe-Haber de un período mensual (imagen o PDF) para que todos los usuarios puedan visualizarlo.
+
+\smallskip
+\noindent\textbf{Precondiciones:} Sesión activa con rol junta.
+
+\smallskip
+\noindent\textbf{Postcondiciones:} El documento queda disponible para todos los usuarios autenticados en el módulo de transparencia.
 
 \medskip
 \noindent\textbf{Flujo principal:}
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
-  \item El tesorero accede a ``Registrar egreso'' desde su dashboard.
-  \item El sistema muestra un formulario con: concepto (texto libre o selector de categoría), monto en USD, tasa de cambio (precargada desde dolarapi.com y editable), monto en Bs (calculado automáticamente), fecha del egreso, proveedor o beneficiario, y campo para adjuntar comprobante (imagen o PDF).
-  \item El tesorero selecciona la categoría del egreso (vigilancia, limpieza, mantenimiento, servicios, otro).
-  \item El tesorero ingresa el concepto descriptivo (ej. ``Pago quincenal vigilancia -- marzo 2026'').
-  \item El tesorero confirma o ajusta manualmente la tasa de cambio.
-  \item El sistema calcula \texttt{monto\_bs = monto\_usd * tasa}.
-  \item El tesorero ingresa la fecha del egreso y el nombre del proveedor o beneficiario.
-  \item El tesorero adjunta el comprobante (opcional en el MVP, pero recomendado).
-  \item El tesorero envía el formulario.
-  \item El sistema valida que los campos obligatorios estén completos y que el monto sea mayor a cero.
-  \item El sistema inserta el registro en egresos con \texttt{creado\_por = \$\_SESSION['usuario\_id']}.
-  \item El sistema muestra un mensaje de confirmación y redirige al listado de egresos del período.
+  \item El miembro de la Junta Directiva accede a ``Subir Debe-Haber''.
+  \item Selecciona el período (YYYY-MM).
+  \item Adjunta el documento (imagen o PDF).
+  \item Envía el formulario.
+  \item El sistema valida el formato y el tamaño.
+  \item Si ya existe un documento para ese período, lo reemplaza (guardando el anterior o sobrescribiendo, según se decida).
+  \item El sistema confirma y redirige al listado de Debe-Haber.
 \end{enumerate}
 
 \smallskip
-\noindent\textbf{Flujos alternativos:}
+\noindent\textbf{Reglas de negocio:}
 \begin{itemize}[leftmargin=*]
-  \item 8a. El tesorero no adjunta comprobante: el sistema permite continuar, pero muestra una advertencia (``Sin comprobante adjunto. Se recomienda adjuntarlo para auditoría'').
-  \item 10a. El monto ingresado es mayor al saldo disponible del período: el sistema muestra una advertencia (``El egreso supera el saldo registrado. Verifique los montos'')
-  \item 10b. La fecha del egreso es futura: el sistema rechaza la operación (``No se pueden registrar egresos con fecha futura'').
+  \item Formato permitido: JPG, PNG o PDF.
+  \item Tamaño máximo: 5 MB.
+  \item Un archivo por período.
+  \item Solo la Junta Directiva puede subir.
+  \item Se permite el reemplazo.
 \end{itemize}
 
 \smallskip
 \noindent\textbf{Excepciones:}
 \begin{itemize}[leftmargin=*]
-  \item E1. Error al subir el comprobante: el sistema muestra ``No se pudo cargar el archivo. Verifique el formato (JPG, PNG o PDF) y el tamaño máximo (5 MB)''.
-  \item E2. Pérdida de conexión durante el envío: el sistema muestra un mensaje de error y no inserta el registro.
-  \item E3. El usuario intenta acceder sin rol de tesorero o admin: el helper \texttt{auth.php} deniega el acceso y redirige al dashboard.
-\end{itemize}
-
-\smallskip
-\noindent\textbf{Reglas de negocio:}
-\begin{itemize}[leftmargin=*]
-  \item Solo el Tesorero y el Administrador pueden registrar egresos.
-  \item Todo egreso debe tener: concepto, monto, fecha y usuario que lo registra.
-  \item El comprobante es opcional en el MVP, pero su ausencia se marca visualmente en el listado (ícono de advertencia).
-  \item El monto en Bs se calcula con la tasa ingresada por el tesorero al momento del registro.
-  \item Un egreso registrado no se elimina; si hay un error, se registra un egreso de corrección o se marca como anulado (campo estado).
-  \item El egreso queda visible de inmediato en el historial de transparencia para todos los usuarios.
-  \item La tasa de cambio se obtiene automáticamente de dolarapi.com (mismo endpoint que en CU-02). El tesorero puede editarla manualmente. Si la API falla, se aplica el mismo mecanismo de respaldo (ingreso manual).
+  \item Formato inválido.
+  \item Tamaño excedido.
+  \item Fallo de carga.
+  \item Sin sesión activa.
 \end{itemize}
 
 % =====================================================================
-\subsection*{Detalles CU-07: Visualizar historial de transparencia.}
+\subsection*{Detalles CU-07: Visualizar Debe-Haber mensual.}
 
-\noindent\textbf{Detalles:} Cualquier usuario autenticado consulta el historial de ingresos (pagos ordinarios y extraordinarios) y egresos (pagos a proveedores y servicios) del condominio, con el fin de conocer el destino de los fondos recaudados y verificar la rendición de cuentas de la junta directiva.
-
-\smallskip
-\noindent\textbf{Precondiciones:} El usuario tiene sesión activa con cualquier rol (admin, tesorero o propietario). Existe al menos un pago o un egreso registrado en el sistema.
+\noindent\textbf{Actores:} Todos (Admin, Junta Directiva, Usuario).
 
 \smallskip
-\noindent\textbf{Postcondiciones:} El usuario visualiza el resumen de ingresos vs. egresos del período seleccionado, con el detalle de cada movimiento. No se modifica ningún dato.
+\noindent\textbf{Descripción:} Cualquier usuario autenticado consulta el documento del Debe-Haber mensual (imagen o PDF) subido por la Junta Directiva para un período, con el fin de conocer la transparencia de los fondos del condominio.
+
+\smallskip
+\noindent\textbf{Precondiciones:} El usuario tiene sesión activa con cualquier rol (admin, junta o usuario). Existe al menos un documento de Debe-Haber registrado en el sistema.
+
+\smallskip
+\noindent\textbf{Postcondiciones:} El usuario visualiza el documento del Debe-Haber del período seleccionado. No se modifica ningún dato.
 
 \medskip
 \noindent\textbf{Flujo principal:}
 \begin{enumerate}[label=\arabic*.,leftmargin=*]
   \item El usuario accede a ``Transparencia'' desde su dashboard (visible para todos los roles).
-  \item El sistema muestra por defecto el período actual (año en curso) con un resumen general:
-    \begin{itemize}[leftmargin=*,topsep=2pt]
-      \item Total recaudado (suma de pagos aprobados).
-      \item Total egresado (suma de egresos registrados).
-      \item Saldo disponible (ingresos $-$ egresos).
-    \end{itemize}
-  \item El sistema muestra dos secciones separadas: Ingresos y Egresos, cada una con una tabla de movimientos (fecha, concepto, monto USD, monto Bs, referencia o proveedor).
-  \item El usuario puede filtrar por período (mes/año) o por categoría de egreso.
-  \item El usuario puede hacer clic en un ingreso para ver el detalle del recibo asociado (si tiene permiso, según las reglas de negocio CU-03).
-  \item El usuario puede hacer clic en un egreso para ver el detalle: concepto, proveedor, comprobante adjunto (si existe) y usuario que lo registró.
-  \item El sistema muestra el resumen actualizado según el filtro aplicado.
+  \item El usuario selecciona el período (YYYY-MM).
+  \item El sistema muestra el documento del Debe-Haber (imagen o PDF) subido por la Junta Directiva para ese período. Si no existe, muestra ``No hay Debe-Haber registrado para este período''.
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{Reglas de negocio:}
+\begin{itemize}[leftmargin=*]
+  \item La vista es de solo lectura para todos los roles. Ningún usuario puede modificar ni eliminar el documento.
+  \item Cualquier usuario autenticado puede ver el Debe-Haber.
+  \item El documento se muestra embebido o como enlace de descarga.
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Datos de entrada/salida:}
+\begin{itemize}[leftmargin=*]
+  \item Entrada: \texttt{usuario\_id} (sesión), período.
+  \item Salida: archivo (imagen o PDF) del Debe-Haber.
+\end{itemize}
+
+% =====================================================================
+\subsection*{Detalles CU-10: Confirmar o rechazar pago.}
+
+\noindent\textbf{Actores:} Junta Directiva.
+
+\smallskip
+\noindent\textbf{Descripción:} Un miembro de la Junta Directiva revisa los pagos en estado ``pendiente'', verifica la referencia contra el banco y confirma o rechaza el pago. Al confirmar, el sistema genera la solvencia. Al rechazar, se exige un motivo y el usuario debe subir un nuevo comprobante.
+
+\smallskip
+\noindent\textbf{Precondiciones:} Sesión activa con rol junta. Existe al menos un pago en estado ``pendiente''. Para pagos en efectivo: el miembro en sesión es el seleccionado en ``Recibido por''.
+
+\smallskip
+\noindent\textbf{Postcondiciones:} Si se confirma: estado = ``aprobado'', \texttt{confirmado\_por} = usuario en sesión, \texttt{confirmado\_en} = NOW(), se genera \texttt{solvencia\_codigo} único y se notifica al usuario que subió el comprobante. Si se rechaza: estado = ``rechazado'', \texttt{motivo\_rechazo} = texto obligatorio, se notifica al usuario que subió el comprobante.
+
+\medskip
+\noindent\textbf{Flujo principal:}
+\begin{enumerate}[label=\arabic*.,leftmargin=*]
+  \item El miembro de la Junta Directiva accede a ``Pagos pendientes'' desde su dashboard.
+  \item El sistema muestra la cola de pagos pendientes. Para pagos en efectivo, solo muestra los que tienen \texttt{recibido\_por} = usuario en sesión. Para transferencia y pago móvil, muestra todos los pendientes.
+  \item El miembro selecciona un pago pendiente.
+  \item El sistema muestra el detalle: vivienda, propietario, tipo, período, monto USD, monto Bs, tasa, referencia, método, comprobante adjunto, usuario que subió el comprobante, fecha de subida.
+  \item El miembro verifica la información contra el banco.
+  \item El miembro hace clic en ``Confirmar'' o ``Rechazar''.
+  \item Si confirma: el sistema valida que no exista un pago aprobado para la misma vivienda y período (en ordinarios), genera un \texttt{solvencia\_codigo} único (formato EB-YYYY-NNNNNN), actualiza el pago a estado ``aprobado'', registra \texttt{confirmado\_por} y \texttt{confirmado\_en}, y notifica al usuario que subió el comprobante.
+  \item Si rechaza: el sistema muestra un campo de texto obligatorio para el motivo y, al enviar, actualiza el pago a estado ``rechazado'' con \texttt{motivo\_rechazo} y notifica al usuario que subió el comprobante.
+  \item El sistema redirige al listado de pagos pendientes.
 \end{enumerate}
 
 \smallskip
 \noindent\textbf{Flujos alternativos:}
 \begin{itemize}[leftmargin=*]
-  \item 2a. No existen movimientos en el período seleccionado: el sistema muestra ``No hay movimientos registrados para este período'' y mantiene visible el selector de período.
-  \item 4a. El usuario filtra por una categoría de egreso sin movimientos: el sistema muestra la tabla vacía con el mensaje ``No hay egresos de esta categoría en el período''.
-  \item 5a. El propietario hace clic en un ingreso que no le pertenece: el sistema muestra el detalle del ingreso (fecha, monto, concepto) pero no el recibo completo ni el nombre del propietario, para preservar la privacidad de los demás residentes.
+  \item 2a. No hay pagos pendientes: el sistema muestra ``No hay pagos pendientes de confirmación''.
+  \item 7a. (Ordinario) Ya existe un pago aprobado para la misma vivienda y período: el sistema muestra ``Ya existe un pago aprobado para esta vivienda y período'' y no permite confirmar.
+  \item 8a. El miembro intenta rechazar sin motivo: el sistema muestra ``Debe indicar el motivo del rechazo'' y no permite continuar.
 \end{itemize}
 
 \smallskip
 \noindent\textbf{Excepciones:}
 \begin{itemize}[leftmargin=*]
-  \item E1. Error de conexión a la base de datos: el sistema muestra ``No se pudo cargar el historial. Intente nuevamente''.
-  \item E2. El usuario intenta acceder sin sesión activa: el helper \texttt{auth.php} redirige al login.
+  \item E1. El miembro intenta confirmar un pago en efectivo que no le corresponde (\texttt{recibido\_por} $\neq$ usuario en sesión): el sistema deniega la acción.
+  \item E2. Error de conexión durante la confirmación: el sistema muestra error y no actualiza el estado.
 \end{itemize}
 
 \smallskip
 \noindent\textbf{Reglas de negocio:}
 \begin{itemize}[leftmargin=*]
-  \item El historial es de solo lectura para todos los roles. Ningún usuario puede modificar ni eliminar movimientos desde esta vista.
-  \item El Propietario ve el resumen general y el detalle de los egresos, pero solo puede ver el recibo completo de sus propios pagos (los de las viviendas donde es \texttt{propietario\_id}).
-  \item El Tesorero y el Administrador ven todos los movimientos con detalle completo, incluidos los recibos de cualquier vivienda.
-  \item El saldo disponible se calcula como \texttt{SUM(pagos.monto\_usd) $-$ SUM(egresos.monto\_usd)} para el período seleccionado.
-  \item Los montos se muestran en USD y en Bs, usando la tasa registrada en cada movimiento.
-  \item El historial debe actualizarse en tiempo real: cualquier pago o egreso registrado aparece inmediatamente al recargar la vista.
+  \item Solo la Junta Directiva puede confirmar o rechazar pagos.
+  \item Para transferencia y pago móvil, cualquier miembro de la Junta puede confirmar desde la cola compartida.
+  \item Para efectivo, solo el miembro seleccionado en ``Recibido por'' puede confirmar.
+  \item El rechazo exige motivo obligatorio.
+  \item Un pago rechazado no se edita; el usuario debe subir un nuevo comprobante.
+  \item Al confirmar se genera la solvencia con el nombre de quien confirmó (``Confirmado por'').
+  \item El estado del pago controla las transiciones: ``pendiente'' $\rightarrow$ ``aprobado'' o ``rechazado''. Un pago ``aprobado'' no puede volver a ``pendiente''.
 \end{itemize}
 
+% =====================================================================
+\subsection*{Detalles CU-11: Gestionar accesos de inquilino.}
+
+\noindent\textbf{Actores:} Usuario titular (propietario con \texttt{accesos\_vivienda.tipo = 'titular'}) o Admin (como respaldo).
+
+\smallskip
+\noindent\textbf{Descripción:} El propietario titular de una vivienda crea o revoca accesos para inquilinos. Al crear un acceso, el sistema genera automáticamente un username y una contraseña que se muestran una sola vez al titular. El inquilino accede con esas credenciales y opera sobre la vivienda asignada.
+
+\smallskip
+\noindent\textbf{Precondiciones:} Sesión activa con rol usuario titular o admin. La vivienda existe y está activa.
+
+\smallskip
+\noindent\textbf{Postcondiciones:} Al crear: se crea un usuario con rol usuario (solo username, \texttt{password\_hash}, activo = 1) y un registro en \texttt{accesos\_vivienda} con tipo = ``inquilino'', activo = 1. Al revocar: \texttt{accesos\_vivienda.activo} = 0 y el usuario queda desactivado.
+
+\medskip
+\noindent\textbf{Flujo principal (crear acceso):}
+\begin{enumerate}[label=\arabic*.,leftmargin=*]
+  \item El titular accede a una de sus viviendas y hace clic en ``Gestionar accesos''.
+  \item El sistema muestra los accesos actuales de la vivienda.
+  \item El titular hace clic en ``Crear acceso de inquilino''.
+  \item El sistema genera automáticamente un username único y una contraseña aleatoria.
+  \item El sistema crea el usuario con rol usuario (username, \texttt{password\_hash}, activo = 1). No captura nombre, cédula ni email.
+  \item El sistema crea el registro en \texttt{accesos\_vivienda} con tipo = ``inquilino'', activo = 1, \texttt{creado\_por} = titular.
+  \item El sistema muestra las credenciales una sola vez, con botón ``Copiar'' y advertencia de que no se volverán a mostrar.
+  \item El titular comparte las credenciales con el inquilino.
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{Flujo principal (revocar acceso):}
+\begin{enumerate}[label=\arabic*.,leftmargin=*]
+  \item El titular selecciona un acceso de inquilino activo.
+  \item Hace clic en ``Revocar acceso''.
+  \item El sistema marca \texttt{accesos\_vivienda.activo} = 0, registra \texttt{revocado\_en} = NOW() y desactiva el usuario (activo = 0).
+  \item El inquilino pierde acceso inmediatamente.
+\end{enumerate}
+
+\smallskip
+\noindent\textbf{Flujos alternativos:}
+\begin{itemize}[leftmargin=*]
+  \item 3a. La vivienda no tiene accesos de titular activos para el usuario en sesión: el sistema deniega la acción (solo el titular o el Admin pueden gestionar accesos).
+  \item 4a. El username generado ya existe: el sistema reintenta hasta obtener uno único.
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Excepciones:}
+\begin{itemize}[leftmargin=*]
+  \item E1. El inquilino intenta crear un acceso: el sistema deniega la acción (su \texttt{accesos\_vivienda.tipo} es ``inquilino'', no ``titular'').
+  \item E2. Fallo al crear el usuario o el acceso: el sistema revierte la operación y muestra error.
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Reglas de negocio:}
+\begin{itemize}[leftmargin=*]
+  \item Solo el titular de la vivienda (\texttt{accesos\_vivienda.tipo = 'titular'}) o el Admin pueden crear o revocar accesos.
+  \item Al crear un acceso de inquilino, el sistema genera credenciales automáticamente; no se capturan datos personales del inquilino.
+  \item Las credenciales se muestran una sola vez al titular.
+  \item Un usuario puede tener acceso a varias viviendas (como titular o como inquilino).
+  \item La revocación es inmediata: la siguiente petición del inquilino verifica \texttt{accesos\_vivienda.activo = 1} y deniega el acceso si es 0.
+\end{itemize}
+
+% =====================================================================
 \end{document}

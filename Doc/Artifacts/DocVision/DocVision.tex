@@ -131,8 +131,10 @@ Esta visión aplica al desarrollo de un Producto Mínimo Viable (MVP) para la
 junta directiva de la Asociación de Vecinos (ASOBOSQUE) y los propietarios de
 las 535 viviendas de la urbanización. El sistema se enfocará en la gestión de
 cuotas ordinarias, la administración de recaudaciones extraordinarias, la
-generación de comprobantes digitales y la visualización del destino de los
-fondos (egresos). Las funcionalidades de control de asistencia del personal y
+subida de comprobantes de pago por parte de los usuarios, la confirmación de
+pagos por parte de la Junta Directiva, la generación de solvencias y la
+visualización del Debe-Haber mensual de la comunidad. Las funcionalidades de
+control de asistencia del personal y
 otras problemáticas comunitarias quedan explícitamente fuera del alcance de
 esta versión.
 
@@ -146,23 +148,40 @@ esta versión.
   \item \textbf{Recaudación Extraordinaria:} Pago único y temporal solicitado
         por la junta directiva para cubrir una emergencia o un gasto no
         presupuestado.
-  \item \textbf{Egreso:} Salida de fondos de la cuenta del condominio para
-        pagar a proveedores o personal de servicios.
-  \item \textbf{Recibo Digital:} Comprobante generado por el sistema que
-        certifica que un propietario ha realizado un pago.
+  \item \textbf{Solvencia:} Documento generado por el sistema que certifica que
+        una vivienda ha pagado un período determinado. Incluye los datos del
+        propietario, de la vivienda, el monto en USD y Bs, la fecha, la
+        referencia bancaria y el nombre del miembro de la Junta Directiva que
+        confirmó el pago.
   \item \textbf{MVP (Producto Mínimo Viable):} Versión inicial del sistema con
         las funcionalidades más críticas para demostrar su valor.
   \item \textbf{Admin (Administrador):} Rol con acceso a las funciones críticas
         del sistema, como la gestión de usuarios (crear, editar, eliminar), la
         asignación de roles y la configuración general. No participa en la
         operación financiera diaria.
-  \item \textbf{Tesorero:} Rol operativo encargado de la gestión financiera del
-        condominio: registro de pagos, generación de recibos, creación de
-        recaudaciones extraordinarias y registro de egresos. No tiene acceso a
-        la gestión de usuarios ni a la configuración del sistema.
-  \item \textbf{Propietario:} Rol de consulta. Accede a su información personal
-        de pagos, descarga sus recibos y visualiza el historial de transparencia
-        (ingresos vs. egresos). No modifica datos del sistema.
+  \item \textbf{Junta Directiva:} Rol operativo con múltiples usuarios.
+        Cualquier miembro de la junta directiva puede confirmar pagos ordinarios
+        y extraordinarios, crear recaudaciones extraordinarias y subir el
+        Debe-Haber mensual. No tiene acceso a la gestión de usuarios ni a la
+        configuración del sistema.
+  \item \textbf{Usuario:} Rol de consulta y de subida de comprobantes. Un
+        usuario puede ser propietario (titular de la solvencia) o inquilino (con
+        acceso a una vivienda específica otorgado por el propietario). Ambos
+        pueden consultar el estado de cuenta, subir comprobantes de pago,
+        descargar solvencias y visualizar el Debe-Haber mensual. No modifican
+        datos del sistema.
+  \item \textbf{Debe-Haber:} Documento mensual (imagen o PDF) que la Junta
+        Directiva sube al sistema para mostrar a la comunidad los ingresos y
+        egresos del período. Es el mecanismo de transparencia del sistema.
+  \item \textbf{Acceso de vivienda:} Relación entre un usuario y una vivienda
+        que le permite consultar y operar sobre ella. Puede ser de tipo
+        'titular' (propietario) o 'inquilino'.
+  \item \textbf{Comprobante de pago:} Archivo (imagen o PDF) que un usuario sube
+        al sistema como evidencia de una transferencia, pago móvil o pago en
+        efectivo, para que la Junta Directiva lo confirme.
+  \item \textbf{Recibido por:} Campo que se llena cuando el método de pago es
+        efectivo. Indica el miembro de la Junta Directiva que físicamente
+        recibió el dinero.
 \end{itemize}
 
 \subsection{Referencias}
@@ -191,9 +210,9 @@ El problema de la gestión manual, opaca y centralizada del registro de pagos
 de condominio afecta a los 535 propietarios y a la junta directiva de la
 Urbanización El Bosque. El impacto del problema es una morosidad sostenida,
 una profunda desconfianza en la rendición de cuentas y una sobrecarga
-operativa para el tesorero, lo que pone en riesgo la continuidad de los
+operativa para la Junta Directiva, lo que pone en riesgo la continuidad de los
 servicios esenciales de la comunidad. Una solución exitosa incluiría un
-sistema digital que automatice el registro de pagos, genere comprobantes
+sistema digital que automatice el registro de pagos, genere solvencias
 formales, permita a los residentes consultar su estado de cuenta y transparente
 el destino de los fondos recaudados.
 
@@ -202,10 +221,11 @@ el destino de los fondos recaudados.
 Para los propietarios y la junta directiva de la Urbanización El Bosque, que
 necesitan confiar en que sus aportes se gestionan de forma íntegra y
 eficiente. El Sistema Web de Registro de Pagos y Transparencia es una
-plataforma de gestión condominal que automatiza el cobro, emite comprobantes
-digitales y visibiliza el uso de los fondos, a diferencia del registro manual
-en Excel y los recibos manuscritos actuales, nuestro producto reduce la carga
-del tesorero, empodera al residente con información y fortalece la confianza
+plataforma de gestión condominal que automatiza el cobro, emite solvencias
+y visibiliza el uso de los fondos mediante el Debe-Haber mensual, a diferencia
+del registro manual en Excel y los recibos manuscritos actuales, nuestro
+producto reduce la carga de la Junta Directiva, empodera al residente con
+información y fortalece la confianza
 en la organización comunitaria.
 
 % ---------------------------------------------------------------------
@@ -215,13 +235,16 @@ en la organización comunitaria.
 
 \begin{itemize}
   \item \textbf{Junta Directiva de ASOBOSQUE:} Responsable de la administración
-        y la rendición de cuentas. Utilizará el sistema para gestionar pagos,
-        egresos y recaudaciones.
-  \item \textbf{Tesorero:} Usuario administrador principal. Registra pagos,
-        genera recibos y gestiona las finanzas. Es el principal beneficiario de
-        la automatización.
-  \item \textbf{Propietarios/Residentes:} Usuarios finales. Consultan su estado
-        de cuenta, descargan recibos y verifican el destino de los fondos.
+        y la rendición de cuentas. Sus miembros utilizan el sistema para
+        confirmar pagos, crear recaudaciones extraordinarias y subir el
+        Debe-Haber mensual.
+  \item \textbf{Administrador:} Usuario con acceso a las funciones críticas del
+        sistema: gestión de usuarios, asignación de roles y configuración
+        general. No participa en la operación financiera diaria.
+  \item \textbf{Usuarios (Propietarios e Inquilinos):} Usuarios finales. Los
+        propietarios son titulares de la solvencia y pueden otorgar acceso a
+        inquilinos. Ambos consultan su estado de cuenta, suben comprobantes de
+        pago, descargan solvencias y visualizan el Debe-Haber mensual.
   \item \textbf{Equipo de Desarrollo:} Responsable de construir el sistema
         siguiendo las directrices de OpenUP y la arquitectura por capas
         definida.
@@ -238,16 +261,26 @@ en la organización comunitaria.
     \toprule
     \textbf{Usuario} & \textbf{Descripción} & \textbf{Responsabilidades Clave} \\
     \midrule
-    Tesorero (Admin) &
-    Miembro de la junta con conocimientos básicos de informática. &
-    Gestionar viviendas, registrar pagos, crear recaudaciones, registrar
-    egresos, generar reportes. \\
+    Administrador &
+    Miembro del equipo con perfil técnico o de supervisión. &
+    Crear, editar y desactivar usuarios; asignar roles (admin, junta, usuario);
+    configurar parámetros generales del sistema; crear y revocar accesos de
+    vivienda como respaldo. \\
     \addlinespace
-    Propietario (User) &
-    Residente de la urbanización con acceso a internet y un dispositivo móvil
-    o computadora. &
-    Iniciar sesión, consultar sus meses pagados/adeudados, descargar recibos,
-    ver el historial de transparencia. \\
+    Junta Directiva &
+    Miembros de la junta directiva de ASOBOSQUE con conocimientos básicos de
+    informática. Múltiples usuarios con el mismo rol. &
+    Confirmar o rechazar pagos (ordinarios y extraordinarios); crear
+    recaudaciones extraordinarias; subir el Debe-Haber mensual; recibir
+    notificaciones de pagos pendientes. \\
+    \addlinespace
+    Usuario (Propietario / Inquilino) &
+    Propietario titular de una o más viviendas, o inquilino con acceso otorgado
+    por el propietario. &
+    Iniciar sesión; consultar los 12 meses del año (pagados, pendientes,
+    adeudados); subir comprobantes de pago; descargar solvencias; visualizar el
+    Debe-Haber mensual; gestionar accesos de inquilino (solo propietarios
+    titulares). \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -255,16 +288,20 @@ en la organización comunitaria.
 \subsection{Necesidades Clave de los Involucrados}
 
 \begin{itemize}
-  \item \textbf{Tesorero:} Reducir el tiempo dedicado a tareas manuales
-        (verificación bancaria, cálculo de tasas, transcripción de recibos) y
-        eliminar la dependencia de su presencia física para la entrega de
-        comprobantes.
-  \item \textbf{Propietario:} Tener un comprobante formal de sus pagos, conocer
-        su situación de deuda en todo momento y confiar en que los fondos se
-        utilizan para el bien común.
-  \item \textbf{Junta Directiva:} Contar con una herramienta que le permita
-        rendir cuentas de manera objetiva y recuperar la confianza de la
-        comunidad para asegurar la sostenibilidad de los servicios.
+  \item \textbf{Administrador:} Contar con un mecanismo seguro y centralizado
+        para gestionar las cuentas de acceso al sistema, garantizando que solo
+        las personas autorizadas ocupen los roles correspondientes y que los
+        cambios de rol queden registrados.
+  \item \textbf{Junta Directiva:} Reducir el tiempo dedicado a tareas manuales
+        (verificación bancaria, cálculo de tasas, transcripción de solvencias)
+        mediante un flujo donde el usuario sube el comprobante y la junta solo
+        confirma o rechaza. Contar con un mecanismo para rendir cuentas de
+        forma objetiva mediante el Debe-Haber mensual.
+  \item \textbf{Usuario (Propietario / Inquilino):} Tener un comprobante formal
+        de sus pagos (solvencia), conocer su situación de deuda en todo momento,
+        poder subir el comprobante de su pago sin depender de la junta, y
+        confiar en que los fondos se utilizan para el bien común mediante el
+        Debe-Haber mensual.
 \end{itemize}
 
 % ---------------------------------------------------------------------
@@ -277,17 +314,19 @@ será detallada en los casos de uso correspondientes.
 % ---------------------------------------------------------------------
 \begin{table}[H]
   \centering
-  \caption[F1: Autenticación y Gestión de Roles]{Característica F1: Autenticación y Gestión de Roles (Admin, Tesorero y Propietario)}
+  \caption[F1: Autenticación y Gestión de Roles]{Característica F1: Autenticación y Gestión de Roles (Admin, Junta Directiva y Usuario)}
   \label{tab:vision-f1}
   \small
   \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     ID & F1 \\
-    Característica & Autenticación y Gestión de Roles (Admin, Tesorero y Propietario). \\
+    Característica & Autenticación y Gestión de Roles (Admin, Junta Directiva y Usuario). \\
     Descripción & El sistema permitirá el inicio de sesión seguro con tres roles
     diferenciados. El Administrador gestiona usuarios, asigna roles y configura
-    el sistema; el Tesorero opera la gestión financiera; el Propietario consulta
-    su información. Cada rol solo accede a las funciones que le corresponden. \\
+    el sistema; la Junta Directiva opera la gestión financiera (confirmar pagos,
+    crear recaudaciones, subir Debe-Haber); el Usuario (propietario o inquilino)
+    consulta su información y sube comprobantes de pago. Cada rol solo accede a
+    las funciones que le corresponden. \\
     Beneficio Clave & Control de acceso granular, segregación de responsabilidades
     y reducción del riesgo operativo y de seguridad. \\
     \bottomrule
@@ -297,18 +336,21 @@ será detallada en los casos de uso correspondientes.
 % ---------------------------------------------------------------------
 \begin{table}[H]
   \centering
-  \caption[F2: Gestión de Viviendas y Residentes]{Característica F2: Gestión de Viviendas y Residentes}
+  \caption[F2: Gestión de Viviendas y Accesos]{Característica F2: Gestión de Viviendas y Accesos}
   \label{tab:vision-f2}
   \small
   \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     ID & F2 \\
-    Característica & Gestión de Viviendas y Residentes. \\
-    Descripción & El administrador podrá registrar y asociar las 535 viviendas
-    con sus respectivos propietarios, permitiendo que cada usuario acceda a la
-    información de su unidad habitacional. \\
+    Característica & Gestión de Viviendas y Accesos. \\
+    Descripción & El Administrador podrá registrar y editar las 535 viviendas
+    con su propietario titular. El propietario titular podrá crear y revocar
+    accesos de inquilino a sus viviendas, generando credenciales de acceso sin
+    necesidad de capturar datos personales del inquilino. Cada usuario accede
+    únicamente a las viviendas para las que tiene un acceso activo. \\
     Beneficio Clave & Base para la organización de la información y la
-    personalización de la experiencia. \\
+    personalización de la experiencia, con control granular sobre quién puede
+    operar cada vivienda. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -316,19 +358,24 @@ será detallada en los casos de uso correspondientes.
 % ---------------------------------------------------------------------
 \begin{table}[H]
   \centering
-  \caption[F3: Registro y Administración de Pagos]{Característica F3: Registro y Administración de Pagos}
+  \caption[F3: Subida de Comprobantes de Pago]{Característica F3: Subida de Comprobantes de Pago}
   \label{tab:vision-f3}
   \small
   \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     ID & F3 \\
-    Característica & Registro y Administración de Pagos. \\
-    Descripción & El administrador podrá marcar los meses pagados por cada
-    vivienda, registrar el monto en USD y Bs (con la tasa ingresada
-    manualmente/automáticamente), la referencia bancaria y generar
-    automáticamente un recibo digital con un código único. \\
-    Beneficio Clave & Automatización del proceso de cobro, reducción de errores
-    y eliminación de la dependencia del tesorero para la entrega de recibos. \\
+    Característica & Subida de Comprobantes de Pago. \\
+    Descripción & Cualquier usuario con acceso activo a una vivienda podrá subir
+    un comprobante de pago (imagen o PDF) indicando: tipo de pago (ordinario o
+    extraordinario), período, monto en USD, tasa de cambio (precargada
+    automáticamente desde dolarapi.com y editable), monto en Bs (calculado
+    automáticamente), referencia bancaria y método de pago (transferencia, pago
+    móvil o efectivo). Si el método es efectivo, seleccionará al miembro de la
+    Junta Directiva que recibió el dinero. El pago queda en estado ``pendiente''
+    hasta ser confirmado. \\
+    Beneficio Clave & Elimina la carga de transcripción manual de la Junta
+    Directiva y permite que el usuario inicie el flujo de pago desde cualquier
+    dispositivo. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -336,17 +383,43 @@ será detallada en los casos de uso correspondientes.
 % ---------------------------------------------------------------------
 \begin{table}[H]
   \centering
-  \caption[F4: Consulta y Descarga de Recibos]{Característica F4: Consulta y Descarga de Recibos}
+  \caption[F4: Confirmación de Pagos y Generación de Solvencias]{Característica F4: Confirmación de Pagos y Generación de Solvencias}
   \label{tab:vision-f4}
   \small
   \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     ID & F4 \\
-    Característica & Consulta y Descarga de Recibos. \\
-    Descripción & El propietario podrá visualizar su historial de pagos,
-    verificar los meses pagados y adeudados, y descargar los recibos digitales
-    generados por el administrador. \\
-    Beneficio Clave & Empoderamiento del residente, transparencia sobre su
+    Característica & Confirmación de Pagos y Generación de Solvencias. \\
+    Descripción & La Junta Directiva podrá confirmar o rechazar los pagos
+    pendientes. Para transferencias y pagos móviles, cualquier miembro de la
+    junta puede confirmar desde una cola compartida. Para pagos en efectivo, el
+    miembro seleccionado como ``Recibido por'' recibe una notificación
+    específica y confirma. Al confirmar, el sistema genera automáticamente una
+    solvencia con código único, que incluye los datos del propietario, de la
+    vivienda, el período, los montos en USD y Bs, la fecha, la referencia y el
+    nombre de quien confirmó. Al rechazar, se exige un motivo y el usuario debe
+    subir un nuevo comprobante. \\
+    Beneficio Clave & Automatización del proceso de cobro con trazabilidad de
+    auditoría y eliminación de la dependencia de la presencia física para la
+    entrega de solvencias. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\begin{table}[H]
+  \centering
+  \caption[F5: Consulta y Descarga de Solvencias]{Característica F5: Consulta y Descarga de Solvencias}
+  \label{tab:vision-f5}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & F5 \\
+    Característica & Consulta y Descarga de Solvencias. \\
+    Descripción & El usuario podrá visualizar su historial de pagos con tres
+    estados por mes (pagado, pendiente de validación, adeudado) y descargar las
+    solvencias generadas tras la confirmación de la Junta Directiva. \\
+    Beneficio Clave & Empoderamiento del usuario, transparencia sobre su
     situación financiera y disponibilidad permanente de comprobantes. \\
     \bottomrule
   \end{tabularx}
@@ -355,16 +428,17 @@ será detallada en los casos de uso correspondientes.
 % ---------------------------------------------------------------------
 \begin{table}[H]
   \centering
-  \caption[F5: Historial de Egresos (Transparencia)]{Característica F5: Historial de Egresos (Transparencia)}
-  \label{tab:vision-f5}
+  \caption[F6: Visualización del Debe-Haber Mensual (Transparencia)]{Característica F6: Visualización del Debe-Haber Mensual (Transparencia)}
+  \label{tab:vision-f6}
   \small
   \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
-    ID & F5 \\
-    Característica & Historial de Egresos (Transparencia). \\
-    Descripción & El administrador podrá registrar los pagos a proveedores y
-    servicios (egresos). El propietario podrá visualizar un historial de
-    ingresos vs. egresos, conociendo el destino de los fondos recaudados. \\
+    ID & F6 \\
+    Característica & Visualización del Debe-Haber Mensual (Transparencia). \\
+    Descripción & La Junta Directiva subirá mensualmente un documento (imagen o
+    PDF) del Debe-Haber de la comunidad. Cualquier usuario autenticado podrá
+    visualizarlo en el módulo de transparencia. Es un archivo por período
+    mensual, reemplazable si hay corrección. \\
     Beneficio Clave & Transparencia en la gestión financiera, elemento central
     para recuperar la confianza de la comunidad. \\
     \bottomrule
@@ -374,16 +448,16 @@ será detallada en los casos de uso correspondientes.
 % ---------------------------------------------------------------------
 \begin{table}[H]
   \centering
-  \caption[F6: Gestión de Recaudaciones Extraordinarias]{Característica F6: Gestión de Recaudaciones Extraordinarias}
-  \label{tab:vision-f6}
+  \caption[F7: Gestión de Recaudaciones Extraordinarias]{Característica F7: Gestión de Recaudaciones Extraordinarias}
+  \label{tab:vision-f7}
   \small
   \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
-    ID & F6 \\
+    ID & F7 \\
     Característica & Gestión de Recaudaciones Extraordinarias. \\
-    Descripción & El administrador podrá crear una recaudación con un concepto,
-    monto y fecha límite. Los usuarios podrán ver la recaudación activa y su
-    estado de pago. \\
+    Descripción & La Junta Directiva podrá crear una recaudación con un título,
+    descripción, monto por vivienda y fecha límite. Los usuarios podrán ver las
+    recaudaciones activas y subir comprobantes de pago vinculados a ellas. \\
     Beneficio Clave & Agilidad para cubrir emergencias y claridad sobre los
     pagos adicionales solicitados por la junta. \\
     \bottomrule
@@ -393,18 +467,45 @@ será detallada en los casos de uso correspondientes.
 % ---------------------------------------------------------------------
 \begin{table}[H]
   \centering
-  \caption[F7: Notificaciones Básicas]{Característica F7: Notificaciones Básicas}
-  \label{tab:vision-f7}
+  \caption[F8: Notificaciones Básicas]{Característica F8: Notificaciones Básicas}
+  \label{tab:vision-f8}
   \small
   \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
-    ID & F7 \\
+    ID & F8 \\
     Característica & Notificaciones Básicas. \\
-    Descripción & El sistema mostrará notificaciones dentro de la plataforma al
-    usuario cuando tenga meses atrasados, se cree una nueva recaudación o se
-    genere un recibo a su nombre. \\
-    Beneficio Clave & Comunicación proactiva y oportuna sobre eventos
-    relevantes para el residente. \\
+    Descripción & El sistema mostrará notificaciones dentro de la plataforma
+    cuando: un pago quede pendiente de confirmación (notificación a la junta),
+    un pago sea confirmado o rechazado (notificación al usuario que subió el
+    comprobante), se genere una solvencia, se cree una nueva recaudación
+    extraordinaria, o un usuario tenga meses adeudados. Las notificaciones
+    estarán activas por defecto y el usuario podrá desactivarlas desde su
+    perfil. \\
+    Beneficio Clave & Comunicación proactiva y oportuna sobre eventos relevantes
+    para los involucrados. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+\begin{table}[H]
+  \centering
+  \caption[F9: Gestión de Accesos de Inquilino]{Característica F9: Gestión de Accesos de Inquilino}
+  \label{tab:vision-f9}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & F9 \\
+    Característica & Gestión de Accesos de Inquilino. \\
+    Descripción & El propietario titular de una vivienda podrá crear y revocar
+    accesos para inquilinos. Al crear un acceso, el sistema genera
+    automáticamente un nombre de usuario y una contraseña que se muestran una
+    sola vez al titular. El inquilino accede con esas credenciales y opera sobre
+    la vivienda asignada con los mismos permisos que el propietario, excepto la
+    capacidad de crear o revocar accesos. \\
+    Beneficio Clave & Permite al propietario delegar la gestión operativa de la
+    vivienda sin compartir sus credenciales ni capturar datos personales del
+    inquilino. \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -413,9 +514,11 @@ será detallada en los casos de uso correspondientes.
 \noindent\textbf{Características Consideradas pero No Incluidas en el MVP:}
 
 \begin{itemize}
-  \item \textbf{Integración automática con API del BCV para la tasa de cambio:}
-        Se decide que el tesorero ingrese la tasa manualmente para evitar
-        dependencias externas y simplificar el desarrollo inicial.
+  \item \textbf{Tasa de cambio manual exclusivamente:} Se decide automatizar la
+        obtención de la tasa de cambio oficial consumiendo la API de
+        dolarapi.com (\url{https://ve.dolarapi.com/v1/dolares/oficial/ultimo}),
+        con la opción de que la Junta Directiva la ajuste manualmente como
+        mecanismo de respaldo ante caídas de la API.
   \item \textbf{Envío de notificaciones por correo electrónico o WhatsApp:} En
         el MVP, las notificaciones serán solo dentro del sistema. El envío
         externo se deja para una fase posterior.
@@ -457,8 +560,11 @@ será detallada en los casos de uso correspondientes.
         con la tecnología.
   \item \textbf{Fiabilidad:} El sistema debe garantizar la integridad de los
         datos transaccionales, evitando la duplicidad de pagos para un mismo
-        período y asegurando que los recibos generados sean únicos e
-        inalterables.
+        período y asegurando que las solvencias generadas sean únicas e
+        inalterables. El sistema debe garantizar que un pago no pueda ser
+        confirmado dos veces para la misma vivienda y período, y que todo pago
+        confirmado tenga un responsable identificable
+        (\texttt{confirmado\_por}).
   \item \textbf{Rendimiento:} El sistema debe ser capaz de gestionar de forma
         fluida la información de 535 viviendas y sus transacciones asociadas
         sin degradación significativa del servicio.
@@ -483,26 +589,34 @@ que el MVP entregue valor de forma incremental.
     1 (Crítica) & F1: Autenticación y Roles &
     Es la base de seguridad y acceso para todas las demás funcionalidades. \\
     \addlinespace
-    2 (Crítica) & F3: Registro y Administración de Pagos &
-    Es el núcleo del sistema y la principal fuente de valor para el tesorero. \\
+    2 (Crítica) & F2: Gestión de Viviendas y Accesos &
+    Necesaria para que los usuarios puedan operar sobre sus viviendas. \\
     \addlinespace
-    3 (Alta) & \textbf{F4}: Consulta y Descarga de Recibos &
-    Sin esta funcionalidad, el residente no obtiene el beneficio directo de la
+    3 (Crítica) & F3: Subida de Comprobantes de Pago &
+    Es el punto de entrada del flujo de pago y la principal fuente de valor para
+    el usuario. \\
+    \addlinespace
+    4 (Crítica) & F4: Confirmación de Pagos y Generación de Solvencias &
+    Sin esta funcionalidad, el pago no se completa y el usuario no obtiene su
+    solvencia. \\
+    \addlinespace
+    5 (Alta) & F5: Consulta y Descarga de Solvencias &
+    Sin esta funcionalidad, el usuario no obtiene el beneficio directo de la
     automatización. \\
     \addlinespace
-    4 (Alta) & F2: Gestión de Viviendas y Residentes &
-    Necesaria para que F3 y F4 funcionen correctamente, pero puede implementarse
-    de forma básica en la primera iteración. \\
-    \addlinespace
-    5 (Media) & F5: Historial de Egresos (Transparencia) &
+    6 (Media) & F6: Visualización del Debe-Haber Mensual (Transparencia) &
     Es el componente que fortalece la confianza, pero requiere que el flujo de
-    ingresos (F3) esté operativo primero. \\
+    pagos esté operativo primero. \\
     \addlinespace
-    6 (Media) & F6: Gestión de Recaudaciones Extraordinarias &
+    7 (Media) & F7: Gestión de Recaudaciones Extraordinarias &
     Añade flexibilidad financiera, pero puede implementarse después de
     estabilizar el flujo de pagos ordinarios. \\
     \addlinespace
-    7 (Baja) & F7: Notificaciones Básicas &
+    8 (Media) & F9: Gestión de Accesos de Inquilino &
+    Habilita el caso de uso de alquiler, pero puede implementarse después del
+    flujo básico de propietario. \\
+    \addlinespace
+    9 (Baja) & F8: Notificaciones Básicas &
     Mejora la experiencia del usuario, pero no es bloqueante para el
     funcionamiento del sistema. \\
     \bottomrule

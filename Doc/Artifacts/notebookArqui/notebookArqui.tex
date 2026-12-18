@@ -122,11 +122,12 @@ que justifican cada elección, de modo que sirva como referencia durante la
 fase de Construcción y como insumo para la defensa del proyecto.
 
 El alcance de este cuaderno corresponde exclusivamente al MVP definido en el
-Documento de Visión: autenticación con tres roles (Administrador, Tesorero y
-Propietario), gestión de viviendas, registro de pagos ordinarios, generación
-de recibos digitales, consulta del estado de cuenta por parte del propietario,
-registro de egresos para la rendición de cuentas, gestión de recaudaciones
-extraordinarias y notificaciones básicas dentro del sistema.
+Documento de Visión: autenticación con tres roles (Administrador, Junta
+Directiva y Usuario), gestión de viviendas y accesos, subida de comprobantes de
+pago por parte de los usuarios, confirmación de pagos por parte de la Junta
+Directiva, generación de solvencias, visualización del Debe-Haber mensual,
+gestión de recaudaciones extraordinarias y notificaciones básicas dentro del
+sistema.
 
 % TODO: el documento original no incluye el título de la sección 2.
 % Los bloques DA-01 a DA-07 se conservan en el orden original.
@@ -184,18 +185,24 @@ extraordinarias y notificaciones básicas dentro del sistema.
 \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
   ID & DA-03 \\
-  Decisión & Implementar tres roles diferenciados: Administrador, Tesorero y
-  Propietario. \\
-  Alternativa considerada & Dos roles (Admin y Usuario). \\
+  Decisión & Implementar tres roles diferenciados: Administrador, Junta
+  Directiva (múltiples usuarios) y Usuario (propietario/inquilino unificado). \\
+  Alternativa considerada & Dos roles (Admin y Usuario); un rol ``Tesorero''
+  único. \\
   Justificación & El principio de menor privilegio exige separar las funciones
-  críticas del sistema (gestión de usuarios, asignación de roles,
-  configuración) de las funciones operativas (registro de pagos, generación de
-  recibos, creación de recaudaciones). Esto reduce el riesgo operativo y de
-  seguridad, y facilita la auditoría de acciones críticas. \\
-  Consecuencia & La tabla usuarios incluirá una columna rol con tres valores
-  posibles. Cada controlador verificará el rol antes de ejecutar acciones
-  sensibles. El Administrador no participa en la operación financiera diaria;
-  el Tesorero no gestiona cuentas de usuario. \\
+  críticas del sistema (gestión de usuarios, asignación de roles, configuración)
+  de las funciones operativas (confirmación de pagos, creación de recaudaciones,
+  subida del Debe-Haber). En la realidad operativa de la comunidad, cualquier
+  miembro de la junta directiva puede confirmar pagos (no solo el tesorero), por
+  lo que el rol operativo debe ser multi-usuario. Esto reduce el riesgo
+  operativo y de seguridad, y facilita la auditoría de acciones críticas. \\
+  Consecuencia & La tabla usuarios incluirá una columna rol con tres valores:
+  admin, junta, usuario. Los usuarios con rol junta son múltiples. Cada
+  controlador verificará el rol antes de ejecutar acciones sensibles. El
+  Administrador no participa en la operación financiera diaria; la Junta
+  Directiva no gestiona cuentas de usuario. El propietario y el inquilino
+  comparten el rol usuario y se distinguen por accesos\_vivienda.tipo (titular
+  vs inquilino). \\
 \bottomrule\end{tabularx}\normalsize\par
 
 % ---------------------------------------------------------------------
@@ -207,14 +214,15 @@ extraordinarias y notificaciones básicas dentro del sistema.
   y PDO con consultas preparadas para acceso a datos. \\
   Alternativa considerada & JWT, OAuth, ORM. \\
   Justificación & Las sesiones PHP son nativas, simples y suficientes para un
-  MVP con dos tipos de actores claramente diferenciados.
+  MVP con tres roles diferenciados (admin, junta, usuario).
   \texttt{password\_hash()} es el estándar recomendado por PHP para
   almacenamiento seguro de contraseñas. PDO con consultas preparadas previene
   inyecciones SQL sin requerir un ORM. \\
   Consecuencia & No se requiere infraestructura adicional para autenticación.
   El control de acceso se implementa en un helper (\texttt{auth.php}) que
   verifica la sesión activa y el rol del usuario antes de permitir el acceso a
-  cada controlador. \\
+  cada controlador. Para el acceso a viviendas, adicionalmente se verifica
+  \texttt{accesos\_vivienda.activo = 1} para el usuario en sesión. \\
 \bottomrule\end{tabularx}\normalsize\par
 
 % ---------------------------------------------------------------------
@@ -279,7 +287,8 @@ extraordinarias y notificaciones básicas dentro del sistema.
   ID & DA-08 \\
   Decisión & Automatizar la obtención de la tasa de cambio oficial consumiendo
   la API de dolarapi.com (\texttt{GET /v1/dolares/oficial/ultimo}), con opción
-  de ajuste manual por parte del tesorero como mecanismo de respaldo. \\
+  de ajuste manual por parte de la Junta Directiva o de un usuario como
+  mecanismo de respaldo. \\
   Alternativa considerada & Ingreso exclusivamente manual de la tasa. \\
   Justificación & La API es gratuita, no requiere autenticación y devuelve el
   valor oficial del BCV en el campo promedio junto con la fecha de
@@ -287,9 +296,80 @@ extraordinarias y notificaciones básicas dentro del sistema.
   ajuste manual cubre caídas de la API o valores atípicos. \\
   Consecuencia & Se crea un servicio de tasa de cambio (helper
   \texttt{tasa.php}) que consulta la API con cURL y devuelve el valor de
-  promedio. El tesorero puede sobrescribir el valor en el formulario antes de
-  guardar el pago o egreso. Si la API falla, el sistema muestra un mensaje y
-  permite el ingreso manual. \\
+  promedio. El usuario o un miembro de la Junta Directiva puede sobrescribir el
+  valor en el formulario antes de guardar el pago. Si la API falla, el sistema
+  muestra un mensaje y permite el ingreso manual. \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% ---------------------------------------------------------------------
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & DA-09 \\
+  Decisión & La transparencia se gestiona mediante la subida de un documento
+  mensual (imagen o PDF) del Debe-Haber por parte de la Junta Directiva. No se
+  calcula una vista de egresos. \\
+  Alternativa considerada & Vista calculada de ingresos vs. egresos desde las
+  tablas pagos y egresos. \\
+  Justificación & En la reunión con la junta se confirmó que la transparencia se
+  maneja como un documento contable mensual que la propia junta produce y sube.
+  Calcular egresos en el sistema duplicaría trabajo y exigiría registrar cada
+  egreso manualmente, algo que la junta no desea. Simplifica el MVP y elimina la
+  tabla egresos. \\
+  Consecuencia & Se crea la tabla \texttt{debe\_haber} (id, periodo,
+  archivo\_url, tipo, subido\_por, subido\_en). Se elimina la tabla egresos y
+  todo lo relacionado con registrar egresos. Un archivo por período mensual,
+  reemplazable. Cualquier usuario autenticado puede verlo. \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% ---------------------------------------------------------------------
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & DA-10 \\
+  Decisión & Desacoplar el acceso a las viviendas del propietario titular
+  mediante la tabla \texttt{accesos\_vivienda}. \\
+  Alternativa considerada & Usar únicamente \texttt{viviendas.propietario\_id}
+  para determinar quién puede acceder. \\
+  Justificación & El propietario titular debe seguir siendo el único cuyo nombre
+  aparece en la solvencia. Pero el inquilino necesita acceso a la vivienda para
+  subir comprobantes de pago y consultar su estado de cuenta. Compartir
+  credenciales del propietario no es viable. La tabla
+  \texttt{accesos\_vivienda} permite que propietario e inquilino accedan a la
+  misma vivienda con permisos diferenciados (el titular puede crear y revocar
+  accesos; el inquilino no). \\
+  Consecuencia & La tabla \texttt{accesos\_vivienda} (usuario\_id, vivienda\_id,
+  tipo, activo, creado\_por, creado\_en, revocado\_en) determina qué viviendas
+  ve cada usuario. Las consultas de viviendas por usuario se hacen mediante JOIN
+  con \texttt{accesos\_vivienda.activo = 1}, no mediante
+  \texttt{viviendas.propietario\_id = usuario\_id}. Al crear un acceso de
+  inquilino, el sistema genera credenciales automáticamente (sin capturar
+  nombre, cédula ni email del inquilino). \\
+\bottomrule\end{tabularx}\normalsize\par
+
+% ---------------------------------------------------------------------
+\par\medskip\noindent\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+  ID & DA-11 \\
+  Decisión & El flujo de pago se invierte: el usuario (propietario o inquilino)
+  sube el comprobante de pago, y la Junta Directiva lo confirma o rechaza. Al
+  confirmar, se genera la solvencia. \\
+  Alternativa considerada & La Junta Directiva registra todos los pagos
+  manualmente (flujo anterior). \\
+  Justificación & Elimina la carga de transcripción manual de la junta y permite
+  que el usuario inicie el flujo desde cualquier dispositivo. La junta solo
+  valida contra el banco. Mejora la auditoría (queda registrado quién subió,
+  quién confirmó y cuándo). \\
+  Consecuencia & La tabla pagos añade: comprobante\_url, confirmado\_por,
+  confirmado\_en, recibido\_por, motivo\_rechazo. El estado pasa a tres valores:
+  pendiente, aprobado, rechazado. creado\_por indica quién subió el comprobante
+  (cualquier usuario con acceso activo a la vivienda). confirmado\_por indica
+  quién confirmó (Junta Directiva). Si el método es efectivo, recibido\_por
+  indica el miembro de la Junta Directiva que recibió el dinero, y
+  confirmado\_por normalmente coincide con él. Si el método es transferencia o
+  pago móvil, cualquier miembro de la Junta puede confirmar (cola compartida).
+  Al confirmar se genera la solvencia con el nombre de quien confirmó. \\
 \bottomrule\end{tabularx}\normalsize\par
 
 % =====================================================================
@@ -311,11 +391,218 @@ navegador hasta la base de datos:
 
 El modelo de datos del MVP se compone de las siguientes entidades y relaciones.
 
-% TODO: el original indica "PEGAR png ENTIDAD RELACION"; se conserva el
-% marcador hasta que se incorpore el diagrama.
-\begin{center}
-  \textit{PEGAR png ENTIDAD RELACION}
-\end{center}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{entidad_relacion.png}
+  \caption{Modelo Entidad-Relación del sistema.}
+  \label{fig:der}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{notacion.png}
+  \caption{Notación de pata de gallo utilizada en el diagrama.}
+  \label{fig:notacion}
+\end{figure}
+
+\setcounter{subsection}{0}
+\renewcommand{\thesubsection}{4.\arabic{subsection}}
+\subsection{Relaciones y cardinalidades}
+
+\begingroup
+\fontsize{9.3pt}{10.5pt}\selectfont
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.0}
+\noindent
+\begin{tabularx}{\textwidth}{@{}r>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{\#} & \textbf{Relación (origen $\rightarrow$ destino)} & \textbf{FK} & \textbf{Tipo FK} & \textbf{Cardi\-na\-li\-dad} & \textbf{Descripción} \\
+\midrule
+1 & usuarios $\rightarrow$ viviendas & \texttt{viviendas.\allowbreak propietario\_id} & NOT NULL & 1:N & Cada vivienda tiene un propietario titular; un usuario puede ser titular de 0 o muchas viviendas. \\
+2 & usuarios $\rightarrow$ accesos\_\allowbreak vivienda & \texttt{accesos\_\allowbreak vivienda.\allowbreak usuario\_id} & NOT NULL & 1:N & Cada acceso pertenece a un usuario; un usuario puede tener 0 o muchos accesos. \\
+3 & usuarios $\rightarrow$ accesos\_\allowbreak vivienda & \texttt{accesos\_\allowbreak vivienda.\allowbreak creado\_por} & NOT NULL & 1:N & Cada acceso fue creado por un usuario; un usuario puede haber creado 0 o muchos accesos. \\
+4 & viviendas $\rightarrow$ accesos\_\allowbreak vivienda & \texttt{accesos\_\allowbreak vivienda.\allowbreak vivienda\_id} & NOT NULL & 1:N & Cada acceso corresponde a una vivienda; una vivienda puede tener 0 o muchos accesos. \\
+5 & viviendas $\rightarrow$ pagos & \texttt{pagos.\allowbreak vivienda\_id} & NOT NULL & 1:N & Cada pago corresponde a una vivienda; una vivienda puede tener 0 o muchos pagos. \\
+6 & recaudaciones $\rightarrow$ pagos & \texttt{pagos.\allowbreak recaudacion\_id} & NULL & 1:N & Cada pago puede vincularse a 0 o 1 recaudación; una recaudación puede tener 0 o muchos pagos. \\
+7 & usuarios $\rightarrow$ pagos & \texttt{pagos.\allowbreak creado\_por} & NOT NULL & 1:N & Cada pago fue subido por un usuario; un usuario puede haber subido 0 o muchos pagos. \\
+8 & usuarios $\rightarrow$ pagos & \texttt{pagos.\allowbreak confirmado\_por} & NULL & 1:N & Cada pago puede haber sido confirmado por 0 o 1 usuario; un usuario puede haber confirmado 0 o muchos pagos. \\
+9 & usuarios $\rightarrow$ pagos & \texttt{pagos.\allowbreak recibido\_por} & NULL & 1:N & Cada pago en efectivo puede tener 0 o 1 receptor; un usuario puede haber recibido 0 o muchos pagos. \\
+10 & usuarios $\rightarrow$ recaudaciones & \texttt{recaudaciones.\allowbreak creado\_por} & NOT NULL & 1:N & Cada recaudación fue creada por un usuario; un usuario puede haber creado 0 o muchas recaudaciones. \\
+11 & usuarios $\rightarrow$ debe\_\allowbreak haber & \texttt{debe\_\allowbreak haber.\allowbreak subido\_por} & NOT NULL & 1:N & Cada Debe-Haber fue subido por un usuario; un usuario puede haber subido 0 o muchos Debe-Haber. \\
+12 & usuarios $\rightarrow$ notificaciones & \texttt{notificaciones.\allowbreak usuario\_id} & NOT NULL & 1:N & Cada notificación pertenece a un usuario; un usuario puede tener 0 o muchas notificaciones. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{2pt}
+{\fontsize{9pt}{10.5pt}\selectfont\noindent La columna Tipo FK indica si la clave foránea es obligatoria
+(NOT NULL) u opcional (NULL). Cuando es NULL, la relación se lee como ``0 o 1''
+desde el lado destino; la cardinalidad 1:N indica el máximo en el lado origen.
+La lectura de cada fila es: por cada instancia del destino existe a lo sumo una
+instancia del origen, y un origen puede estar asociado a muchas instancias del
+destino.\par}
+\endgroup
+
+\subsection{Diccionario de datos}
+
+La siguiente tabla detalla los campos de cada entidad, su tipo de dato y sus
+restricciones. Las claves primarias se marcan como PK; las claves foráneas como
+FK indicando la entidad referenciada.
+
+\begingroup
+\fontsize{9.3pt}{10.6pt}\selectfont
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}
+\toprule
+\textbf{Entidad} & \textbf{Campo} & \textbf{Tipo} & \textbf{Restricción} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Entidad} & \textbf{Campo} & \textbf{Tipo} & \textbf{Restricción} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+\addlinespace
+\multicolumn{4}{l}{\textbf{usuarios}} \\
+& id & INT & PK, NOT NULL, AUTO\_INCREMENT \\
+& username & VARCHAR(50) & UNIQUE \\
+& password\_hash & VARCHAR(255) & NOT NULL \\
+& rol & \texttt{ENUM('admin',\allowbreak 'junta',\allowbreak 'usuario')} & NOT NULL \\
+& activo & TINYINT(1) & NOT NULL, DEFAULT 1 \\
+& notificaciones\_\allowbreak activas & TINYINT(1) & NOT NULL, DEFAULT 1 \\
+& nombre & VARCHAR(100) & NULL \\
+& cedula & VARCHAR(20) & UNIQUE \\
+& email & VARCHAR(100) & UNIQUE \\
+& telefono & VARCHAR(20) & NULL \\
+& creado\_en & DATETIME & NOT NULL \\
+\midrule
+\addlinespace
+\multicolumn{4}{l}{\textbf{viviendas}} \\
+& id & INT & PK, NOT NULL, AUTO\_INCREMENT \\
+& codigo & VARCHAR(20) & UNIQUE, NOT NULL \\
+& propietario\_id & INT & FK $\rightarrow$ usuarios.id, NOT NULL \\
+& activa & TINYINT(1) & NOT NULL, DEFAULT 1 \\
+& creado\_en & DATETIME & NOT NULL \\
+& actualizado\_en & DATETIME & NULL \\
+\midrule
+\addlinespace
+\multicolumn{4}{l}{\textbf{accesos\_vivienda}} \\
+& id & INT & PK, NOT NULL, AUTO\_INCREMENT \\
+& usuario\_id & INT & FK $\rightarrow$ usuarios.id, NOT NULL \\
+& vivienda\_id & INT & FK $\rightarrow$ viviendas.id, NOT NULL \\
+& tipo & \texttt{ENUM('titular',\allowbreak 'inquilino')} & NOT NULL \\
+& activo & TINYINT(1) & NOT NULL, DEFAULT 1 \\
+& creado\_por & INT & FK $\rightarrow$ usuarios.id, NOT NULL \\
+& creado\_en & DATETIME & NOT NULL \\
+& revocado\_en & DATETIME & NULL \\
+\midrule
+\addlinespace
+\multicolumn{4}{l}{\textbf{recaudaciones}} \\
+& id & INT & PK, NOT NULL, AUTO\_INCREMENT \\
+& titulo & VARCHAR(150) & NOT NULL \\
+& descripcion & TEXT & NULL \\
+& monto\_usd & DECIMAL(10,2) & NOT NULL \\
+& fecha\_limite & DATE & NOT NULL \\
+& estado & \texttt{ENUM('activa',\allowbreak 'cerrada')} & NOT NULL, DEFAULT 'activa' \\
+& creado\_por & INT & FK $\rightarrow$ usuarios.id, NOT NULL \\
+& creado\_en & DATETIME & NOT NULL \\
+\midrule
+\addlinespace
+\multicolumn{4}{l}{\textbf{pagos}} \\
+& id & INT & PK, NOT NULL, AUTO\_INCREMENT \\
+& vivienda\_id & INT & FK $\rightarrow$ viviendas.id, NOT NULL \\
+& recaudacion\_id & INT & FK $\rightarrow$ recaudaciones.id, NULL \\
+& creado\_por & INT & FK $\rightarrow$ usuarios.id, NOT NULL \\
+& confirmado\_por & INT & FK $\rightarrow$ usuarios.id, NULL \\
+& recibido\_por & INT & FK $\rightarrow$ usuarios.id, NULL \\
+& tipo & \texttt{ENUM('ordinario',\allowbreak 'extraordinario')} & NOT NULL \\
+& concepto & VARCHAR(255) & NOT NULL \\
+& periodo & VARCHAR(7) & NOT NULL \\
+& monto\_usd & DECIMAL(10,2) & NOT NULL \\
+& tasa & DECIMAL(10,2) & NOT NULL \\
+& monto\_bs & DECIMAL(12,2) & NOT NULL \\
+& fecha\_pago & DATE & NOT NULL \\
+& banco & VARCHAR(50) & NULL \\
+& referencia & VARCHAR(4) & NULL \\
+& metodo & \texttt{ENUM('transferencia',\allowbreak 'pago\_movil',\allowbreak 'efectivo')} & NOT NULL \\
+& estado & \texttt{ENUM('pendiente',\allowbreak 'aprobado',\allowbreak 'rechazado')} & NOT NULL, DEFAULT 'pendiente' \\
+& motivo\_rechazo & VARCHAR(255) & NULL \\
+& comprobante\_url & VARCHAR(255) & NULL \\
+& solvencia\_codigo & VARCHAR(20) & UNIQUE \\
+& confirmado\_en & DATETIME & NULL \\
+& creado\_en & DATETIME & NOT NULL \\
+\midrule
+\addlinespace
+\multicolumn{4}{l}{\textbf{debe\_haber}} \\
+& id & INT & PK, NOT NULL, AUTO\_INCREMENT \\
+& periodo & VARCHAR(7) & UNIQUE, NOT NULL \\
+& archivo\_url & VARCHAR(255) & NOT NULL \\
+& tipo & \texttt{ENUM('imagen',\allowbreak 'pdf')} & NOT NULL \\
+& subido\_por & INT & FK $\rightarrow$ usuarios.id, NOT NULL \\
+& subido\_en & DATETIME & NOT NULL \\
+\midrule
+\addlinespace
+\multicolumn{4}{l}{\textbf{notificaciones}} \\
+& id & INT & PK, NOT NULL, AUTO\_INCREMENT \\
+& usuario\_id & INT & FK $\rightarrow$ usuarios.id, NOT NULL \\
+& tipo & VARCHAR(50) & NOT NULL \\
+& mensaje & VARCHAR(255) & NOT NULL \\
+& leida & TINYINT(1) & NOT NULL, DEFAULT 0 \\
+& creado\_en & DATETIME & NOT NULL \\
+\end{longtable}
+\endgroup
+
+\subsection{Reglas de integridad y clasificación conceptual}
+
+Las siguientes reglas complementan las restricciones visibles en el diagrama y
+se validan en su mayoría en la capa de aplicación:
+
+\begingroup
+
+\begin{itemize}
+  \item En \texttt{accesos\_vivienda}, \texttt{UNIQUE(usuario\_id,
+  vivienda\_id)}: un usuario solo puede tener un acceso por vivienda. Esto
+  permite que un mismo usuario sea titular de varias viviendas (una fila por
+  cada una) sin que se dupliquen accesos sobre la misma.
+  \item \texttt{viviendas.codigo} es \texttt{UNIQUE}: no se repite el código de
+  vivienda.
+  \item \texttt{usuarios.username}, \texttt{usuarios.cedula} y
+  \texttt{usuarios.email} son \texttt{UNIQUE} cada uno (nullable): no se
+  repiten entre usuarios. Un usuario debe tener al menos uno de los tres.
+  \item \texttt{pagos.solvencia\_codigo} es \texttt{UNIQUE} (nullable hasta que
+  el pago es aprobado).
+  \item \texttt{debe\_haber.periodo} es \texttt{UNIQUE}: un archivo de
+  Debe-Haber por período.
+  \item \texttt{pagos} no tiene \texttt{UNIQUE(banco, referencia)}: la
+  referencia se guarda como últimos cuatro dígitos, con colisión probable; la
+  validación de duplicados se realiza en aplicación mediante advertencia al
+  usuario.
+  \item No puede existir más de un pago en estado \texttt{'aprobado'} para el
+  mismo \texttt{(vivienda\_id, periodo)} cuando \texttt{tipo = 'ordinario'}.
+  Regla validada en aplicación.
+  \item \texttt{pagos.\allowbreak confirmado\_por} solo se llena cuando
+  \texttt{estado = 'aprobado'}; \texttt{pagos.\allowbreak recibido\_por} solo se llena
+  cuando \texttt{metodo = 'efectivo'}. Reglas validadas en aplicación.
+  \item La existencia de un pago en estado \texttt{'pendiente'} no genera
+  solvencia; esta se crea únicamente al confirmar el pago.
+\end{itemize}
+\endgroup
+
+Clasificación conceptual: \texttt{usuarios}, \texttt{viviendas} y
+\texttt{recaudaciones} son entidades fuertes, pues existen independientemente
+del resto. \texttt{accesos\_vivienda}, \texttt{notificaciones} y
+\texttt{pagos} son entidades débiles: dependen existencialmente de sus
+entidades dueñas (\texttt{viviendas} y/o \texttt{usuarios}) y se implementan
+mediante claves foráneas \texttt{NOT NULL}. \texttt{accesos\_vivienda} actúa
+además como entidad asociativa entre \texttt{usuarios} y \texttt{viviendas}.
+Por decisión de diseño, todas las tablas utilizan clave primaria sustituta
+(\texttt{id} autoincremental) en lugar de claves compuestas, lo que mantiene
+las relaciones como no identificantes en la notación de pata de gallo. La
+dependencia existencial se refuerza en aplicación mediante restricciones como
+\texttt{UNIQUE(usuario\_id, vivienda\_id)} y la validación de que todo pago se
+registre para una vivienda existente.
 
 % =====================================================================
 \section*{5. Riesgos Arquitectónicos}
@@ -345,9 +632,27 @@ El modelo de datos del MVP se compone de las siguientes entidades y relaciones.
   \addlinespace
   La API de dolarapi.com no está disponible (caída, timeout, bloqueo) &
   El helper \texttt{tasa.php} captura la excepción y devuelve \texttt{null}.
-  El formulario de pago/egreso muestra un campo de tasa editable con un valor
-  por defecto (0 o el último valor conocido) para que el tesorero lo ingrese
-  manualmente. \\
+  El formulario de pago muestra un campo de tasa editable con un valor
+  por defecto (0 o el último valor conocido) para que el usuario o un miembro
+  de la Junta Directiva lo ingrese manualmente. \\
+  \addlinespace
+  Subida de archivos maliciosos (comprobantes, Debe-Haber) &
+  Validar tipo MIME, extensión y tamaño máximo (5 MB). Almacenar fuera del
+  document root. Usar nombres aleatorios para los archivos. \\
+  \addlinespace
+  Acceso no autorizado a viviendas ajenas &
+  Cada consulta de vivienda verifica \texttt{accesos\_vivienda.activo = 1} para
+  el usuario en sesión. No se confía en el \texttt{propietario\_id} para
+  autorizar. \\
+  \addlinespace
+  Confirmación duplicada de un mismo pago &
+  El estado del pago controla las transiciones: una vez aprobado no puede
+  aprobarse de nuevo. Para pagos ordinarios, constraint UNIQUE (vivienda\_id,
+  periodo) sobre pagos aprobados. \\
+  \addlinespace
+  Revocación de acceso no efectiva &
+  Cada petición consulta \texttt{accesos\_vivienda.activo}; la revocación se
+  aplica inmediatamente. \\
   \bottomrule
 \end{tabularx}
 \end{center}
