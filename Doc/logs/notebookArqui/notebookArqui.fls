@@ -254,12 +254,6 @@ INPUT ./image1.png
 INPUT ./image1.png
 INPUT /usr/share/texmf-dist/fonts/tfm/public/lm/ec-lmri10.tfm
 INPUT /usr/share/texmf-dist/fonts/tfm/public/lm/ec-lmri12.tfm
-INPUT /usr/share/texmf-dist/fonts/tfm/public/lm/ec-lmtt12.tfm
-INPUT /usr/share/texmf-dist/tex/latex/lm/ts1lmr.fd
-INPUT /usr/share/texmf-dist/tex/latex/lm/ts1lmr.fd
-INPUT /usr/share/texmf-dist/tex/latex/lm/ts1lmr.fd
-INPUT /usr/share/texmf-dist/fonts/tfm/public/lm/ts1-lmr12.tfm
-INPUT /usr/share/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc
 INPUT /home/english/Projects/SisConBosque/Doc/logs/notebookArqui/notebookArqui.aux
 INPUT /home/english/Projects/SisConBosque/Doc/logs/notebookArqui/notebookArqui.out
 INPUT /home/english/Projects/SisConBosque/Doc/logs/notebookArqui/notebookArqui.out
@@ -271,4 +265,3 @@ INPUT /usr/share/texmf-dist/fonts/type1/public/lm/lmri10.pfb
 INPUT /usr/share/texmf-dist/fonts/type1/public/lm/lmri12.pfb
 INPUT /usr/share/texmf-dist/fonts/type1/public/lm/lmsy10.pfb
 INPUT /usr/share/texmf-dist/fonts/type1/public/lm/lmtt10.pfb
-INPUT /usr/share/texmf-dist/fonts/type1/public/lm/lmtt12.pfb
