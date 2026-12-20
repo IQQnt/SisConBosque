@@ -1,0 +1,4 @@
+/app/config/.env
+/storage/logs/*
+/storage/comprobantes/*
+/storage/debe_haber/*
