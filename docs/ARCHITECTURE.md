@@ -160,6 +160,46 @@ Cada decisión documenta: **qué se decidió**, **qué alternativa se consideró
 
 \- **Consecuencia**: `pagos` con `comprobante_url`, `confirmado_por`, `confirmado_en`, `recibido_por`, `motivo_rechazo`. `estado`: `pendiente` / `aprobado` / `rechazado`. `creado_por` = quien sube (usuario). `confirmado_por` = quien confirma (Junta). Si método = efectivo, `recibido_por` = miembro de Junta que recibió el dinero; solo él puede confirmar. Para transferencia/pago móvil: cola compartida, cualquier miembro confirma.
 
+\### DA-12 — Activación de cuenta mediante código distribuido por la Junta
+
+\- **Decisión**: los usuarios creados por carga masiva se crean con `activo=0`, `password_hash=NULL` y `codigo_activacion_hash=<hash>`. La Junta distribuye un código de activación (6-8 caracteres) por vía física o WhatsApp, usando un CSV exportado con `cedula, codigo_activacion`. El usuario activa su cuenta en un flujo público (`?c=Activacion&a=index`) donde ingresa cédula/email + código, y luego crea su propia contraseña. Al activar: `activo=1`, `password_hash=<hash>`, `codigo_activacion_hash=NULL`.
+
+\- **Alternativa considerada**: (a) link de activación sin código (solo cédula/email); (b) auto-registro público; (c) envío automático del código por email; (d) contraseña temporal visible asignada por la Junta.
+
+\- **Justificación**: las cédulas no son secretas; un link sin código permitiría a cualquiera activar la cuenta de otro antes que su dueño. El código de activación es un secreto de un solo uso que solo la Junta conoce y distribuye, manteniendo el principio de que solo personas autorizadas acceden al sistema. El auto-registro público se descarta porque la Junta debe controlar quién tiene cuenta (una vivienda = un titular). El envío automático por email queda como investigación posterior (no hay infraestructura de email garantizada con presupuesto cero). La contraseña temporal visible obligaría a un flujo de cambio forzado que se descartó.
+
+\- **Consecuencia**: 
+
+  \- `usuarios` añade `codigo_activacion_hash VARCHAR(255) NULL`; `password_hash` pasa a NULL hasta la activación.
+
+  \- Nuevo controlador público `ActivacionController` y dos vistas (`activar_cuenta.php`, `crear_password.php`).
+
+  \- Nuevo CU-12 "Activar cuenta".
+
+  \- La carga masiva (TASK-012) genera el código por fila, guarda su hash y exporta un CSV aparte con el código en texto plano para la Junta.
+
+  \- El login (`AuthController`) diferencia tres estados: activo, pendiente de activación (`activo=0` con código), desactivada (`activo=0` sin código).
+
+  \- Riesgo aceptado: sin rate limiting en el MVP (se documenta como deuda técnica).
+
+\### DA-13 — Mes de inicio de cobro derivado de la fecha de carga
+
+\- **Decisión**: el mes de inicio de cobro de cada vivienda se deriva de `DATE_FORMAT(viviendas.creado_en, '%Y-%m')`. Los meses anteriores a esa fecha se muestran como "no aplica" en el estado de cuenta (CU-03). No se crea un campo extra para almacenar el mes de inicio.
+
+\- **Alternativa considerada**: (a) columna explícita `viviendas.mes_inicio_cobro VARCHAR(7)` seteada manualmente por el admin; (b) parámetro global en `configuracion` (ej. `mes_inicio_cobro = '2026-12'`) aplicable a todas las viviendas.
+
+\- **Justificación**: la fecha de carga masiva es el momento en que la vivienda empieza a existir en el sistema y, por tanto, el primer mes exigible de cobro. Derivarlo automáticamente evita un campo que el admin tendría que setear manualmente y que podría quedar desincronizado con la realidad. Refleja el principio de que el mes de la carga es el primer mes adeudado, sin margen para "trampas" con mensualidades anteriores. La alternativa (b) sería útil si la Junta quisiera cargar en diciembre pero cobrar desde enero; no es el caso actual, y si lo fuera, se puede migrar sin romper nada.
+
+\- **Consecuencia**:
+
+  \- No se añade ningún campo nuevo a `viviendas` ni a `configuracion`.
+
+  \- CU-03 (estado de cuenta) marca los meses anteriores a `DATE_FORMAT(viviendas.creado_en, '%Y-%m')` como "no aplica" (badge gris), no como "adeudado".
+
+  \- El cálculo se hace en la vista (o en el repositorio) al construir el array de 12 meses; no requiere persistencia.
+
+  \- Si en el futuro la Junta necesita un desfase (cargar en diciembre, cobrar desde enero), se evalúa introducir la columna explícita `mes_inicio_cobro` (opción a) sin romper el modelo actual.
+
 \---
 
 \## 4. Capas y responsabilidades
@@ -186,7 +226,7 @@ Cada decisión documenta: **qué se decidió**, **qué alternativa se consideró
 
 **Repositorios:** `UsuarioRepository`, `ViviendaRepository`, `AccesoViviendaRepository`, `PagoRepository`, `RecaudacionRepository`, `DebeHaberRepository`, `NotificacionRepository`, `ConfiguracionRepository`.
 
-**Controladores:** `AuthController`, `SetupController`, `UsuarioController`, `ViviendaController`, `AccesoViviendaController`, `PagoController`, `SolvenciaController`, `RecaudacionController`, `DebeHaberController`, `NotificacionController`, `ConfiguracionController`.
+**Controladores:** `AuthController`, `SetupController`, `ActivacionController`, `UsuarioController`, `ViviendaController`, `AccesoViviendaController`, `PagoController`, `SolvenciaController`, `RecaudacionController`, `DebeHaberController`, `NotificacionController`, `ConfiguracionController`.
 
 \---
 
@@ -300,15 +340,31 @@ Tras login exitoso: `session_regenerate_id(true)`.
 
 \- Tras crear el admin: setup queda bloqueado (403 o redirección al login)
 
-\### 5.10 Carga inicial de viviendas
+\### 5.10 Carga inicial de viviendas y propietarios
 
-\- Después del setup, ejecutar `sql/seed_inicial.sql` (o script PHP CLI equivalente)
+\- Después del setup (TASK-009), ejecutar el script de carga masiva (`sql/seed_inicial.sql` o `scripts/carga_masiva.php` si se prefiere PHP CLI para leer CSV).
 
-\- Inserta las 535 viviendas con `codigo` (formato [POR DEFINIR] con la junta) y `propietario_id` (nullable hasta crear propietarios)
+\- El script lee un CSV proporcionado por la junta (convertido desde Excel) con columnas: `codigo_vivienda`, `cedula_propietario`, `nombre_propietario`, `email_propietario`. Formato de `codigo_vivienda`: `R1`, `R2`, etc.
 
-\- Inserta `configuracion` con `cuota_ordinaria_usd = 8.00`
+\- Por cada fila del CSV, en transacción:
 
-\- Los propietarios se crean en proceso separado [POR DEFINIR: seed vs pantalla admin]
+  1\. `INSERT usuarios` (`rol='usuario'`, `cedula`, `nombre`, `email`, `password_hash=NULL`, `activo=0`, `codigo_activacion_hash=<hash>`)
+
+  2\. `INSERT viviendas` (`codigo`, `propietario_id=<id del propietario>`, `activa=1`, `creado_en=NOW()`)
+
+  3\. `INSERT accesos_vivienda` (`usuario_id=<id>`, `vivienda_id=<id>`, `tipo='titular'`, `activo=1`, `creado_por=<admin del setup>`)
+
+\- Si una fila falla, se reporta y se aborta. No queda ninguno de los tres registros a medias (transacción).
+
+\- El script NO inserta `configuracion` (ya lo hace el setup en TASK-009).
+
+\- El script exporta un CSV aparte con `cedula, codigo_activacion` (código en texto plano) para que la junta lo distribuya (físico o WhatsApp).
+
+\- Los propietarios quedan en estado **pendiente de activación** (`activo=0`, `password_hash=NULL`, `codigo_activacion_hash != NULL`) hasta que completen el flujo de activación (CU-12).
+
+\- El mes de inicio de cobro de cada vivienda se deriva de `DATE_FORMAT(viviendas.creado_en, '%Y-%m')`, que corresponde al mes de la carga masiva.
+
+\- **\[POR DEFINIR\]:** distribución del código de activación por email (la distribución principal es la junta con el CSV exportado).
 
 \---
 
@@ -340,21 +396,41 @@ Modelo → Repositorio → BD (PDO prepared)
 
 1\. Usuario accede a `public/index.php` → si no hay sesión, redirige a `?c=Auth&a=login`
 
-2\. Ingresa `email`, `cedula` o `username` + contraseña
+2\. Ingresa email, cédula o username + contraseña
 
 3\. Query única: `SELECT * FROM usuarios WHERE email = :id OR cedula = :id OR username = :id LIMIT 2`
 
-4\. Si `num_rows === 1`: `password_verify()` + verificar `activo = 1`
+4\. Si `num_rows === 1`:
 
-5\. Crea sesión: `$_SESSION['usuario_id']`, `['rol']`, `['nombre']`
+   \- Verifica `password_verify()` contra `password_hash`
 
-6\. `session_regenerate_id(true)`
+   \- Verifica `activo = 1`
 
-7\. [POR DEFINIR] Verificación de `debe_cambiar_password` si se implementa el cambio forzado
+   \- Si `activo = 0` y `codigo_activacion_hash IS NOT NULL` → "Cuenta pendiente de activación. Revisa tu código de activación."
+
+   \- Si `activo = 0` y `codigo_activacion_hash IS NULL` → "Cuenta desactivada. Contacta al administrador."
+
+   \- Si `password_hash IS NULL` (cuenta pendiente de activación) → "Cuenta pendiente de activación. Revisa tu código de activación."
+
+   \- Si `password_verify()` falla → "Credenciales inválidas" (mensaje genérico)
+
+5\. Si `num_rows === 0` → "Credenciales inválidas" (mismo mensaje, no revelar si el usuario existe)
+
+6\. Crea sesión: `$_SESSION['usuario_id']`, `['rol']`, `['nombre']`
+
+7\. `session_regenerate_id(true)`
 
 8\. Redirige a dashboard según rol: `dashboard/admin`, `dashboard/junta`, `dashboard/usuario`
 
 9\. Cada petición posterior: `auth.php` + `rol.php`
+
+**Reglas:**
+
+\- Un usuario con `activo = 0` no puede iniciar sesión. Los mensajes de error diferencian "pendiente de activación" de "desactivada".
+
+\- La pantalla de login muestra un link público "Activar cuenta" → `?c=Activacion&a=index` para que los usuarios creados por carga masiva puedan activar su cuenta.
+
+\- Mensaje genérico "Credenciales inválidas" cuando el usuario no existe o la contraseña es incorrecta (no revelar cuál falló).
 
 \### 6.3 Integración [dolarapi.com](http://dolarapi.com)
 
@@ -444,7 +520,7 @@ Modelo → Repositorio → BD (PDO prepared)
 
 \### 6.7 Consulta de estado de cuenta y solvencia (CU-03)
 
-1\. Usuario autenticado accede a su dashboard
+1\. Usuario autenticado (cualquier rol con `accesos_vivienda.activo = 1`) accede a su dashboard
 
 2\. Consulta viviendas donde `accesos_vivienda.activo = 1` para `usuario_id`
 
@@ -452,11 +528,23 @@ Modelo → Repositorio → BD (PDO prepared)
 
 4\. Consulta pagos de esa vivienda para el año en curso
 
-5\. Vista de 12 meses: `pagado` (pago aprobado), `pendiente de validación` (pago pendiente), `adeudado` (sin pago)
+5\. **Determina el mes de inicio de cobro**: `DATE_FORMAT(viviendas.creado_en, '%Y-%m')`. Los meses anteriores a esa fecha se muestran como **"no aplica"** (no adeudado)
 
-6\. Clic en mes pagado → solvencia con: código, período, monto USD, monto Bs, fecha, referencia, nombre del propietario (desde `viviendas.propietario_id`), código de vivienda, "Confirmado por: [nombre]" (desde `pagos.confirmado_por`)
+6\. Vista de 12 meses: `pagado` (pago aprobado), `pendiente de validación` (pago pendiente), `adeudado` (sin pago), `no aplica` (mes anterior al inicio de cobro)
 
-7\. Descarga como HTML imprimible (CSS `@media print`)
+7\. Clic en mes pagado → solvencia con: código, período, monto USD, monto Bs, fecha, referencia, nombre del propietario (desde `viviendas.propietario_id`), código de vivienda, "Confirmado por: [nombre]" (desde `pagos.confirmado_por`)
+
+8\. Descarga como HTML imprimible (CSS `@media print`)
+
+**Reglas:**
+
+\- El mes de inicio de cobro se deriva de `viviendas.creado_en` (fecha de carga masiva). No hay campo extra; no hay que setear nada manualmente.
+
+\- Meses anteriores al inicio de cobro → badge "no aplica" (gris). No cuentan como deuda.
+
+\- Solo se puede descargar solvencia de meses en estado `pagado`. Meses `pendiente` o `adeudado` no generan solvencia.
+
+\- Un usuario con acceso activo a la vivienda puede consultar el estado de cuenta y descargar solvencias, sin importar su rol (`usuario`, `junta`, `admin`).
 
 \### 6.8 Gestión de accesos de inquilino (CU-11)
 
@@ -515,6 +603,54 @@ Persistidas en `notificaciones`. Eventos que las generan:
 \- Historial con `leida = 0/1` y contador de no leídas
 
 \- Comportamiento al desactivar: [POR DEFINIR]
+
+\### 6.10 Activación de cuenta
+
+Flujo público (sin sesión) por el cual un usuario creado por carga masiva establece su contraseña y activa su cuenta.
+
+1\. Usuario accede a `?c=Activacion&a=index` (link público visible en la pantalla de login).
+
+2\. Formulario: cédula o email + código de activación (6-8 caracteres).
+
+3\. Sistema busca usuario por cédula o email. Verifica:
+
+   \- `usuarios.activo = 0`
+
+   \- `usuarios.codigo_activacion_hash IS NOT NULL`
+
+   \- `hash_equals(hash('sha256', $codigo_ingresado), $codigo_activacion_hash)` — o `password_verify()` si se usa `password_hash()` para el código
+
+4\. Si OK: redirige a `?c=Activacion&a=crearPassword&token=<token_temporal>` (o guarda el `usuario_id` en sesión temporal).
+
+5\. Formulario: contraseña + confirmar contraseña. Valida longitud mínima y coincidencia.
+
+6\. Al guardar: `UPDATE usuarios SET password_hash=:h, codigo_activacion_hash=NULL, activo=1 WHERE id=:id`.
+
+7\. Muestra mensaje "¡Cuenta activada! Ingresa aquí →" con link a `?c=Auth&a=login`.
+
+**Flujos alternativos:**
+
+\- Usuario no existe → "Credenciales de activación inválidas" (mensaje genérico, no revelar si la cédula existe).
+
+\- Código incorrecto → mismo mensaje genérico.
+
+\- Usuario ya activo (`activo=1`, `codigo_activacion_hash=NULL`) → "Esta cuenta ya está activada. Ingresa aquí →" (link a login).
+
+\- Usuario desactivado por admin (`activo=0`, `codigo_activacion_hash=NULL`) → "Cuenta desactivada. Contacta al administrador."
+
+\- Contraseñas no coinciden o no cumplen longitud mínima → error de validación en el formulario de crear contraseña.
+
+**Reglas de negocio:**
+
+\- El código de activación se genera en la carga masiva (TASK-012) y se guarda hasheado en `usuarios.codigo_activacion_hash`.
+
+\- El código en texto plano se exporta en un CSV aparte (`cedula, codigo_activacion`) que la junta distribuye (físico o WhatsApp).
+
+\- Una vez activada la cuenta, `codigo_activacion_hash` queda NULL. El código no se puede reutilizar.
+
+\- El link público de activación es visible en la pantalla de login para cualquier visitante (no requiere sesión).
+
+\- **Sin rate limiting en el MVP.** Se documenta como deuda técnica en riesgos.
 
 \---
 

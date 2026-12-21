@@ -50,11 +50,11 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | 1 | usuarios → viviendas | `viviendas.propietario_id` | NOT NULL | 1:N | Cada vivienda tiene 1 propietario titular; un usuario puede ser titular de 0 o muchas viviendas. |
 
-| 2 | usuarios → accesos\_vivienda | `accesos_vivienda.usuario_id` | NOT NULL | 1:N | Cada acceso pertenece a 1 usuario; un usuario puede tener 0 o muchos accesos. |
+| 2 | usuarios → accesos_vivienda | `accesos_vivienda.usuario_id` | NOT NULL | 1:N | Cada acceso pertenece a 1 usuario; un usuario puede tener 0 o muchos accesos. |
 
-| 3 | usuarios → accesos\_vivienda | `accesos_vivienda.creado_por` | NOT NULL | 1:N | Cada acceso fue creado por 1 usuario; un usuario puede haber creado 0 o muchos accesos. |
+| 3 | usuarios → accesos_vivienda | `accesos_vivienda.creado_por` | NOT NULL | 1:N | Cada acceso fue creado por 1 usuario; un usuario puede haber creado 0 o muchos accesos. |
 
-| 4 | viviendas → accesos\_vivienda | `accesos_vivienda.vivienda_id` | NOT NULL | 1:N | Cada acceso corresponde a 1 vivienda; una vivienda puede tener 0 o muchos accesos. |
+| 4 | viviendas → accesos_vivienda | `accesos_vivienda.vivienda_id` | NOT NULL | 1:N | Cada acceso corresponde a 1 vivienda; una vivienda puede tener 0 o muchos accesos. |
 
 | 5 | viviendas → pagos | `pagos.vivienda_id` | NOT NULL | 1:N | Cada pago corresponde a 1 vivienda; una vivienda puede tener 0 o muchos pagos. |
 
@@ -68,7 +68,7 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | 10 | usuarios → recaudaciones | `recaudaciones.creado_por` | NOT NULL | 1:N | Cada recaudación fue creada por 1 usuario; un usuario puede haber creado 0 o muchas recaudaciones. |
 
-| 11 | usuarios → debe\_haber | `debe_haber.subido_por` | NOT NULL | 1:N | Cada Debe-Haber fue subido por 1 usuario; un usuario puede haber subido 0 o muchos Debe-Haber. |
+| 11 | usuarios → debe_haber | `debe_haber.subido_por` | NOT NULL | 1:N | Cada Debe-Haber fue subido por 1 usuario; un usuario puede haber subido 0 o muchos Debe-Haber. |
 
 | 12 | usuarios → notificaciones | `notificaciones.usuario_id` | NOT NULL | 1:N | Cada notificación pertenece a 1 usuario; un usuario puede tener 0 o muchas notificaciones. |
 
@@ -88,17 +88,19 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | :--- | :--- | :--- | :--- |
 
-| id | INT | PK, NOT NULL, AUTO\_INCREMENT | |
+| id | INT | PK, NOT NULL, AUTO_INCREMENT | |
 
 | username | VARCHAR(50) | UNIQUE | NULL para admin/junta/propietario. Solo inquilinos lo tienen |
 
-| password\_hash | VARCHAR(255) | NOT NULL | `password_hash()` de PHP |
+| password_hash | VARCHAR(255) | NULL | NULL hasta que el usuario activa su cuenta. Tras activar: `password_hash()` de PHP |
+
+| codigo_activacion_hash | VARCHAR(255) | NULL | Hash del código de activación. NULL tras activar. Se genera en la carga masiva |
 
 | rol | ENUM('admin','junta','usuario') | NOT NULL | |
 
-| activo | TINYINT(1) | NOT NULL, DEFAULT 1 | |
+| activo | TINYINT(1) | NOT NULL, DEFAULT 1 | 0 mientras la cuenta está pendiente de activación o desactivada |
 
-| notificaciones\_activas | TINYINT(1) | NOT NULL, DEFAULT 1 | |
+| notificaciones_activas | TINYINT(1) | NOT NULL, DEFAULT 1 | |
 
 | nombre | VARCHAR(100) | NULL | NULL para inquilinos |
 
@@ -108,11 +110,19 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | telefono | VARCHAR(20) | NULL | NULL para inquilinos |
 
-| creado\_en | DATETIME | NOT NULL | |
+| creado_en | DATETIME | NOT NULL | |
 
-\*\*Regla:\*\* al menos uno de `username`, `cedula`, `email` debe ser no NULL. Validación en aplicación.
+**Regla:** al menos uno de `username`, `cedula`, `email` debe ser no NULL. Validación en aplicación.
 
-\*\*\[POR DEFINIR\]:\*\* `debe_cambiar_password TINYINT(1) NOT NULL DEFAULT 0` — el mecanismo de primer login y cambio de contraseña está pendiente de definir. No añadir hasta decisión.
+**Estados de la cuenta:**
+
+\- **Pendiente de activación**: `activo=0`, `password_hash=NULL`, `codigo_activacion_hash != NULL`. Se crea así en la carga masiva.
+
+\- **Activa**: `activo=1`, `password_hash != NULL`, `codigo_activacion_hash=NULL`. Tras el flujo de activación.
+
+\- **Desactivada**: `activo=0`, `password_hash != NULL`, `codigo_activacion_hash=NULL`. Desactivada por el admin.
+
+**Regla de login:** un usuario con `activo=0` no puede iniciar sesión. Si `activo=0` y `codigo_activacion_hash != NULL` → "Cuenta pendiente de activación". Si `activo=0` sin código → "Cuenta desactivada. Contacta al administrador".
 
 \### 4.2 `viviendas`
 
@@ -120,17 +130,17 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | :--- | :--- | :--- | :--- |
 
-| id | INT | PK, NOT NULL, AUTO\_INCREMENT | |
+| id | INT | PK, NOT NULL, AUTO_INCREMENT | |
 
-| codigo | VARCHAR(20) | UNIQUE, NOT NULL | Formato \[POR DEFINIR\] con la junta |
+| codigo | VARCHAR(20) | UNIQUE, NOT NULL | Formato [POR DEFINIR] con la junta |
 
-| propietario\_id | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | Titular de la solvencia |
+| propietario_id | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | Titular de la solvencia |
 
 | activa | TINYINT(1) | NOT NULL, DEFAULT 1 | |
 
-| creado\_en | DATETIME | NOT NULL | |
+| creado_en | DATETIME | NOT NULL | |
 
-| actualizado\_en | DATETIME | NULL | |
+| actualizado_en | DATETIME | NULL | |
 
 \### 4.3 `accesos_vivienda`
 
@@ -138,23 +148,23 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | :--- | :--- | :--- | :--- |
 
-| id | INT | PK, NOT NULL, AUTO\_INCREMENT | |
+| id | INT | PK, NOT NULL, AUTO_INCREMENT | |
 
-| usuario\_id | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | |
+| usuario_id | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | |
 
-| vivienda\_id | INT | FK → [viviendas.id](http://viviendas.id), NOT NULL | |
+| vivienda_id | INT | FK → [viviendas.id](http://viviendas.id), NOT NULL | |
 
 | tipo | ENUM('titular','inquilino') | NOT NULL | |
 
 | activo | TINYINT(1) | NOT NULL, DEFAULT 1 | |
 
-| creado\_por | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | |
+| creado_por | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | |
 
-| creado\_en | DATETIME | NOT NULL | |
+| creado_en | DATETIME | NOT NULL | |
 
-| revocado\_en | DATETIME | NULL | NULL si está activo |
+| revocado_en | DATETIME | NULL | NULL si está activo |
 
-| — | — | \*\*UNIQUE(usuario\_id, vivienda\_id)\*\* | Restricción compuesta |
+| — | — | \*\*UNIQUE(usuario_id, vivienda_id)\*\* | Restricción compuesta |
 
 \### 4.4 `recaudaciones`
 
@@ -162,21 +172,21 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | :--- | :--- | :--- | :--- |
 
-| id | INT | PK, NOT NULL, AUTO\_INCREMENT | |
+| id | INT | PK, NOT NULL, AUTO_INCREMENT | |
 
 | titulo | VARCHAR(150) | NOT NULL | |
 
 | descripcion | TEXT | NULL | |
 
-| monto\_usd | DECIMAL(10,2) | NOT NULL | Monto por vivienda |
+| monto_usd | DECIMAL(10,2) | NOT NULL | Monto por vivienda |
 
-| fecha\_limite | DATE | NOT NULL | |
+| fecha_limite | DATE | NOT NULL | |
 
 | estado | ENUM('activa','cerrada') | NOT NULL, DEFAULT 'activa' | |
 
-| creado\_por | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | |
+| creado_por | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | |
 
-| creado\_en | DATETIME | NOT NULL | |
+| creado_en | DATETIME | NOT NULL | |
 
 \### 4.5 `pagos`
 
@@ -184,17 +194,17 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | :--- | :--- | :--- | :--- |
 
-| id | INT | PK, NOT NULL, AUTO\_INCREMENT | |
+| id | INT | PK, NOT NULL, AUTO_INCREMENT | |
 
-| vivienda\_id | INT | FK → [viviendas.id](http://viviendas.id), NOT NULL | |
+| vivienda_id | INT | FK → [viviendas.id](http://viviendas.id), NOT NULL | |
 
-| recaudacion\_id | INT | FK → [recaudaciones.id](http://recaudaciones.id), NULL | NULL si no vinculado a recaudación |
+| recaudacion_id | INT | FK → [recaudaciones.id](http://recaudaciones.id), NULL | NULL si no vinculado a recaudación |
 
-| creado\_por | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | Quien subió el comprobante |
+| creado_por | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | Quien subió el comprobante |
 
-| confirmado\_por | INT | FK → [usuarios.id](http://usuarios.id), NULL | NULL hasta confirmación |
+| confirmado_por | INT | FK → [usuarios.id](http://usuarios.id), NULL | NULL hasta confirmación |
 
-| recibido\_por | INT | FK → [usuarios.id](http://usuarios.id), NULL | NULL excepto si metodo = 'efectivo' |
+| recibido_por | INT | FK → [usuarios.id](http://usuarios.id), NULL | NULL excepto si metodo = 'efectivo' |
 
 | tipo | ENUM('ordinario','extraordinario') | NOT NULL | |
 
@@ -202,31 +212,31 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | periodo | VARCHAR(7) | NOT NULL | Formato YYYY-MM |
 
-| monto\_usd | DECIMAL(10,2) | NOT NULL | |
+| monto_usd | DECIMAL(10,2) | NOT NULL | |
 
 | tasa | DECIMAL(10,2) | NOT NULL | Tasa aplicada al momento del pago |
 
-| monto\_bs | DECIMAL(12,2) | NOT NULL | |
+| monto_bs | DECIMAL(12,2) | NOT NULL | |
 
-| fecha\_pago | DATE | NOT NULL | Fecha según comprobante |
+| fecha_pago | DATE | NOT NULL | Fecha según comprobante |
 
 | banco | VARCHAR(50) | NULL | NULL para efectivo |
 
 | referencia | VARCHAR(4) | NULL | Últimos 4 dígitos. NULL para efectivo. SIN UNIQUE |
 
-| metodo | ENUM('transferencia','pago\_movil','efectivo') | NOT NULL | |
+| metodo | ENUM('transferencia','pago_movil','efectivo') | NOT NULL | |
 
 | estado | ENUM('pendiente','aprobado','rechazado') | NOT NULL, DEFAULT 'pendiente' | |
 
-| motivo\_rechazo | VARCHAR(255) | NULL | NULL si no rechazado |
+| motivo_rechazo | VARCHAR(255) | NULL | NULL si no rechazado |
 
-| comprobante\_url | VARCHAR(255) | NULL | NULL solo si metodo = 'efectivo' |
+| comprobante_url | VARCHAR(255) | NULL | NULL solo si metodo = 'efectivo' |
 
-| solvencia\_codigo | VARCHAR(20) | UNIQUE | NULL hasta aprobación |
+| solvencia_codigo | VARCHAR(20) | UNIQUE | NULL hasta aprobación |
 
-| confirmado\_en | DATETIME | NULL | NULL hasta confirmación |
+| confirmado_en | DATETIME | NULL | NULL hasta confirmación |
 
-| creado\_en | DATETIME | NOT NULL | |
+| creado_en | DATETIME | NOT NULL | |
 
 \### 4.6 `debe_haber`
 
@@ -234,17 +244,17 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | :--- | :--- | :--- | :--- |
 
-| id | INT | PK, NOT NULL, AUTO\_INCREMENT | |
+| id | INT | PK, NOT NULL, AUTO_INCREMENT | |
 
 | periodo | VARCHAR(7) | UNIQUE, NOT NULL | YYYY-MM. Un archivo por período |
 
-| archivo\_url | VARCHAR(255) | NOT NULL | |
+| archivo_url | VARCHAR(255) | NOT NULL | |
 
 | tipo | ENUM('imagen','pdf') | NOT NULL | Lo determina el sistema, no el usuario |
 
-| subido\_por | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | |
+| subido_por | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | |
 
-| subido\_en | DATETIME | NOT NULL | |
+| subido_en | DATETIME | NOT NULL | |
 
 \### 4.7 `notificaciones`
 
@@ -252,9 +262,9 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | :--- | :--- | :--- | :--- |
 
-| id | INT | PK, NOT NULL, AUTO\_INCREMENT | |
+| id | INT | PK, NOT NULL, AUTO_INCREMENT | |
 
-| usuario\_id | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | |
+| usuario_id | INT | FK → [usuarios.id](http://usuarios.id), NOT NULL | |
 
 | tipo | VARCHAR(50) | NOT NULL | Ver catálogo abajo |
 
@@ -262,7 +272,7 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | leida | TINYINT(1) | NOT NULL, DEFAULT 0 | |
 
-| creado\_en | DATETIME | NOT NULL | |
+| creado_en | DATETIME | NOT NULL | |
 
 \*\*Catálogo de `tipo`:\*\* `pago_pendiente`, `pago_confirmado`, `pago_rechazado`, `solvencia_generada`, `recaudacion_nueva`, `meses_adeudados`, `pago_efectivo_asignado`.
 
@@ -272,7 +282,7 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | :--- | :--- | :--- | :--- |
 
-| id | INT | PK, NOT NULL, AUTO\_INCREMENT | |
+| id | INT | PK, NOT NULL, AUTO_INCREMENT | |
 
 | clave | VARCHAR(100) | UNIQUE, NOT NULL | ej. `cuota_ordinaria_usd` |
 
@@ -280,9 +290,9 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | descripcion | VARCHAR(255) | NULL | |
 
-| actualizado\_por | INT | FK → [usuarios.id](http://usuarios.id), NULL | |
+| actualizado_por | INT | FK → [usuarios.id](http://usuarios.id), NULL | |
 
-| actualizado\_en | DATETIME | NOT NULL | |
+| actualizado_en | DATETIME | NOT NULL | |
 
 \*\*Claves iniciales:\*\* `cuota_ordinaria_usd` = `8.00`.
 
@@ -309,6 +319,8 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 \### 5.2 Reglas de negocio sobre los datos (validadas en aplicación)
 
 \*\*Pagos:\*\*
+
+\- "El mes de inicio de cobro de cada vivienda es `DATE_FORMAT(viviendas.creado_en, '%Y-%m')`. Los meses anteriores a esa fecha se muestran como 'no aplica' en el estado de cuenta."
 
 \- No puede existir más de un pago con `estado = 'aprobado'` para el mismo `(vivienda_id, periodo)` cuando `tipo = 'ordinario'`. Extraordinarios no tienen esta restricción.
 
@@ -339,6 +351,12 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 \- Los inquilinos solo tienen `username` (NULL `nombre`, `cedula`, `email`, `telefono`).
 
 \- Admin, junta y propietario tienen `username = NULL` y al menos `cedula` o `email`.
+
+\- "Al crear un usuario por carga masiva: `activo=0`, `password_hash=NULL`, `codigo_activacion_hash=<hash>`."
+
+\- "Al activar: `activo=1`, `password_hash=<hash>`, `codigo_activacion_hash=NULL`."
+
+\- "Un usuario con `activo=0` no puede iniciar sesión."
 
 \*\*Accesos:\*\*
 
@@ -390,19 +408,25 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 Operaciones que DEBEN ejecutarse en `BEGIN / COMMIT / ROLLBACK`:
 
-\- \*\*Confirmar pago\*\*: actualizar `pagos` (estado, confirmado\_por, confirmado\_en, solvencia\_codigo) + crear `notificacion`.
+\- **Setup inicial**: insertar usuario admin (`rol='admin'`, `activo=1`, `password_hash`) + insertar fila única de `configuracion` (`id=1`, `cuota_ordinaria_usd=8.00`, `actualizado_por=<id del admin>`, `actualizado_en=NOW()`).
 
-\- \*\*Rechazar pago\*\*: actualizar `pagos` (estado, motivo\_rechazo) + crear `notificacion`.
+\- **Carga masiva (por fila del CSV)**: insertar `usuarios` (`rol='usuario'`, `cedula`, `nombre`, `email`, `password_hash=NULL`, `activo=0`, `codigo_activacion_hash=<hash>`) + insertar `viviendas` (`codigo`, `propietario_id=<id>`, `activa=1`, `creado_en=NOW()`) + insertar `accesos_vivienda` (`usuario_id=<id>`, `vivienda_id=<id>`, `tipo='titular'`, `activo=1`, `creado_por=<admin del setup>`). Todo o nada por fila; si una fila falla, se reporta y se aborta.
 
-\- \*\*Crear acceso de inquilino\*\*: crear `usuario` (rol=usuario, username, password\_hash) + crear `accesos_vivienda` (tipo=inquilino) + crear `notificacion` si aplica.
+\- **Activar cuenta**: `UPDATE usuarios SET password_hash=:h, codigo_activacion_hash=NULL, activo=1 WHERE id=:id`. (Operación de un solo paso, pero se ejecuta como transacción por consistencia con el resto.)
 
-\- \*\*Crear vivienda\*\*: crear `vivienda` + crear `accesos_vivienda` (tipo=titular).
+\- **Confirmar pago**: actualizar `pagos` (`estado='aprobado'`, `confirmado_por`, `confirmado_en`, `solvencia_codigo`) + crear `notificacion` (usuario que subió, tipo `pago_confirmado`).
 
-\- \*\*Revocar acceso\*\*: actualizar `accesos_vivienda` (activo=0, revocado\_en) + actualizar `usuario` (activo=0).
+\- **Rechazar pago**: actualizar `pagos` (`estado='rechazado'`, `motivo_rechazo`) + crear `notificacion` (usuario que subió, tipo `pago_rechazado`).
 
-\- \*\*Subir pago\*\*: insertar `pagos` + crear `notificacion`(es) a la Junta.
+\- **Crear acceso de inquilino**: crear `usuario` (`rol='usuario'`, `username`, `password_hash`, `activo=1`) + crear `accesos_vivienda` (`tipo='inquilino'`, `activo=1`, `creado_por`=titular) + crear `notificacion` si aplica. (El inquilino se crea activo directamente, sin flujo de activación.)
 
-\- \*\*Crear recaudación\*\*: insertar `recaudacion` + crear `notificacion`(es) a usuarios con acceso activo.
+\- **Crear vivienda**: crear `vivienda` + crear `accesos_vivienda` (`tipo='titular'`, `activo=1`, `creado_por`=sesión).
+
+\- **Revocar acceso**: actualizar `accesos_vivienda` (`activo=0`, `revocado_en=NOW()`) + actualizar `usuario` (`activo=0`).
+
+\- **Subir pago**: insertar `pagos` + crear `notificacion`(es) a la Junta (todos si transferencia/pago móvil; solo `recibido_por` si efectivo).
+
+\- **Crear recaudación**: insertar `recaudacion` + crear `notificacion`(es) a usuarios con acceso activo (tipo `recaudacion_nueva`).
 
 \---
 
@@ -420,13 +444,13 @@ Al generar `schema.sql`:
 
 \- Índices en FKs para acelerar JOINs (`idx_vivienda_id`, `idx_usuario_id`, etc.).
 
-\- `pagos` tiene 5 FKs a `usuarios` (creado\_por, confirmado\_por, recibido\_por) y 2 a otras (vivienda\_id, recaudacion\_id). Cada una con nombre de constraint distinto (`fk_pagos_vivienda`, `fk_pagos_creado_por`, etc.).
+\- `pagos` tiene 5 FKs a `usuarios` (creado_por, confirmado_por, recibido_por) y 2 a otras (vivienda_id, recaudacion_id). Cada una con nombre de constraint distinto (`fk_pagos_vivienda`, `fk_pagos_creado_por`, etc.).
 
-\- `accesos_vivienda` tiene 3 FKs a `usuarios` (usuario\_id, creado\_por) y 1 a `viviendas` (vivienda\_id).
+\- `accesos_vivienda` tiene 3 FKs a `usuarios` (usuario_id, creado_por) y 1 a `viviendas` (vivienda_id).
 
 \---
 
-\## 9. Pendientes \[POR DEFINIR\]
+\## 9. Pendientes [POR DEFINIR]
 
 \- `usuarios.debe_cambiar_password` — mecanismo de primer login y cambio forzado de contraseña (deferido).
 
@@ -437,6 +461,8 @@ Al generar `schema.sql`:
 \- Tamaño de página de paginación (afecta a `LIMIT`/`OFFSET` en consultas).
 
 \- Comportamiento exacto al desactivar `notificaciones_activas = 0`: ¿dejar de generar o generar pero no mostrar?
+
+\- Distribución del código de activación por email: `[POR DEFINIR`.
 
 \---
 
