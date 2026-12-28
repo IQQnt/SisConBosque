@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 0/75 tasks complete
+**Status:** 1/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 0/18 | Not started | - |
+| 0 — Fundación | 1/18 | In progress | TASK-001 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -124,7 +124,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 14\. \*\*Método HTTP\*\*: `?c=Pago&a=confirmar` por GET devuelve 405.
 
-\- [ ] \*\*TASK-001\*\* — Crear `sql/schema.sql` con todas las tablas del modelo
+\- [x] \*\*TASK-001\*\* — Crear `sql/schema.sql` con todas las tablas del modelo
 
   Files: `sql/schema.sql`
 
