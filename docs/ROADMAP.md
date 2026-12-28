@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 2/75 tasks complete
+**Status:** 3/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 2/18 | In progress | TASK-001, TASK-002 |
+| 0 — Fundación | 3/18 | In progress | TASK-001, TASK-002, TASK-003 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -136,7 +136,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: PDO con `ERRMODE_EXCEPTION`, `FETCH_ASSOC`, `EMULATE_PREPARES = false`. Credenciales leídas de `getenv()` (vía `env.php` + `config.php`). \*\*`$pdo->exec("SET time_zone = '+00:00'")` tras conectar.\*\* Manejo de excepción: log + `render_error(500)`.
 
-\- [ ] \*\*TASK-003\*\* — Crear `app/config/autoload.php`
+\- [x] \*\*TASK-003\*\* — Crear `app/config/autoload.php`
 
   Files: `app/config/autoload.php`
 
