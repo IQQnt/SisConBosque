@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 4/75 tasks complete
+**Status:** 5/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 4/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004 |
+| 0 — Fundación | 5/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -148,7 +148,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `env.php`: loader de `/app/config/.env` (parsea `KEY=value`, ignora `#`, pobla `getenv()`/`$_ENV`). `config.php`: constantes no-secretas (`APP_NAME`, `STORAGE_PATH`, `CUOTA_ORDINARIA_USD` solo como fallback), llama a `env.php`. `APP_ENV` (`local`|`production`) controla `display_errors`.
 
-\- [ ] \*\*TASK-005\*\* — Crear `.htaccess` raíz
+\- [x] \*\*TASK-005\*\* — Crear `.htaccess` raíz
 
   Files: `.htaccess`
 
