@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 3/75 tasks complete
+**Status:** 4/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 3/18 | In progress | TASK-001, TASK-002, TASK-003 |
+| 0 — Fundación | 4/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -142,7 +142,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `spl_autoload_register`. Mapeo por sufijo: `*Controller` → `/app/controllers/`, `*Repository` → `/app/repositories/`, resto → `/app/models/`.
 
-\- [ ] \*\*TASK-004\*\* — Crear `app/config/env.php` + `app/config/config.php`
+\- [x] \*\*TASK-004\*\* — Crear `app/config/env.php` + `app/config/config.php`
 
   Files: `app/config/env.php`, `app/config/config.php`
 
