@@ -100,7 +100,7 @@ Convención: `1:N` se lee "1 usuario puede tener N viviendas". La columna \*\*Ti
 
 | rol | ENUM('admin','junta','usuario') | NOT NULL | |
 
-| activo | TINYINT(1) | NOT NULL, DEFAULT 1 | 0 mientras la cuenta está pendiente de activación o desactivada |
+| activo | TINYINT(1) | NOT NULL, DEFAULT 0 | 0 mientras la cuenta está pendiente de activación o desactivada |
 
 | notificaciones_activas | TINYINT(1) | NOT NULL, DEFAULT 1 | |
 

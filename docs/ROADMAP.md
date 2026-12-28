@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 1/75 tasks complete
+**Status:** 2/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 1/18 | In progress | TASK-001 |
+| 0 — Fundación | 2/18 | In progress | TASK-001, TASK-002 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -130,7 +130,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: InnoDB, utf8mb4_unicode_ci. Orden: usuarios, viviendas, recaudaciones, pagos, debe_haber, notificaciones, configuracion, accesos_vivienda, migraciones_aplicadas. FKs `ON DELETE RESTRICT ON UPDATE CASCADE`. Índices en FKs. `UNIQUE(usuario_id, vivienda_id)` en accesos_vivienda. `usuarios.password_hash` NULL (hasta activar), `usuarios.codigo_activacion_hash` NULL (tras activar), `usuarios.activo` DEFAULT 0 para carga masiva, `usuarios.intentos_fallidos` INT NOT NULL DEFAULT 0, `usuarios.bloqueado_hasta` DATETIME NULL, `usuarios.sesion_version` INT NOT NULL DEFAULT 1. `pagos.clave_unica` VARCHAR(50) UNIQUE NULL. `accesos_vivienda.request_id` CHAR(36) UNIQUE NULL. `recaudaciones.request_id` CHAR(36) UNIQUE NULL. `configuracion` single-row (id, cuota_ordinaria_usd, actualizado_por NOT NULL, actualizado_en NOT NULL). `migraciones_aplicadas (nombre VARCHAR(100) PK, aplicada_en DATETIME NOT NULL)`. Todos los campos y tipos según `docs/DATABASE.md` sección 4.
 
-\- [ ] \*\*TASK-002\*\* — Crear `app/config/db.php` con conexión PDO singleton
+\- [x] \*\*TASK-002\*\* — Crear `app/config/db.php` con conexión PDO singleton
 
   Files: `app/config/db.php`
 
