@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 5/75 tasks complete
+**Status:** 6/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 5/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005 |
+| 0 — Fundación | 6/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -154,7 +154,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: RewriteRule todo a `public/index.php` con `!-f` y `!-d`. `Require all denied` para `/app`, `/sql`, `/storage`, `/scripts`. `Options -Indexes`. `php_flag display_errors Off` en producción. \*\*Security headers\*\*: `X-Frame-Options "DENY"`, `X-Content-Type-Options "nosniff"`, `Referrer-Policy "strict-origin-when-cross-origin"`, `Permissions-Policy "geolocation=(), microphone=(), camera=()"`, ``Content-Security-Policy "default-src 'self'; style-src 'self' ``[`https://cdn.jsdelivr.net`](https://cdn.jsdelivr.net)`; script-src 'self'"`.
 
-\- [ ] \*\*TASK-006\*\* — Crear `app/config/routes.php` + `public/index.php` (Front Controller)
+\- [x] \*\*TASK-006\*\* — Crear `app/config/routes.php` + `public/index.php` (Front Controller)
 
   Files: `app/config/routes.php`, `public/index.php`
 
