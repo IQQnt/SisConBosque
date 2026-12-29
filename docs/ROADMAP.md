@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 22/75 tasks complete
+**Status:** 23/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 16/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069, TASK-070 |
+| 0 — Fundación | 17/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069, TASK-070, TASK-072 |
 
 | 1 — Viviendas y accesos | 6/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018 |
 
@@ -240,7 +240,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: (1) Ejecutar carga masiva con un CSV de prueba; (2) verificar que el usuario queda con `activo=0`, `password_hash=NULL`, `codigo_activacion_hash != NULL`; (3) ir a `?c=Activacion&a=index`; (4) ingresar cédula + código; (5) crear contraseña; (6) verificar `activo=1`, `password_hash != NULL`, `codigo_activacion_hash=NULL`; (7) login funciona. Documentar resultado en `Notes` del commit.
 
-\- [ ] \*\*TASK-072\*\* — Crear `sql/migrations/001_initial.sql` + `scripts/migrate.php`
+\- [x] \*\*TASK-072\*\* — Crear `sql/migrations/001_initial.sql` + `scripts/migrate.php`
 
   Files: `sql/migrations/001_initial.sql`, `scripts/migrate.php`
 
