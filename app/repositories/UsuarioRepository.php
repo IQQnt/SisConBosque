@@ -116,6 +116,32 @@ class UsuarioRepository
     }
 
     /**
+     * Busca un usuario por cédula o email para el flujo de activación.
+     * Retorna la fila únicamente si existe una única coincidencia exacta.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function obtenerPorCedulaOEmail(string $identifier): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM usuarios
+             WHERE cedula = :cedula OR email = :email
+             LIMIT 2'
+        );
+        $stmt->execute([
+            ':cedula' => $identifier,
+            ':email' => $identifier,
+        ]);
+
+        $filas = $stmt->fetchAll();
+        if (count($filas) !== 1) {
+            return null;
+        }
+
+        return $filas[0];
+    }
+
+    /**
      * Registra un intento fallido de login.
      * Si $bloquear es true, reinicia intentos_fallidos y bloquea la cuenta por 15 min (UTC).
      */
