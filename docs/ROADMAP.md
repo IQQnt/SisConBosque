@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 16/75 tasks complete
+**Status:** 17/75 tasks complete
 
 **Current Phase:** Phase 1 — Viviendas y accesos
 
@@ -18,7 +18,7 @@
 
 | 0 — Fundación | 12/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012 |
 
-| 1 — Viviendas y accesos | 4/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016 |
+| 1 — Viviendas y accesos | 5/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -290,7 +290,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere rol `admin` + CSRF. Permite cambiar código, `propietario_id`, `activa`. Reutiliza form de TASK-015.
 
-\- [ ] \*\*TASK-017\*\* — Crear `AccesoViviendaRepository`
+\- [x] \*\*TASK-017\*\* — Crear `AccesoViviendaRepository`
 
   Files: `app/repositories/AccesoViviendaRepository.php`
 
