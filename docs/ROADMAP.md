@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 17/75 tasks complete
+**Status:** 18/75 tasks complete
 
 **Current Phase:** Phase 1 — Viviendas y accesos
 
@@ -18,7 +18,7 @@
 
 | 0 — Fundación | 12/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012 |
 
-| 1 — Viviendas y accesos | 5/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017 |
+| 1 — Viviendas y accesos | 6/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -296,7 +296,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: \*\*Expande `AccesoViviendaRepository` (creado en TASK-015 con solo `crear()`) con `obtenerActivo($usuario_id, $vivienda_id)`, `listarPorVivienda($vivienda_id)`, `revocar($id)`. Conservar `crear($datos)` existente.\*\* PDO prepared.
 
-\- [ ] \*\*TASK-018\*\* — Crear `app/helpers/acceso.php`
+\- [x] \*\*TASK-018\*\* — Crear `app/helpers/acceso.php`
 
   Files: `app/helpers/acceso.php`
 
