@@ -184,7 +184,9 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 Variables `snake_case` · métodos `camelCase` · clases `PascalCase` · constantes `UPPER_SNAKE_CASE`. Tablas plural `snake_case`. PK `id` INT AUTO_INCREMENT. FK `<entidad_singular>_id`. Booleanos `TINYINT(1)` (\*\*NUNCA ENUM\*\*). ENUM solo para: `usuarios.rol`, `accesos_vivienda.tipo`, `pagos.tipo/metodo/estado`, `recaudaciones.estado`, `debe_haber.tipo`.
 
-\*\*Rutas:\*\* `app/config/routes.php` con array `controlador => [acciones]`. `public/index.php` valida `c` y `a` contra él. Ruta no permitida → `render_error(404)`. Toda acción nueva se agrega a `routes.php`.
+\*\*Rutas\*\* `app/config/routes.php` con array `controlador => [acciones]`. `public/index.php` valida `c` y `a` contra él. Ruta no permitida → `render_error(404)`. Toda acción nueva se agrega a `routes.php`.
+
+**Repositorios**: `public function __construct(private PDO $pdo) {}`. Todos los métodos son de instancia (no static). Usan `$this->pdo->prepare(...)` internamente. El controlador/helper instancia con `new XRepository($pdo)` usando el PDO de `db_connect()`.
 
 \## Roles (detalle en `docs/ARCHITECTURE.md`)
 
