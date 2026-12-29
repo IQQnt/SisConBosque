@@ -93,7 +93,9 @@ foreach ($files as $file) {
         $pdo->exec($sql);
         $stmt = $pdo->prepare('INSERT INTO migraciones_aplicadas (nombre, aplicada_en) VALUES (:nombre, NOW())');
         $stmt->execute([':nombre' => $nombre]);
-        $pdo->commit();
+        if ($pdo->inTransaction()) {
+            $pdo->commit();
+        }
         echo "OK\n";
         $aplicadas_count++;
     } catch (PDOException $e) {
