@@ -176,13 +176,13 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/SetupController.php`, `app/views/setup/index.php`
 
-  Notes: Si ya existe algún usuario con `rol='admin'`, `render_error(403)`. Formulario: nombre, cédula, email, contraseña (Forma A: flash + redirect si error). Transacción: `INSERT usuarios` (`rol='admin'`, `activo=1`, `password_hash`) + `INSERT configuracion` (`id=1`, `cuota_ordinaria_usd=8.00`, `actualizado_por=<id del admin recién creado>`, `actualizado_en=NOW()`). Redirige a login.
+  Notes: Si ya existe algún usuario con `rol='admin'` (`UsuarioRepository::existeAdmin()`), `render_error(403)`. Formulario: nombre, cédula, email, contraseña (Forma A: flash + redirect si error). Transacción: `UsuarioRepository::crear($datos)` (`rol='admin'`, `activo=1`, `password_hash`) + `ConfiguracionRepository::crear($datos)` (`id=1`, `cuota_ordinaria_usd=8.00`, `actualizado_por=<id del admin recién creado>`, `actualizado_en=NOW()`). Redirige a login. \*\*Expande `UsuarioRepository` (creado en TASK-007) con `existeAdmin()` y `crear()`. Crea `ConfiguracionRepository` con solo `crear()`; TASK-058 lo expande.\*\*
 
 \- [ ] \*\*TASK-010\*\* — Crear `AuthController` (login + logout) y vista login
 
   Files: `app/controllers/AuthController.php`, `app/views/auth/login.php`
 
-  Notes: Query única `WHERE email=:id OR cedula=:id OR username=:id LIMIT 2`. Si 1 fila:
+  Notes: `UsuarioRepository::obtenerParaLogin($identifier)` (expande UsuarioRepository; query `SELECT * FROM usuarios WHERE email=:id OR cedula=:id OR username=:id LIMIT 2`, devuelve fila o `null`). Si 1 fila:
 
   \- \*\*Si `bloqueado_hasta > NOW()`\*\* → "Cuenta bloqueada temporalmente. Intenta de nuevo en X minutos." (NO ejecuta `password_verify()`)
 
@@ -196,7 +196,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   \- Si `num_rows === 0` → "Credenciales inválidas" (genérico).
 
-  Logout destruye sesión y redirige a login. Link "Activar cuenta" visible en login → `?c=Activacion&a=index`.
+  Logout destruye sesión y redirige a login. Link "Activar cuenta" visible en login → `?c=Activacion&a=index`. \*\*Expande `UsuarioRepository` (de TASK-007) con `obtenerParaLogin()`.\*\*
 
 \- [ ] \*\*TASK-011\*\* — Crear `DashboardController` y 3 vistas placeholder
 
@@ -208,7 +208,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `sql/seed_inicial.sql` (o `scripts/carga_masiva.php` si se prefiere PHP CLI para leer CSV)
 
-  Notes: Script que lee un CSV (proporcionado por la junta, convertido desde Excel) con columnas: `codigo_vivienda`, `cedula_propietario`, `nombre_propietario`, `email_propietario`. Por cada fila, en transacción: (1) `INSERT usuarios` (`rol='usuario'`, `cedula`, `nombre`, `email`, `password_hash=NULL`, `activo=0`, `codigo_activacion_hash=<hash SHA-256 de 8 hex chars>`); (2) `INSERT viviendas` (`codigo`, `propietario_id=<id>`, `activa=1`, `creado_en=NOW()`); (3) `INSERT accesos_vivienda` (`usuario_id=<id>`, `vivienda_id=<id>`, `tipo='titular'`, `activo=1`, `creado_por=<admin del setup>`). NO insertar `configuracion` (ya lo hace TASK-009). Exportar CSV aparte con `cedula, codigo_activacion` (texto plano) para la junta. Reportar filas con error y abortar.
+  Notes: Script que lee un CSV (proporcionado por la junta, convertido desde Excel) con columnas: `codigo_vivienda`, `cedula_propietario`, `nombre_propietario`, `email_propietario`. Por cada fila, en transacción: (1) `INSERT usuarios` (`rol='usuario'`, `cedula`, `nombre`, `email`, `password_hash=NULL`, `activo=0`, `codigo_activacion_hash=<hash SHA-256 de 8 hex chars>`); (2) `INSERT viviendas` (`codigo`, `propietario_id=<id>`, `activa=1`, `creado_en=NOW()`); (3) `INSERT accesos_vivienda` (`usuario_id=<id>`, `vivienda_id=<id>`, `tipo='titular'`, `activo=1`, `creado_por=<admin del setup>`). NO insertar `configuracion` (ya lo hace TASK-009). Exportar CSV aparte con `cedula, codigo_activacion` (texto plano) para la junta. Reportar filas con error y abortar. \*\*Excepción script CLI\*\*: SQL directo (INSERT/UPDATE) permitido en /scripts/carga_masiva.php o /sql/seed_inicial.sql.
 
 \- [ ] \*\*TASK-067\*\* — Crear `ActivacionController::index` y vista `activar_cuenta.php`
 
@@ -244,7 +244,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `sql/migrations/001_initial.sql`, `scripts/migrate.php`
 
-  Notes: `001_initial.sql`: copia exacta de `sql/schema.sql` (con tabla `migraciones_aplicadas` incluida). `migrate.php`: CLI que lee `.env`, conecta a BD, consulta `migraciones_aplicadas`, lista `sql/migrations/*.sql` ordenados numéricamente, aplica pendientes (transacción por archivo), inserta en `migraciones_aplicadas`, reporta cuántas aplicó. Uso: `php scripts/migrate.php`. Ver `docs/ARCHITECTURE.md` 5.17.
+  Notes: `001_initial.sql`: copia exacta de `sql/schema.sql` (con tabla `migraciones_aplicadas` incluida). `migrate.php`: CLI que lee `.env`, conecta a BD, consulta `migraciones_aplicadas`, lista `sql/migrations/*.sql` ordenados numéricamente, aplica pendientes (transacción por archivo), inserta en `migraciones_aplicadas`, reporta cuántas aplicó. Uso: `php scripts/migrate.php`. Ver `docs/ARCHITECTURE.md` 5.17. \*\*Excepción script CLI\*\*: SQL directo permitido (aplica sql/migrations/*.sql).
 
 \---
 
@@ -282,7 +282,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/ViviendaController.php`, `app/views/admin/viviendas/form.php`
 
-  Notes: Requiere rol `admin` + CSRF. Transacción: `INSERT viviendas` + `INSERT accesos_vivienda` (`tipo='titular'`, `activo=1`, `creado_por=sesión`). Valida código único.
+  Notes: Requiere rol `admin` + CSRF. Transacción: `ViviendaRepository::crear($datos)` + `AccesoViviendaRepository::crear($datos)` (`tipo='titular'`, `activo=1`, `creado_por=sesión`). Valida código único. \*\*Crea `AccesoViviendaRepository` con solo `crear()`; TASK-017 lo expande.\*\*
 
 \- [ ] \*\*TASK-016\*\* — Crear `ViviendaController::editar`
 
@@ -294,7 +294,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/repositories/AccesoViviendaRepository.php`
 
-  Notes: `obtenerActivo($usuario_id, $vivienda_id)`, `listarPorVivienda($vivienda_id)`, `crear($datos)` (incluye `request_id`), `revocar($id)`. PDO prepared.
+  Notes: \*\*Expande `AccesoViviendaRepository` (creado en TASK-015 con solo `crear()`) con `obtenerActivo($usuario_id, $vivienda_id)`, `listarPorVivienda($vivienda_id)`, `revocar($id)`. Conservar `crear($datos)` existente.\*\* PDO prepared.
 
 \- [ ] \*\*TASK-018\*\* — Crear `app/helpers/acceso.php`
 
@@ -306,13 +306,13 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/AccesoViviendaController.php`, `app/views/usuario/gestionar_accesos.php`
 
-  Notes: Requiere `accesos_vivienda.tipo='titular'` (cualquier rol) o `rol='admin'`. Genera `username` único + contraseña aleatoria + \*\*`request_id` (UUID v4)\*\*. Transacción: `INSERT usuarios` (`rol='usuario'`, `username`, `password_hash`, `activo=1`) + `INSERT accesos_vivienda` (`tipo='inquilino'`, `activo=1`, `creado_por=sesión`, `request_id=UUID`). \*\*Si el INSERT de `accesos_vivienda` choca con UNIQUE (`request_id` o `(usuario_id, vivienda_id)`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Muestra credenciales UNA SOLA VEZ.
+  Notes: Requiere `accesos_vivienda.tipo='titular'` (cualquier rol) o `rol='admin'`. Genera `username` único + contraseña aleatoria + \*\*`request_id` (UUID v4)\*\*. Transacción: `UsuarioRepository::crear($datos)` (`rol='usuario'`, `username`, `password_hash`, `activo=1`) + `AccesoViviendaRepository::crear($datos)` (`tipo='inquilino'`, `activo=1`, `creado_por=sesión`, `request_id=UUID`). \*\*Si el INSERT de `accesos_vivienda` choca con UNIQUE (`request_id` o `(usuario_id, vivienda_id)`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Muestra credenciales UNA SOLA VEZ. (Ambos repos ya existen: UsuarioRepository de TASK-007/009/010; AccesoViviendaRepository de TASK-015/017.)
 
 \- [ ] \*\*TASK-020\*\* — Crear `AccesoViviendaController::revocar`
 
   Files: `app/controllers/AccesoViviendaController.php`
 
-  Notes: Requiere titular (cualquier rol con `accesos_vivienda.tipo='titular'`) o admin + CSRF. Transacción: `UPDATE accesos_vivienda SET activo=0, revocado_en=NOW()` + `UPDATE usuarios SET activo=0`.
+  Notes: Requiere titular (cualquier rol con `accesos_vivienda.tipo='titular'`) o admin + CSRF. Transacción: `AccesoViviendaRepository::revocar($id)` (existe de TASK-017) + `UsuarioRepository::desactivar($id)` (expande UsuarioRepository; TASK-053 lo completa).
 
 \- [ ] \*\*TASK-021\*\* — Crear vista `usuario/gestionar_accesos`
 
@@ -390,7 +390,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/PagoController.php`, `app/views/usuario/subir_comprobante.php`
 
-  Notes: Requiere `accesos_vivienda.activo=1` (cualquier rol) + CSRF. \*\*Forma B: validación por campo + preservar input con `old_set`/`old_get`; errores con `flash_set('errores', ...)`. HTML5 (`required`, `type="number"`, `maxlength`) + PHP re-valida.\*\* Form: vivienda (solo sus accesos activos), tipo, período, monto USD, tasa (precargada desde `tasa.php`, editable), monto Bs (calculado), referencia (últimos 4), banco, método, comprobante, "Recibido por" (solo si efectivo). \*\*Si tipo='ordinario': setea `clave_unica = "O-{vivienda_id}-{periodo}"`. Si extraordinario: `clave_unica = NULL`.\*\* Transacción: `INSERT pagos` + `INSERT notificaciones` (todos junta si transferencia/pago móvil; solo `recibido_por` si efectivo). \*\*Si el INSERT choca con UNIQUE (`clave_unica`) → rollback + flash "Ya tienes un pago pendiente o aprobado para este período."\*\* Redirige con flash.
+  Notes: Requiere `accesos_vivienda.activo=1` (cualquier rol) + CSRF. \*\*Forma B: validación por campo + preservar input con `old_set`/`old_get`; errores con `flash_set('errores', ...)`. HTML5 (`required`, `type="number"`, `maxlength`) + PHP re-valida.\*\* Form: vivienda (solo sus accesos activos), tipo, período, monto USD, tasa (precargada desde `tasa.php`, editable), monto Bs (calculado), referencia (últimos 4), banco, método, comprobante, "Recibido por" (solo si efectivo). \*\*Si tipo='ordinario': setea `clave_unica = "O-{vivienda_id}-{periodo}"`. Si extraordinario: `clave_unica = NULL`.\*\* Transacción: `PagoRepository::crear($datos)` + `NotificacionRepository::crear(...)` (todos junta si transferencia/pago móvil; solo `recibido_por` si efectivo). \*\*Si el INSERT choca con UNIQUE (`clave_unica`) → rollback + flash "Ya tienes un pago pendiente o aprobado para este período."\*\* Redirige con flash.
 
 \- [ ] \*\*TASK-029\*\* — Crear `NotificacionRepository` (métodos base)
 
@@ -402,13 +402,13 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/PagoController.php`
 
-  Notes: Requiere rol `junta` + CSRF. Valida: si `metodo='efectivo'` y `recibido_por != sesión` → `render_error(403)`. Genera `solvencia_codigo = 'EB-' . date('Y') . '-' . str_pad($id, 6, '0', STR_PAD_LEFT)`. \*\*`UPDATE pagos SET estado='aprobado', confirmado_por=:uid, confirmado_en=NOW(), solvencia_codigo=:cod WHERE id=:id AND estado='pendiente'`. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado por otro miembro de la Junta" (sin notificación). Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_confirmado`). Commit.\*\* Redirige con flash.
+  Notes: Requiere rol `junta` + CSRF. Valida: si `metodo='efectivo'` y `recibido_por != sesión` → `render_error(403)`. Genera `solvencia_codigo = 'EB-' . date('Y') . '-' . str_pad($id, 6, '0', STR_PAD_LEFT)`. \*\*`PagoRepository::actualizarEstado($id, 'aprobado', ['confirmado_por' => ..., 'confirmado_en' => ..., 'solvencia_codigo' => ...])` — el repo hace el UPDATE con `WHERE id=:id AND estado='pendiente'` internamente y devuelve `rowCount()`. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado por otro miembro de la Junta" (sin notificación). Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_confirmado`). Commit.\*\* Redirige con flash.
 
 \- [ ] \*\*TASK-031\*\* — Crear `PagoController::rechazar` (transacción + UPDATE condicional)
 
   Files: `app/controllers/PagoController.php`
 
-  Notes: Requiere rol `junta` + CSRF. Valida `motivo_rechazo` no vacío. \*\*`UPDATE pagos SET estado='rechazado', motivo_rechazo=:motivo, clave_unica=NULL WHERE id=:id AND estado='pendiente'`. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado". Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_rechazado`). Commit.\*\* Redirige con flash.
+  Notes: Requiere rol `junta` + CSRF. Valida `motivo_rechazo` no vacío. \*\*`PagoRepository::actualizarEstado($id, 'rechazado', ['motivo_rechazo' => ..., 'clave_unica' => null])` — el repo hace el UPDATE con `WHERE id=:id AND estado='pendiente'` internamente. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado". Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_rechazado`). Commit.\*\* Redirige con flash.
 
 \- [ ] \*\*TASK-032\*\* — Crear vista `junta/pagos_pendientes`
 
@@ -540,7 +540,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/DebeHaberController.php`, `app/views/junta/subir_debe_haber.php`
 
-  Notes: Requiere rol `junta` + CSRF. Form: período (YYYY-MM) + archivo. Usa `upload.php` con subcarpeta `debe_haber`. Determina `tipo` ('imagen' | 'pdf') según MIME real. \*\*Upsert atómico\*\*: `INSERT INTO debe_haber (periodo, archivo_url, tipo, subido_por, subido_en) VALUES (...) ON DUPLICATE KEY UPDATE archivo_url=VALUES(archivo_url), tipo=VALUES(tipo), subido_por=VALUES(subido_por), subido_en=VALUES(subido_en)`. `debe_haber.periodo` es UNIQUE. Re-subida del mismo período sobrescribe registro y archivo. Redirige con flash.
+  Notes: Requiere rol `junta` + CSRF. Form: período (YYYY-MM) + archivo. Usa `upload.php` con subcarpeta `debe_haber`. Determina `tipo` ('imagen' | 'pdf') según MIME real. \*\*Upsert atómico\*\*: `DebeHaberRepository::upsert($datos)` (usa `INSERT ... ON DUPLICATE KEY UPDATE` internamente). `debe_haber.periodo` es UNIQUE. Re-subida del mismo período sobrescribe registro y archivo. Redirige con flash.
 
 \- [ ] \*\*TASK-045\*\* — Crear `DebeHaberController::ver` y vista transparencia
 
@@ -582,7 +582,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/RecaudacionController.php`, `app/views/junta/recaudaciones/form.php`
 
-  Notes: Requiere rol `junta` + CSRF. Form: título, descripción, monto USD, fecha límite. Valida `monto_usd > 0` y `fecha_limite` futura. \*\*Genera `request_id` (UUID v4).\*\* Transacción: `INSERT recaudaciones` (con `request_id`) + `INSERT notificaciones` (usuarios con acceso activo, tipo `recaudacion_nueva`). \*\*Si el INSERT choca con UNIQUE (`request_id`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Incluir `request_id::field()` en el form.
+  Notes: Requiere rol `junta` + CSRF. Form: título, descripción, monto USD, fecha límite. Valida `monto_usd > 0` y `fecha_limite` futura. \*\*Genera `request_id` (UUID v4).\*\* Transacción: `RecaudacionRepository::crear($datos)` + `NotificacionRepository::crear(...)` (usuarios con acceso activo, tipo `recaudacion_nueva`). \*\*Si el INSERT choca con UNIQUE (`request_id`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Incluir `request_id::field()` en el form.
 
 \- [ ] \*\*TASK-049\*\* — Crear `RecaudacionController::listar` y vista
 
@@ -678,7 +678,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/ConfiguracionController.php`, `app/views/admin/configuracion/index.php`
 
-  Notes: Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida `> 0`. `UPDATE configuracion SET cuota_ordinaria_usd=:valor, actualizado_por=:uid, actualizado_en=NOW() WHERE id=1`.
+  Notes: Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida `> 0`. `ConfiguracionRepository::actualizar($valor, $usuario_id)` (el repo hace el UPDATE con `WHERE id=1` internamente).
 
 \- [ ] \*\*TASK-060\*\* — Usar `configuracion.cuota_ordinaria_usd` en `PagoController::subirComprobante`
 
@@ -750,7 +750,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `scripts/reset_admin.php`
 
-  Notes: CLI. Uso: `php scripts/reset_admin.php <email_o_cedula>`. Genera contraseña aleatoria, hace `UPDATE usuarios SET password_hash=:nuevo, sesion_version=sesion_version+1, intentos_fallidos=0, bloqueado_hasta=NULL WHERE (email=:x OR cedula=:x) AND rol='admin'`. Muestra la contraseña UNA SOLA VEZ. Ver `docs/ARCHITECTURE.md` 5.19.
+  Notes: CLI. Uso: `php scripts/reset_admin.php <email_o_cedula>`. Genera contraseña aleatoria, hace `UPDATE usuarios SET password_hash=:nuevo, sesion_version=sesion_version+1, intentos_fallidos=0, bloqueado_hasta=NULL WHERE (email=:x OR cedula=:x) AND rol='admin'`. Muestra la contraseña UNA SOLA VEZ. Ver `docs/ARCHITECTURE.md` 5.19. \*\*Excepción script CLI\*\*: SQL directo permitido (UPDATE usuarios).
 
 \- [ ] \*\*TASK-074\*\* — Crear `tests/smoke.php`
 

@@ -78,7 +78,9 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 \- NUNCA concatenar variables en SQL. Siempre PDO con parámetros vinculados (incluye ORDER BY/LIMIT con lista blanca).
 
-\- NUNCA SQL fuera de `/app/repositories/`.
+\- NUNCA SQL fuera de `/app/repositories/`, \*\*excepto\*\* scripts CLI en `/scripts/` (`carga_masiva.php`, `migrate.php`, `reset_admin.php`) y archivos `.sql` en `/sql/`. Esos pueden ejecutar SQL directo (utilidades administrativas fuera del request flow).
+
+\- \*\*En controladores y helpers\*\*: si la TASK dice en su Notes "SELECT X" / "INSERT A + INSERT B" / "UPDATE X SET Y" — el SQL NO se ejecuta ahí. El controlador/helper llama al repositorio correspondiente (`UsuarioRepository::crear()`, `PagoRepository::actualizarEstado()`, etc.). Si el método del repo no existe, se crea mínimo en el mismo commit (solo lo que la TASK necesita) y se anota en Notes del commit: "Expande XRepository con método Y; TASK-Z lo completa".
 
 \- NUNCA `DELETE FROM`. Desactivar con `activo=0` / `activa=0`.
 
