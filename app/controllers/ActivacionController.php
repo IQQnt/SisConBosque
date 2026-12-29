@@ -70,4 +70,60 @@ class ActivacionController
         header('Location: ?c=Activacion&a=crearPassword');
         exit;
     }
+
+    public function crearPassword(): void
+    {
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $this->procesarCrearPassword();
+            return;
+        }
+
+        $flash_error = flash_get('error');
+        $flash_exito = flash_get('exito');
+
+        // Tras activar la cuenta se muestra el mensaje de éxito con enlace al login.
+        if (empty($flash_exito) && !isset($_SESSION['activacion_usuario_id'])) {
+            header('Location: ?c=Activacion&a=index');
+            exit;
+        }
+
+        require dirname(__DIR__) . '/views/auth/crear_password.php';
+    }
+
+    private function procesarCrearPassword(): void
+    {
+        csrf_verify();
+
+        $usuario_id = $_SESSION['activacion_usuario_id'] ?? null;
+        if (!is_int($usuario_id) && !is_string($usuario_id)) {
+            header('Location: ?c=Activacion&a=index');
+            exit;
+        }
+        $usuario_id = (int) $usuario_id;
+
+        $password = (string) ($_POST['password'] ?? '');
+        $confirmar = (string) ($_POST['confirmar_password'] ?? '');
+
+        // Forma A: un mensaje genérico y redirect al formulario vacío.
+        if (strlen($password) < 8) {
+            flash_set('error', 'La contraseña debe tener al menos 8 caracteres.');
+            header('Location: ?c=Activacion&a=crearPassword');
+            exit;
+        }
+
+        if ($password !== $confirmar) {
+            flash_set('error', 'Las contraseñas no coinciden.');
+            header('Location: ?c=Activacion&a=crearPassword');
+            exit;
+        }
+
+        $pdo = db_connect();
+        $usuario_repo = new UsuarioRepository($pdo);
+        $usuario_repo->activarCuenta($usuario_id, password_hash($password, PASSWORD_DEFAULT));
+
+        unset($_SESSION['activacion_usuario_id']);
+        flash_set('exito', '¡Cuenta activada!');
+        header('Location: ?c=Activacion&a=crearPassword');
+        exit;
+    }
 }

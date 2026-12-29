@@ -142,6 +142,24 @@ class UsuarioRepository
     }
 
     /**
+     * Activa una cuenta pendiente estableciendo su contraseña y limpiando el código.
+     */
+    public function activarCuenta(int $usuario_id, string $password_hash): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios
+             SET password_hash = :password_hash,
+                 codigo_activacion_hash = NULL,
+                 activo = 1
+             WHERE id = :id'
+        );
+        $stmt->execute([
+            ':password_hash' => $password_hash,
+            ':id' => $usuario_id,
+        ]);
+    }
+
+    /**
      * Registra un intento fallido de login.
      * Si $bloquear es true, reinicia intentos_fallidos y bloquea la cuenta por 15 min (UTC).
      */
