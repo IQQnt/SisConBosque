@@ -65,6 +65,29 @@ class ViviendaRepository
     }
 
     /**
+     * Verifica si ya existe una vivienda con el código indicado.
+     * Permite excluir un ID al editar.
+     */
+    public function existeCodigo(string $codigo, ?int $excluir_id = null): bool
+    {
+        if ($excluir_id !== null) {
+            $stmt = $this->pdo->prepare(
+                'SELECT 1 FROM viviendas WHERE codigo = :codigo AND id <> :id LIMIT 1'
+            );
+            $stmt->execute([
+                ':codigo' => $codigo,
+                ':id' => $excluir_id,
+            ]);
+            return $stmt->fetchColumn() !== false;
+        }
+
+        $stmt = $this->pdo->prepare('SELECT 1 FROM viviendas WHERE codigo = :codigo LIMIT 1');
+        $stmt->execute([':codigo' => $codigo]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+    /**
      * Inserta una nueva vivienda y retorna su ID generado.
      *
      * @param array<string, mixed> $datos

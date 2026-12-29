@@ -156,4 +156,21 @@ class UsuarioRepository
         );
         $stmt->execute([':id' => $usuario_id]);
     }
+
+    /**
+     * Lista usuarios básicos para selects de asignación de propietario.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function listarParaSelect(): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, nombre, cedula, email
+             FROM usuarios
+             ORDER BY nombre ASC, email ASC'
+        );
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
 }
