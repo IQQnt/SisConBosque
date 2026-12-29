@@ -21,13 +21,10 @@ function requerirSesion(): void
     }
 
     $usuario_id = (int) $_SESSION['usuario_id'];
-    $pdo = db_connect();
-    $stmt = $pdo->prepare('SELECT sesion_version FROM usuarios WHERE id = :id LIMIT 1');
-    $stmt->execute([':id' => $usuario_id]);
-    $fila = $stmt->fetch();
-
+    $version_bd = UsuarioRepository::obtenerSesionVersion($usuario_id);
     $version_sesion = (int) ($_SESSION['sesion_version'] ?? 0);
-    if ($fila === false || (int) $fila['sesion_version'] !== $version_sesion) {
+
+    if ($version_bd === null || $version_bd !== $version_sesion) {
         $_SESSION = [];
         if (ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();
