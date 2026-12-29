@@ -40,11 +40,14 @@ try {
     exit(1);
 }
 
-// Obtener migraciones ya aplicadas
+// Obtener migraciones ya aplicadas (la tabla puede no existir en arranque limpio)
 $aplicadas = [];
-$stmt = $pdo->query("SELECT nombre FROM migraciones_aplicadas");
-while ($row = $stmt->fetch()) {
-    $aplicadas[] = $row['nombre'];
+$stmt_check = $pdo->query("SHOW TABLES LIKE 'migraciones_aplicadas'");
+if ($stmt_check->fetch()) {
+    $stmt = $pdo->query("SELECT nombre FROM migraciones_aplicadas");
+    while ($row = $stmt->fetch()) {
+        $aplicadas[] = $row['nombre'];
+    }
 }
 
 // Listar archivos de migración en sql/migrations/
