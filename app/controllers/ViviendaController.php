@@ -161,7 +161,7 @@ class ViviendaController
         }
 
         if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-            $this->procesarEditar($id, $vivienda_repo, $usuario_repo);
+            $this->procesarEditar($pdo, $id, $vivienda, $vivienda_repo, $usuario_repo);
             return;
         }
 
@@ -182,8 +182,13 @@ class ViviendaController
         require dirname(__DIR__) . '/views/admin/viviendas/form.php';
     }
 
+    /**
+     * @param array<string, mixed> $vivienda
+     */
     private function procesarEditar(
+        PDO $pdo,
         int $id,
+        array $vivienda,
         ViviendaRepository $vivienda_repo,
         UsuarioRepository $usuario_repo
     ): void {
@@ -218,23 +223,65 @@ class ViviendaController
             exit;
         }
 
-        try {
-            $vivienda_repo->actualizar($id, [
-                'codigo' => $codigo,
-                'propietario_id' => $propietario_id,
-                'activa' => $activa,
-            ]);
-        } catch (PDOException $e) {
-            error_log('[VIVIENDA] Error al editar vivienda #' . $id . ': ' . $e->getMessage());
+        $datos = [
+            'codigo' => $codigo,
+            'propietario_id' => $propietario_id,
+            'activa' => $activa,
+        ];
 
-            if ($e->getCode() === '23000') {
-                flash_set('errores', ['codigo' => 'Ya existe otra vivienda con ese código.']);
-                old_set($_POST);
-                header('Location: ?c=Vivienda&a=editar&id=' . $id);
+        $propietario_anterior_id = (int) $vivienda['propietario_id'];
+        if ($propietario_id !== $propietario_anterior_id) {
+            $acceso_repo = new AccesoViviendaRepository($pdo);
+
+            try {
+                $pdo->beginTransaction();
+
+                $vivienda_repo->actualizar($id, $datos);
+
+                $accesos = $acceso_repo->listarPorVivienda($id);
+                foreach ($accesos as $acceso) {
+                    if (
+                        (string) ($acceso['tipo'] ?? '') === 'titular'
+                        && (int) ($acceso['activo'] ?? 0) === 1
+                    ) {
+                        $acceso_repo->revocar((int) $acceso['id']);
+                    }
+                }
+
+                $acceso_repo->crear([
+                    'usuario_id' => $propietario_id,
+                    'vivienda_id' => $id,
+                    'tipo' => 'titular',
+                    'activo' => 1,
+                    'creado_por' => (int) $_SESSION['usuario_id'],
+                ]);
+
+                $pdo->commit();
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+
+                error_log('[VIVIENDA] Error al actualizar vivienda #' . $id . ': ' . $e->getMessage());
+                flash_set('error', 'Error al actualizar la vivienda');
+                header('Location: ?c=Vivienda&a=listar');
                 exit;
             }
+        } else {
+            try {
+                $vivienda_repo->actualizar($id, $datos);
+            } catch (PDOException $e) {
+                error_log('[VIVIENDA] Error al editar vivienda #' . $id . ': ' . $e->getMessage());
 
-            throw $e;
+                if ($e->getCode() === '23000') {
+                    flash_set('errores', ['codigo' => 'Ya existe otra vivienda con ese código.']);
+                    old_set($_POST);
+                    header('Location: ?c=Vivienda&a=editar&id=' . $id);
+                    exit;
+                }
+
+                throw $e;
+            }
         }
 
         old_clear();
