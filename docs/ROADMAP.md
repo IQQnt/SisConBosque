@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 21/75 tasks complete
+**Status:** 22/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 15/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069 |
+| 0 — Fundación | 16/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069, TASK-070 |
 
 | 1 — Viviendas y accesos | 6/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018 |
 
@@ -228,7 +228,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere `$_SESSION['activacion_usuario_id']`. **Revalida estado pendiente**: `UsuarioRepository::obtenerPorId($usuario_id)` (método mínimo) → debe devolver usuario con `activo=0` y `codigo_activacion_hash != NULL`. Si no existe o no está pendiente → limpiar sesión + flash + redirect a `?c=Activacion&a=index`. Form: contraseña + confirmar. Valida coincidencia y longitud mínima (8) en servidor. **`UsuarioRepository::activarCuenta($id, $password_hash): bool` con `WHERE id=:id AND activo=0 AND codigo_activacion_hash IS NOT NULL`** (retorna `rowCount() > 0`). Si retorna false (race: alguien más activó) → limpiar sesión + flash error + redirect a index, NO mostrar éxito. Si retorna true → limpiar sesión + flash éxito + redirect a `?c=Auth&a=login`. En todos los casos (éxito y fallo), limpiar `$_SESSION['activacion_usuario_id']` antes de redirigir. Muestra "¡Cuenta activada! Ingresa aquí →" con link a `?c=Auth&a=login`.
 
-\- [ ] \*\*TASK-070\*\* — Agregar link "Activar cuenta" en `app/views/auth/login.php`
+\- [x] \*\*TASK-070\*\* — Agregar link "Activar cuenta" en `app/views/auth/login.php`
 
   Files: `app/views/auth/login.php`
 
