@@ -240,13 +240,13 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: (1) Ejecutar carga masiva con un CSV de prueba; (2) verificar que el usuario queda con `activo=0`, `password_hash=NULL`, `codigo_activacion_hash != NULL`; (3) ir a `?c=Activacion&a=index`; (4) ingresar cédula + código; (5) crear contraseña; (6) verificar `activo=1`, `password_hash != NULL`, `codigo_activacion_hash=NULL`; (7) login funciona. Documentar resultado en `Notes` del commit.
 
-\- [x] \*\*TASK-072\*\* — Crear `sql/migrations/001_initial.sql` + `scripts/migrate.php`
+- [x] **TASK-072** — Crear `sql/migrations/001_initial.sql` + `scripts/migrate.php`
 
   Files: `sql/migrations/001_initial.sql`, `scripts/migrate.php`
 
-  Notes: `001_initial.sql`: copia exacta de `sql/schema.sql` (con tabla `migraciones_aplicadas` incluida). `migrate.php`: CLI que lee `.env`, conecta a BD, consulta `migraciones_aplicadas`, lista `sql/migrations/*.sql` ordenados numéricamente, aplica pendientes (transacción por archivo), inserta en `migraciones_aplicadas`, reporta cuántas aplicó. Uso: `php scripts/migrate.php`. Ver `docs/ARCHITECTURE.md` 5.17. \*\*Excepción script CLI\*\*: SQL directo permitido (aplica sql/migrations/*.sql).
+  Notes: `001_initial.sql`: copia exacta de `sql/schema.sql` (con tabla `migraciones_aplicadas` incluida). `migrate.php`: CLI que lee `.env`, conecta a BD, lista `sql/migrations/*.sql` ordenados numéricamente. **Robustez obligatoria**: (1) arranque limpio sin tabla `migraciones_aplicadas` → `SHOW TABLES LIKE 'migraciones_aplicadas'`; si no existe, `$aplicadas = []` (la tabla la crea `001_initial.sql`, que es lo que el runner aplica → huevo-y-gallina). (2) DDL de MySQL cierra la transacción activa (commit implícito) → `if ($pdo->inTransaction())` antes de `commit()` y `rollBack()` (no se puede hacer tx real de DDL en MySQL; si una migración falla a la mitad, el admin debe DROP manual). (3) INSERT en `migraciones_aplicadas` con PDO prepared. Reporta cuántas aplicó. Idempotente en segundas ejecuciones. Uso: `php scripts/migrate.py`. Ver `docs/ARCHITECTURE.md` 5.17. **Excepción script CLI**: SQL directo permitido (aplica sql/migrations/*.sql).
 
-\---
+---
 
 \## Phase 1 — Viviendas y accesos
 
