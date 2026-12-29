@@ -738,7 +738,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: —
 
-  Notes: Subir archivos por FTP/panel. Ejecutar `schema.sql` + `seed_inicial.sql` en la BD del hosting. Configurar `config.php` y `.env` con credenciales de producción. Verificar `APP_ENV=production`. Probar login, setup, activación, pago de punta a punta. Ejecutar `scripts/migrate.php` (o SQL manual + insert en `migraciones_aplicadas`) tras el deploy inicial.
+  Notes: Subir archivos por FTP/panel. Ejecutar `schema.sql` + `seed_inicial.sql` en la BD del hosting. Configurar `config.php` y `.env` con credenciales de producción. Crear `/storage/logs/`, `/storage/comprobantes/`, `/storage/debe_haber/` con permisos de escritura (`chmod 755`). Verificar que `ini_set('error_log', ...)` escribe correctamente. Verificar `APP_ENV=production`. Probar login, setup, activación, pago de punta a punta. Ejecutar `scripts/migrate.php` (o SQL manual + insert en `migraciones_aplicadas`) tras el deploy inicial.
 
 \- [ ] \*\*TASK-066\*\* — Checklist de entrega
 
