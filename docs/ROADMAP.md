@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 9/75 tasks complete
+**Status:** 10/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 9/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009 |
+| 0 — Fundación | 10/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -178,7 +178,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Si ya existe algún usuario con `rol='admin'` (`UsuarioRepository::existeAdmin()`), `render_error(403)`. Formulario: nombre, cédula, email, contraseña (Forma A: flash + redirect si error). Transacción: `UsuarioRepository::crear($datos)` (`rol='admin'`, `activo=1`, `password_hash`) + `ConfiguracionRepository::crear($datos)` (`id=1`, `cuota_ordinaria_usd=8.00`, `actualizado_por=<id del admin recién creado>`, `actualizado_en=NOW()`). Redirige a login. \*\*Expande `UsuarioRepository` (creado en TASK-007) con `existeAdmin()` y `crear()`. Crea `ConfiguracionRepository` con solo `crear()`; TASK-058 lo expande.\*\*
 
-\- [ ] \*\*TASK-010\*\* — Crear `AuthController` (login + logout) y vista login
+\- [x] \*\*TASK-010\*\* — Crear `AuthController` (login + logout) y vista login
 
   Files: `app/controllers/AuthController.php`, `app/views/auth/login.php`
 
