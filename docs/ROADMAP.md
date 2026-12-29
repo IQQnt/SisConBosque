@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 12/75 tasks complete
+**Status:** 13/75 tasks complete
 
-**Current Phase:** Phase 0 — Fundación
+**Current Phase:** Phase 1 — Viviendas y accesos
 
 \---
 
@@ -18,7 +18,7 @@
 
 | 0 — Fundación | 12/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012 |
 
-| 1 — Viviendas y accesos | 0/11 | Not started | - |
+| 1 — Viviendas y accesos | 1/11 | In progress | TASK-013 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -266,7 +266,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 6\. \*\*Crear acceso de inquilino con doble clic no genera dos usuarios/accesos\*\* (request_id UNIQUE).
 
-\- [ ] \*\*TASK-013\*\* — Crear `ViviendaRepository`
+\- [x] \*\*TASK-013\*\* — Crear `ViviendaRepository`
 
   Files: `app/repositories/ViviendaRepository.php`
 
