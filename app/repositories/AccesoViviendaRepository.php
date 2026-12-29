@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Repositorio de acceso a datos para la tabla accesos_vivienda.
- * Creado en TASK-015 con solo crear(); TASK-017 lo expande.
+ * Creado en TASK-015 con crear(); ampliado en TASK-017.
  */
 class AccesoViviendaRepository
 {
@@ -45,5 +45,65 @@ class AccesoViviendaRepository
         ]);
 
         return (int) $this->pdo->lastInsertId();
+    }
+
+    /**
+     * Obtiene el acceso activo de un usuario a una vivienda, o null si no existe.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function obtenerActivo(int $usuario_id, int $vivienda_id): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM accesos_vivienda
+             WHERE usuario_id = :usuario_id
+               AND vivienda_id = :vivienda_id
+               AND activo = 1
+             LIMIT 1'
+        );
+        $stmt->execute([
+            ':usuario_id' => $usuario_id,
+            ':vivienda_id' => $vivienda_id,
+        ]);
+        $fila = $stmt->fetch();
+
+        return $fila === false ? null : $fila;
+    }
+
+    /**
+     * Lista todos los accesos asociados a una vivienda junto con datos básicos del usuario.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function listarPorVivienda(int $vivienda_id): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT av.*, u.username, u.nombre, u.cedula, u.email, u.rol
+             FROM accesos_vivienda av
+             INNER JOIN usuarios u ON u.id = av.usuario_id
+             WHERE av.vivienda_id = :vivienda_id
+             ORDER BY av.activo DESC, av.tipo ASC, av.creado_en ASC'
+        );
+        $stmt->execute([':vivienda_id' => $vivienda_id]);
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Revoca (desactiva) un acceso de vivienda sin eliminar el registro.
+     * Retorna true si se actualizó una fila activa.
+     */
+    public function revocar(int $id): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE accesos_vivienda
+             SET activo = 0,
+                 revocado_en = NOW()
+             WHERE id = :id
+               AND activo = 1'
+        );
+        $stmt->execute([':id' => $id]);
+
+        return $stmt->rowCount() > 0;
     }
 }
