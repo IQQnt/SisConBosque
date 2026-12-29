@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 13/75 tasks complete
+**Status:** 14/75 tasks complete
 
 **Current Phase:** Phase 1 — Viviendas y accesos
 
@@ -18,7 +18,7 @@
 
 | 0 — Fundación | 12/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012 |
 
-| 1 — Viviendas y accesos | 1/11 | In progress | TASK-013 |
+| 1 — Viviendas y accesos | 2/11 | In progress | TASK-013, TASK-014 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -272,7 +272,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `listar()`, `obtenerPorId($id)`, `crear($datos)`, `actualizar($id, $datos)`, `obtenerPorUsuario($usuario_id)` (JOIN con `accesos_vivienda.activo=1`). PDO prepared.
 
-\- [ ] \*\*TASK-014\*\* — Crear `ViviendaController::listar` y vista `admin/viviendas/index`
+\- [x] \*\*TASK-014\*\* — Crear `ViviendaController::listar` y vista `admin/viviendas/index`
 
   Files: `app/controllers/ViviendaController.php`, `app/views/admin/viviendas/index.php`
 
