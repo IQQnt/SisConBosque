@@ -87,4 +87,73 @@ class UsuarioRepository
 
         return (int) $this->pdo->lastInsertId();
     }
+
+    /**
+     * Busca un usuario por email, cedula o username para autenticación.
+     * Retorna la fila únicamente si existe una sola coincidencia exacta.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function obtenerParaLogin(string $identifier): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM usuarios
+             WHERE email = :email OR cedula = :cedula OR username = :username
+             LIMIT 2'
+        );
+        $stmt->execute([
+            ':email' => $identifier,
+            ':cedula' => $identifier,
+            ':username' => $identifier,
+        ]);
+
+        $filas = $stmt->fetchAll();
+        if (count($filas) !== 1) {
+            return null;
+        }
+
+        return $filas[0];
+    }
+
+    /**
+     * Registra un intento fallido de login.
+     * Si $bloquear es true, reinicia intentos_fallidos y bloquea la cuenta por 15 min (UTC).
+     */
+    public function registrarIntentoFallido(int $usuario_id, int $intentos_fallidos, bool $bloquear): void
+    {
+        if ($bloquear) {
+            $stmt = $this->pdo->prepare(
+                'UPDATE usuarios
+                 SET intentos_fallidos = 0,
+                     bloqueado_hasta = DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+                 WHERE id = :id'
+            );
+            $stmt->execute([':id' => $usuario_id]);
+            return;
+        }
+
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios
+             SET intentos_fallidos = :intentos
+             WHERE id = :id'
+        );
+        $stmt->execute([
+            ':intentos' => $intentos_fallidos,
+            ':id' => $usuario_id,
+        ]);
+    }
+
+    /**
+     * Resetea el contador de intentos fallidos y levanta el bloqueo temporal.
+     */
+    public function resetearIntentosLogin(int $usuario_id): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios
+             SET intentos_fallidos = 0,
+                 bloqueado_hasta = NULL
+             WHERE id = :id'
+        );
+        $stmt->execute([':id' => $usuario_id]);
+    }
 }
