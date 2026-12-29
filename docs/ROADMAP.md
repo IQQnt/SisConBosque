@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 20/75 tasks complete
+**Status:** 21/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 14/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068 |
+| 0 — Fundación | 15/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069 |
 
 | 1 — Viviendas y accesos | 6/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018 |
 
@@ -222,7 +222,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere CSRF. Busca usuario por cédula o email. Verifica: `activo=0` + `codigo_activacion_hash != NULL` + `hash_equals(hash('sha256', $codigo_ingresado), $codigo_activacion_hash)`. Si OK: `$_SESSION['activacion_usuario_id'] = $usuario['id']` y redirige a `?c=Activacion&a=crearPassword`. Si falla: mensaje genérico "Credenciales de activación inválidas" (no revelar si la cédula existe). Si usuario ya activo (`activo=1`): "Esta cuenta ya está activada. Ingresa aquí →" (link a login).
 
-\- [ ] \*\*TASK-069\*\* — Crear `ActivacionController::crearPassword` y vista `crear_password.php`
+\- [x] \*\*TASK-069\*\* — Crear `ActivacionController::crearPassword` y vista `crear_password.php`
 
   Files: `app/controllers/ActivacionController.php`, `app/views/auth/crear_password.php`
 
