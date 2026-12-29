@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 15/75 tasks complete
+**Status:** 16/75 tasks complete
 
 **Current Phase:** Phase 1 — Viviendas y accesos
 
@@ -18,7 +18,7 @@
 
 | 0 — Fundación | 12/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012 |
 
-| 1 — Viviendas y accesos | 3/11 | In progress | TASK-013, TASK-014, TASK-015 |
+| 1 — Viviendas y accesos | 4/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -284,7 +284,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere rol `admin` + CSRF. Transacción: `ViviendaRepository::crear($datos)` + `AccesoViviendaRepository::crear($datos)` (`tipo='titular'`, `activo=1`, `creado_por=sesión`). Valida código único. \*\*Crea `AccesoViviendaRepository` con solo `crear()`; TASK-017 lo expande.\*\*
 
-\- [ ] \*\*TASK-016\*\* — Crear `ViviendaController::editar`
+\- [x] \*\*TASK-016\*\* — Crear `ViviendaController::editar`
 
   Files: `app/controllers/ViviendaController.php`
 
