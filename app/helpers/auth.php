@@ -21,7 +21,9 @@ function requerirSesion(): void
     }
 
     $usuario_id = (int) $_SESSION['usuario_id'];
-    $version_bd = UsuarioRepository::obtenerSesionVersion($usuario_id);
+    $pdo = db_connect();
+    $repo = new UsuarioRepository($pdo);
+    $version_bd = $repo->obtenerSesionVersion($usuario_id);
     $version_sesion = (int) ($_SESSION['sesion_version'] ?? 0);
 
     if ($version_bd === null || $version_bd !== $version_sesion) {

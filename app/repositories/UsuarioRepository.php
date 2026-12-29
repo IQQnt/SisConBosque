@@ -7,13 +7,14 @@ declare(strict_types=1);
  */
 class UsuarioRepository
 {
+    public function __construct(private PDO $pdo) {}
+
     /**
      * Retorna la sesion_version actual del usuario o null si no existe.
      */
-    public static function obtenerSesionVersion(int $usuario_id): ?int
+    public function obtenerSesionVersion(int $usuario_id): ?int
     {
-        $pdo = db_connect();
-        $stmt = $pdo->prepare('SELECT sesion_version FROM usuarios WHERE id = :id LIMIT 1');
+        $stmt = $this->pdo->prepare('SELECT sesion_version FROM usuarios WHERE id = :id LIMIT 1');
         $stmt->execute([':id' => $usuario_id]);
         $fila = $stmt->fetch();
 
