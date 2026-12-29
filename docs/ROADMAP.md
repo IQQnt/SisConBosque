@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 6/75 tasks complete
+**Status:** 7/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 6/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006 |
+| 0 — Fundación | 7/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -160,11 +160,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `routes.php`: array \*\*method-aware\*\* `controlador => ['accion' => ['GET', 'POST']]` con todas las acciones planeadas (ver `docs/ARCHITECTURE.md` 5.1 para el contenido exacto). `index.php`: `date_default_timezone_set('UTC')` y configuración de sesión \*\*antes\*\* de `session_start()` según `docs/ARCHITECTURE.md` 5.4. Carga `autoload.php`, `env.php`, `config.php`, `db.php`, helpers. Lee `$_GET['c']` y `$_GET['a']`. \*\*Valida `c` y `a` contra whitelist; si no está permitida → `render_error(404)`. Valida `$_SERVER['REQUEST_METHOD']` contra los métodos permitidos; si no → `render_error(405)`.\*\* Instancia y llama. Captura excepciones no manejadas: `error_log` + `render_error(500)`.
 
-\- [ ] \*\*TASK-007\*\* — Crear `auth.php`, `rol.php`, `error.php` + 4 vistas de error
+\- [x] \*\*TASK-007\*\* — Crear `auth.php`, `rol.php`, `error.php` + 4 vistas de error
 
-  Files: `app/helpers/auth.php`, `app/helpers/rol.php`, `app/helpers/error.php`, `app/views/errors/403.php`, `app/views/errors/404.php`, `app/views/errors/405.php`, `app/views/errors/500.php`
+  Files: `app/helpers/auth.php`, `app/helpers/rol.php`, `app/helpers/error.php`, `app/repositories/UsuarioRepository.php`, `app/views/errors/403.php`, `app/views/errors/404.php`, `app/views/errors/405.php`, `app/views/errors/500.php`
 
-  Notes: `auth.php`: `requerirSesion()` — si `$_SESSION['usuario_id']` no existe: si método es GET, guarda `$_SERVER['REQUEST_URI']` en `$_SESSION['redirect_after_login']`; en POST no guarda; flash "Tu sesión expiró. Inicia sesión de nuevo."; redirige a `?c=Auth&a=login`. \*\*Además, tras verificar sesión activa, consulta `SELECT sesion_version FROM usuarios WHERE id = :id` y compara con `$_SESSION['sesion_version']`; si no coincide → `session_destroy()` + flash "Tu sesión expiró por cambio de contraseña" + redirect a login.\*\* `rol.php`: `requiereRol($roles_permitidos)` → si rol en sesión no está en array, `render_error(403)`. `error.php`: `render_error($code, $debug_info = null)` — `http_response_code($code)`, requiere `views/errors/{$code}.php`, `exit`. Vistas: navbar si hay sesión, standalone con link "Ir al login" si no; mensaje honesto sin stack trace; link "Volver al inicio" o "Volver a mi dashboard". En `500.php`: si `$debug_info` no es null (solo `APP_ENV=local`), mostrar clase, mensaje, archivo, línea en alert warning.
+  Notes: `auth.php`: `requerirSesion()` — si `$_SESSION['usuario_id']` no existe: si método es GET, guarda `$_SERVER['REQUEST_URI']` en `$_SESSION['redirect_after_login']`; en POST no guarda; flash "Tu sesión expiró. Inicia sesión de nuevo."; redirige a `?c=Auth&a=login`. \*\*Además, tras verificar sesión activa, llama a `UsuarioRepository::obtenerSesionVersion($usuario_id)` y compara con `$_SESSION['sesion_version']`; si no coincide (o el repo devuelve `null`) → `session_destroy()` + flash "Tu sesión expiró por cambio de contraseña" + redirect a login. Crea `app/repositories/UsuarioRepository.php` con SOLO ese método (TASK-053 lo amplía con el CRUD completo).\*\* `rol.php`: `requiereRol($roles_permitidos)` → si rol en sesión no está en array, `render_error(403)`. `error.php`: `render_error($code, $debug_info = null)` — `http_response_code($code)`, requiere `views/errors/{$code}.php`, `exit`. Vistas: navbar si hay sesión, standalone con link "Ir al login" si no; mensaje honesto sin stack trace; link "Volver al inicio" o "Volver a mi dashboard". En `500.php`: si `$debug_info` no es null (solo `APP_ENV=local`), mostrar clase, mensaje, archivo, línea en alert warning.
 
 \- [ ] \*\*TASK-008\*\* — Crear `flash.php`, `csrf.php`, `validation.php`, `format.php`, `request_id.php`
 
@@ -500,7 +500,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/NotificacionController.php`
 
-  Notes: Requiere sesión + CSRF. Verifica que la notificación pertenece al usuario en sesión. `UPDATE notificaciones SET leida=1`. Redirige.
+  Notes: Requiere sesión + CSRF. "Verifica que la notificación pertenece al usuario en sesión. Llama a `NotificacionRepository::marcarLeida($id, $usuario_id)` (el repo hace el UPDATE con verificación de usuario internamente). Redirige."
 
 \- [ ] \*\*TASK-041\*\* — Hooks de notificación en `PagoController`
 
@@ -624,11 +624,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 4\. Validación: al menos uno de `username`, `cedula` o `email` está presente.
 
-\- [ ] \*\*TASK-053\*\* — Crear `UsuarioRepository` (CRUD)
+\- [ ] \*\*TASK-053\*\* — Ampliar `UsuarioRepository` existente con CRUD completo
 
   Files: `app/repositories/UsuarioRepository.php`
 
-  Notes: `listar()`, `obtenerPorId($id)`, `crear($datos)`, `actualizar($id, $datos)`, `desactivar($id)`, `generarPasswordTemporal($id)` (también resetea `intentos_fallidos=0, bloqueado_hasta=NULL` e \*\*incrementa `sesion_version = sesion_version + 1`\*\*). PDO prepared. `crear` debe aceptar campos nullable (para inquilinos).
+  Notes: `UsuarioRepository` ya existe (creado en TASK-007 con `obtenerSesionVersion(int $usuario_id): ?int`). CONSERVAR ese método. Añadir los métodos del CRUD: `listar()`, `obtenerPorId($id)`, `crear($datos)`, `actualizar($id, $datos)`, `desactivar($id)`, `generarPasswordTemporal($id)` (también resetea `intentos_fallidos=0, bloqueado_hasta=NULL` e \*\*incrementa `sesion_version = sesion_version + 1`\*\*). PDO prepared. `crear` debe aceptar campos nullable (para inquilinos). \*\*NO crear el archivo desde cero\*\*: ampliar el existente.
 
 \- [ ] \*\*TASK-054\*\* — Crear `UsuarioController::listar` y vista `admin/usuarios/index`
 
