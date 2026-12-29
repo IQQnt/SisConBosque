@@ -139,4 +139,107 @@ class ViviendaController
         header('Location: ?c=Vivienda&a=listar');
         exit;
     }
+
+    public function editar(): void
+    {
+        requerirSesion();
+        requiereRol(['admin']);
+
+        $id_raw = $_GET['id'] ?? '';
+        if (!is_string($id_raw) || !ctype_digit($id_raw) || (int) $id_raw <= 0) {
+            render_error(404);
+        }
+        $id = (int) $id_raw;
+
+        $pdo = db_connect();
+        $vivienda_repo = new ViviendaRepository($pdo);
+        $usuario_repo = new UsuarioRepository($pdo);
+
+        $vivienda = $vivienda_repo->obtenerPorId($id);
+        if ($vivienda === null) {
+            render_error(404);
+        }
+
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $this->procesarEditar($id, $vivienda_repo, $usuario_repo);
+            return;
+        }
+
+        $errores = flash_get('errores', []);
+        if (!is_array($errores)) {
+            $errores = [];
+        }
+        if ($errores === []) {
+            old_clear();
+        }
+
+        $propietarios = $usuario_repo->listarParaSelect();
+        $flash_error = flash_get('error');
+        $titulo = 'Editar vivienda';
+        $accion_url = '?c=Vivienda&a=editar&id=' . $id;
+        $boton_texto = 'Guardar cambios';
+
+        require dirname(__DIR__) . '/views/admin/viviendas/form.php';
+    }
+
+    private function procesarEditar(
+        int $id,
+        ViviendaRepository $vivienda_repo,
+        UsuarioRepository $usuario_repo
+    ): void {
+        csrf_verify();
+
+        $codigo = trim((string) ($_POST['codigo'] ?? ''));
+        $propietario_id_raw = trim((string) ($_POST['propietario_id'] ?? ''));
+        $propietario_id = is_numeric($propietario_id_raw) ? (int) $propietario_id_raw : 0;
+        $activa = isset($_POST['activa']) ? 1 : 0;
+
+        // Validación Forma B: validar todos los campos.
+        $errores = [];
+
+        if ($codigo === '') {
+            $errores['codigo'] = 'El código de vivienda es obligatorio.';
+        } elseif (strlen($codigo) > 20) {
+            $errores['codigo'] = 'El código no puede exceder 20 caracteres.';
+        } elseif ($vivienda_repo->existeCodigo($codigo, $id)) {
+            $errores['codigo'] = 'Ya existe otra vivienda con ese código.';
+        }
+
+        if ($propietario_id <= 0) {
+            $errores['propietario_id'] = 'Selecciona un propietario válido.';
+        } elseif ($usuario_repo->obtenerSesionVersion($propietario_id) === null) {
+            $errores['propietario_id'] = 'El propietario seleccionado no existe.';
+        }
+
+        if ($errores !== []) {
+            flash_set('errores', $errores);
+            old_set($_POST);
+            header('Location: ?c=Vivienda&a=editar&id=' . $id);
+            exit;
+        }
+
+        try {
+            $vivienda_repo->actualizar($id, [
+                'codigo' => $codigo,
+                'propietario_id' => $propietario_id,
+                'activa' => $activa,
+            ]);
+        } catch (PDOException $e) {
+            error_log('[VIVIENDA] Error al editar vivienda #' . $id . ': ' . $e->getMessage());
+
+            if ($e->getCode() === '23000') {
+                flash_set('errores', ['codigo' => 'Ya existe otra vivienda con ese código.']);
+                old_set($_POST);
+                header('Location: ?c=Vivienda&a=editar&id=' . $id);
+                exit;
+            }
+
+            throw $e;
+        }
+
+        old_clear();
+        flash_set('exito', 'Vivienda actualizada correctamente.');
+        header('Location: ?c=Vivienda&a=listar');
+        exit;
+    }
 }
