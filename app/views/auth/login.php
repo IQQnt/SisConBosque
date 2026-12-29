@@ -31,6 +31,9 @@ $app_name = defined('APP_NAME') ? APP_NAME : 'ASOBOSQUE';
                     <?php if (!empty($flash_exito)): ?>
                         <div class="alert alert-success" role="alert">
                             <?= htmlspecialchars((string) $flash_exito, ENT_QUOTES, 'UTF-8') ?>
+                            <?php if (str_contains((string) $flash_exito, 'Cuenta activada')): ?>
+                                <a href="?c=Auth&amp;a=login" class="alert-link">Ingresa aquí →</a>
+                            <?php endif; ?>
                         </div>
                     <?php endif; ?>
 

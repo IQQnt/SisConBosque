@@ -116,6 +116,24 @@ class UsuarioRepository
     }
 
     /**
+     * Obtiene un usuario por su ID.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function obtenerPorId(int $usuario_id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM usuarios WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $usuario_id]);
+        $fila = $stmt->fetch();
+
+        if ($fila === false) {
+            return null;
+        }
+
+        return $fila;
+    }
+
+    /**
      * Busca un usuario por cédula o email para el flujo de activación.
      * Retorna la fila únicamente si existe una única coincidencia exacta.
      *
@@ -143,20 +161,25 @@ class UsuarioRepository
 
     /**
      * Activa una cuenta pendiente estableciendo su contraseña y limpiando el código.
+     * Retorna true solo si la fila estaba pendiente y fue actualizada (previene races).
      */
-    public function activarCuenta(int $usuario_id, string $password_hash): void
+    public function activarCuenta(int $usuario_id, string $password_hash): bool
     {
         $stmt = $this->pdo->prepare(
             'UPDATE usuarios
              SET password_hash = :password_hash,
                  codigo_activacion_hash = NULL,
                  activo = 1
-             WHERE id = :id'
+             WHERE id = :id
+               AND activo = 0
+               AND codigo_activacion_hash IS NOT NULL'
         );
         $stmt->execute([
             ':password_hash' => $password_hash,
             ':id' => $usuario_id,
         ]);
+
+        return $stmt->rowCount() > 0;
     }
 
     /**

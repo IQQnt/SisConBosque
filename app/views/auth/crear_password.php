@@ -22,21 +22,13 @@ $app_name = defined('APP_NAME') ? APP_NAME : 'ASOBOSQUE';
                         Define la contraseña con la que ingresarás al sistema a partir de ahora.
                     </p>
 
-                    <?php if (!empty($flash_exito)): ?>
-                        <div class="alert alert-success" role="alert">
-                            <?= htmlspecialchars((string) $flash_exito, ENT_QUOTES, 'UTF-8') ?>
-                            <a href="?c=Auth&amp;a=login" class="alert-link">Ingresa aquí →</a>
-                        </div>
-                    <?php endif; ?>
-
                     <?php if (!empty($flash_error)): ?>
                         <div class="alert alert-danger" role="alert">
                             <?= htmlspecialchars((string) $flash_error, ENT_QUOTES, 'UTF-8') ?>
                         </div>
                     <?php endif; ?>
 
-                    <?php if (empty($flash_exito)): ?>
-                        <form method="POST" action="?c=Activacion&amp;a=crearPassword">
+                    <form method="POST" action="?c=Activacion&amp;a=crearPassword">
                             <?= csrf_field() ?>
 
                             <div class="mb-3">
@@ -70,8 +62,7 @@ $app_name = defined('APP_NAME') ? APP_NAME : 'ASOBOSQUE';
                             <div class="d-grid mb-3">
                                 <button type="submit" class="btn btn-primary">Activar cuenta</button>
                             </div>
-                        </form>
-                    <?php endif; ?>
+                    </form>
 
                     <div class="text-center small">
                         <a href="?c=Auth&amp;a=login" class="text-decoration-none">

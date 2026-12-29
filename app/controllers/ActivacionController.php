@@ -78,14 +78,31 @@ class ActivacionController
             return;
         }
 
-        $flash_error = flash_get('error');
-        $flash_exito = flash_get('exito');
-
-        // Tras activar la cuenta se muestra el mensaje de éxito con enlace al login.
-        if (empty($flash_exito) && !isset($_SESSION['activacion_usuario_id'])) {
+        $usuario_id = $_SESSION['activacion_usuario_id'] ?? null;
+        if (!is_int($usuario_id) && !is_string($usuario_id)) {
+            unset($_SESSION['activacion_usuario_id']);
+            flash_set('error', 'La cuenta no está pendiente de activación. Ingresa tu código nuevamente.');
             header('Location: ?c=Activacion&a=index');
             exit;
         }
+
+        $pdo = db_connect();
+        $usuario_repo = new UsuarioRepository($pdo);
+        $usuario = $usuario_repo->obtenerPorId((int) $usuario_id);
+
+        // Revalidar que la cuenta siga pendiente de activación.
+        if (
+            $usuario === null
+            || (int) $usuario['activo'] !== 0
+            || $usuario['codigo_activacion_hash'] === null
+        ) {
+            unset($_SESSION['activacion_usuario_id']);
+            flash_set('error', 'La cuenta no está pendiente de activación. Ingresa tu código nuevamente.');
+            header('Location: ?c=Activacion&a=index');
+            exit;
+        }
+
+        $flash_error = flash_get('error');
 
         require dirname(__DIR__) . '/views/auth/crear_password.php';
     }
@@ -96,15 +113,33 @@ class ActivacionController
 
         $usuario_id = $_SESSION['activacion_usuario_id'] ?? null;
         if (!is_int($usuario_id) && !is_string($usuario_id)) {
+            unset($_SESSION['activacion_usuario_id']);
+            flash_set('error', 'La cuenta no está pendiente de activación. Ingresa tu código nuevamente.');
             header('Location: ?c=Activacion&a=index');
             exit;
         }
         $usuario_id = (int) $usuario_id;
 
+        $pdo = db_connect();
+        $usuario_repo = new UsuarioRepository($pdo);
+        $usuario = $usuario_repo->obtenerPorId($usuario_id);
+
+        // Revalidar que la cuenta siga pendiente antes de procesar el formulario.
+        if (
+            $usuario === null
+            || (int) $usuario['activo'] !== 0
+            || $usuario['codigo_activacion_hash'] === null
+        ) {
+            unset($_SESSION['activacion_usuario_id']);
+            flash_set('error', 'La cuenta no está pendiente de activación. Ingresa tu código nuevamente.');
+            header('Location: ?c=Activacion&a=index');
+            exit;
+        }
+
         $password = (string) ($_POST['password'] ?? '');
         $confirmar = (string) ($_POST['confirmar_password'] ?? '');
 
-        // Forma A: un mensaje genérico y redirect al formulario vacío.
+        // Forma A: mensaje de error y redirect al formulario, conservando la sesión de activación.
         if (strlen($password) < 8) {
             flash_set('error', 'La contraseña debe tener al menos 8 caracteres.');
             header('Location: ?c=Activacion&a=crearPassword');
@@ -117,13 +152,22 @@ class ActivacionController
             exit;
         }
 
-        $pdo = db_connect();
-        $usuario_repo = new UsuarioRepository($pdo);
-        $usuario_repo->activarCuenta($usuario_id, password_hash($password, PASSWORD_DEFAULT));
+        $activada = $usuario_repo->activarCuenta(
+            $usuario_id,
+            password_hash($password, PASSWORD_DEFAULT)
+        );
 
         unset($_SESSION['activacion_usuario_id']);
+
+        if (!$activada) {
+            // Race: otro proceso activó la cuenta o ya no está pendiente.
+            flash_set('error', 'La cuenta ya no está pendiente de activación. Ingresa tu código nuevamente.');
+            header('Location: ?c=Activacion&a=index');
+            exit;
+        }
+
         flash_set('exito', '¡Cuenta activada!');
-        header('Location: ?c=Activacion&a=crearPassword');
+        header('Location: ?c=Auth&a=login');
         exit;
     }
 }
