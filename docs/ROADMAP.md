@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 8/75 tasks complete
+**Status:** 9/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 8/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008 |
+| 0 — Fundación | 9/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -172,7 +172,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `flash.php`: `flash_set/flash_get` sobre `$_SESSION['flash']`. `csrf.php`: `csrf_token()` (`random_bytes(32)` si no existe), `csrf_field()`, `csrf_verify()` (POST, `hash_equals()`; fallo → `render_error(403)` + log; token se regenera tras login exitoso). `validation.php`: `old_set($array)`, `old_get($key, $default = '')`, `old_clear()` sobre `$_SESSION['old']`. `format.php`: `format_fecha($datetime, $tz = 'America/Caracas')` y `format_fecha_corta($datetime, $tz = 'America/Caracas')` — convierten UTC → America/Caracas. `request_id.php`: `generar()` (UUID v4), `field()` (input hidden `name="_request_id"`).
 
-\- [ ] \*\*TASK-009\*\* — Crear `SetupController` y vista de setup inicial
+\- [x] \*\*TASK-009\*\* — Crear `SetupController` y vista de setup inicial
 
   Files: `app/controllers/SetupController.php`, `app/views/setup/index.php`
 
