@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 18/75 tasks complete
+**Status:** 19/75 tasks complete
 
-**Current Phase:** Phase 1 — Viviendas y accesos
+**Current Phase:** Phase 0 — Fundación
 
 \---
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 12/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012 |
+| 0 — Fundación | 13/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067 |
 
 | 1 — Viviendas y accesos | 6/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018 |
 
@@ -210,7 +210,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Script que lee un CSV (proporcionado por la junta, convertido desde Excel) con columnas: `codigo_vivienda`, `cedula_propietario`, `nombre_propietario`, `email_propietario`. Por cada fila, en transacción: (1) `INSERT usuarios` (`rol='usuario'`, `cedula`, `nombre`, `email`, `password_hash=NULL`, `activo=0`, `codigo_activacion_hash=<hash SHA-256 de 8 hex chars>`); (2) `INSERT viviendas` (`codigo`, `propietario_id=<id>`, `activa=1`, `creado_en=NOW()`); (3) `INSERT accesos_vivienda` (`usuario_id=<id>`, `vivienda_id=<id>`, `tipo='titular'`, `activo=1`, `creado_por=<admin del setup>`). NO insertar `configuracion` (ya lo hace TASK-009). Exportar CSV aparte con `cedula, codigo_activacion` (texto plano) para la junta. Reportar filas con error y abortar. \*\*Excepción script CLI\*\*: SQL directo (INSERT/UPDATE) permitido en /scripts/carga_masiva.php o /sql/seed_inicial.sql.
 
-\- [ ] \*\*TASK-067\*\* — Crear `ActivacionController::index` y vista `activar_cuenta.php`
+\- [x] \*\*TASK-067\*\* — Crear `ActivacionController::index` y vista `activar_cuenta.php`
 
   Files: `app/controllers/ActivacionController.php`, `app/views/auth/activar_cuenta.php`
 
