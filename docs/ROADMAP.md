@@ -226,7 +226,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/ActivacionController.php`, `app/views/auth/crear_password.php`
 
-  Notes: Requiere `$_SESSION['activacion_usuario_id']`. Form: contraseña + confirmar. Valida coincidencia y longitud mínima (8). `UPDATE usuarios SET password_hash=:h, codigo_activacion_hash=NULL, activo=1 WHERE id=:id`. Limpia `$_SESSION['activacion_usuario_id']`. Muestra "¡Cuenta activada! Ingresa aquí →" con link a `?c=Auth&a=login`.
+  Notes: Requiere `$_SESSION['activacion_usuario_id']`. **Revalida estado pendiente**: `UsuarioRepository::obtenerPorId($usuario_id)` (método mínimo) → debe devolver usuario con `activo=0` y `codigo_activacion_hash != NULL`. Si no existe o no está pendiente → limpiar sesión + flash + redirect a `?c=Activacion&a=index`. Form: contraseña + confirmar. Valida coincidencia y longitud mínima (8) en servidor. **`UsuarioRepository::activarCuenta($id, $password_hash): bool` con `WHERE id=:id AND activo=0 AND codigo_activacion_hash IS NOT NULL`** (retorna `rowCount() > 0`). Si retorna false (race: alguien más activó) → limpiar sesión + flash error + redirect a index, NO mostrar éxito. Si retorna true → limpiar sesión + flash éxito + redirect a `?c=Auth&a=login`. En todos los casos (éxito y fallo), limpiar `$_SESSION['activacion_usuario_id']` antes de redirigir. Muestra "¡Cuenta activada! Ingresa aquí →" con link a `?c=Auth&a=login`.
 
 \- [ ] \*\*TASK-070\*\* — Agregar link "Activar cuenta" en `app/views/auth/login.php`
 
