@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 11/75 tasks complete
+**Status:** 12/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 11/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011 |
+| 0 — Fundación | 12/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -204,7 +204,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Cada vista muestra el nombre del usuario y un layout mínimo con navbar (Bootstrap). Contenido placeholder por ahora. Nota: "Mi vivienda" link se añade en TASK-046 (Phase 5).
 
-\- [ ] \*\*TASK-012\*\* — Crear `sql/seed_inicial.sql` (carga masiva de propietarios y viviendas)
+\- [x] \*\*TASK-012\*\* — Crear `sql/seed_inicial.sql` (carga masiva de propietarios y viviendas)
 
   Files: `sql/seed_inicial.sql` (o `scripts/carga_masiva.php` si se prefiere PHP CLI para leer CSV)
 
