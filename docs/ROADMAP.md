@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 14/75 tasks complete
+**Status:** 15/75 tasks complete
 
 **Current Phase:** Phase 1 — Viviendas y accesos
 
@@ -18,7 +18,7 @@
 
 | 0 — Fundación | 12/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012 |
 
-| 1 — Viviendas y accesos | 2/11 | In progress | TASK-013, TASK-014 |
+| 1 — Viviendas y accesos | 3/11 | In progress | TASK-013, TASK-014, TASK-015 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -278,7 +278,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere rol `admin`. Listado con paginación. Bootstrap table.
 
-\- [ ] \*\*TASK-015\*\* — Crear `ViviendaController::crear` (transacción con acceso titular)
+\- [x] \*\*TASK-015\*\* — Crear `ViviendaController::crear` (transacción con acceso titular)
 
   Files: `app/controllers/ViviendaController.php`, `app/views/admin/viviendas/form.php`
 
