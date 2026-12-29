@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 7/75 tasks complete
+**Status:** 8/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 7/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007 |
+| 0 — Fundación | 8/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -166,7 +166,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `auth.php`: `requerirSesion()` — si `$_SESSION['usuario_id']` no existe: si método es GET, guarda `$_SERVER['REQUEST_URI']` en `$_SESSION['redirect_after_login']`; en POST no guarda; flash "Tu sesión expiró. Inicia sesión de nuevo."; redirige a `?c=Auth&a=login`. \*\*Además, tras verificar sesión activa, llama a `UsuarioRepository::obtenerSesionVersion($usuario_id)` y compara con `$_SESSION['sesion_version']`; si no coincide (o el repo devuelve `null`) → `session_destroy()` + flash "Tu sesión expiró por cambio de contraseña" + redirect a login. Crea `app/repositories/UsuarioRepository.php` con SOLO ese método (TASK-053 lo amplía con el CRUD completo).\*\* `rol.php`: `requiereRol($roles_permitidos)` → si rol en sesión no está en array, `render_error(403)`. `error.php`: `render_error($code, $debug_info = null)` — `http_response_code($code)`, requiere `views/errors/{$code}.php`, `exit`. Vistas: navbar si hay sesión, standalone con link "Ir al login" si no; mensaje honesto sin stack trace; link "Volver al inicio" o "Volver a mi dashboard". En `500.php`: si `$debug_info` no es null (solo `APP_ENV=local`), mostrar clase, mensaje, archivo, línea en alert warning.
 
-\- [ ] \*\*TASK-008\*\* — Crear `flash.php`, `csrf.php`, `validation.php`, `format.php`, `request_id.php`
+\- [x] \*\*TASK-008\*\* — Crear `flash.php`, `csrf.php`, `validation.php`, `format.php`, `request_id.php`
 
   Files: `app/helpers/flash.php`, `app/helpers/csrf.php`, `app/helpers/validation.php`, `app/helpers/format.php`, `app/helpers/request_id.php`
 
