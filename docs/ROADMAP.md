@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 10/75 tasks complete
+**Status:** 11/75 tasks complete
 
 **Current Phase:** Phase 0 — Fundación
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 10/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010 |
+| 0 — Fundación | 11/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011 |
 
 | 1 — Viviendas y accesos | 0/11 | Not started | - |
 
@@ -198,7 +198,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Logout destruye sesión y redirige a login. Link "Activar cuenta" visible en login → `?c=Activacion&a=index`. \*\*Expande `UsuarioRepository` (de TASK-007) con `obtenerParaLogin()`.\*\*
 
-\- [ ] \*\*TASK-011\*\* — Crear `DashboardController` y 3 vistas placeholder
+\- [x] \*\*TASK-011\*\* — Crear `DashboardController` y 3 vistas placeholder
 
   Files: `app/controllers/DashboardController.php`, `app/views/admin/dashboard.php`, `app/views/junta/dashboard.php`, `app/views/usuario/dashboard.php`
 
