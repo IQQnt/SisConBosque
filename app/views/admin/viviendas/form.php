@@ -144,3 +144,4 @@ $activa_valor = $tiene_old
 </main>
 </body>
 </html>
+<?php old_clear(); ?>
