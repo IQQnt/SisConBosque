@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 23/75 tasks complete
+**Status:** 24/75 tasks complete
 
-**Current Phase:** Phase 0 — Fundación
+**Current Phase:** Phase 1 — Viviendas y accesos
 
 \---
 
@@ -16,7 +16,7 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 17/18 | In progress | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069, TASK-070, TASK-072 |
+| 0 — Fundación | 18/18 | Done | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069, TASK-070, TASK-071, TASK-072 |
 
 | 1 — Viviendas y accesos | 6/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018 |
 
@@ -234,7 +234,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Link público visible siempre. Texto: "¿Primera vez? Activa tu cuenta con tu código" → `?c=Activacion&a=index`.
 
-\- [ ] \*\*TASK-071\*\* — Test end-to-end del flujo de activación
+\- [x] \*\*TASK-071\*\* — Test end-to-end del flujo de activación
 
   Files: (verificación manual; documentar en `docs/MANUAL_USUARIO.md` cuando exista)
 
