@@ -61,7 +61,8 @@ $vivienda_id = (int) ($vivienda['id'] ?? 0);
             <p class="text-muted small mb-3">
                 Se generará un usuario y contraseña aleatorios. Las credenciales se mostrarán una sola vez.
             </p>
-            <form method="POST" action="?c=AccesoVivienda&amp;a=crearInquilino">
+            <form method="POST" action="?c=AccesoVivienda&amp;a=crearInquilino"
+                  onsubmit="this.querySelector('button[type=submit]').disabled=true; return true;">
                 <?= csrf_field() ?>
                 <?= request_id::field() ?>
                 <input type="hidden" name="vivienda_id" value="<?= $vivienda_id ?>">
@@ -80,28 +81,33 @@ $vivienda_id = (int) ($vivienda['id'] ?? 0);
                     <tr>
                         <th>Usuario</th>
                         <th>Nombre</th>
+                        <th>Cédula</th>
                         <th>Tipo</th>
                         <th>Estado</th>
+                        <th class="text-end">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($accesos)): ?>
                         <tr>
-                            <td colspan="4" class="text-center text-muted py-4">No hay accesos registrados para esta vivienda.</td>
+                            <td colspan="6" class="text-center text-muted py-4">No hay accesos registrados para esta vivienda.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($accesos as $acceso): ?>
                             <?php
+                                $acceso_id = (int) ($acceso['id'] ?? 0);
                                 $username = (string) ($acceso['username'] ?? '');
                                 $nombre = (string) ($acceso['nombre'] ?? '');
                                 $cedula = (string) ($acceso['cedula'] ?? '');
                                 $etiqueta = $username !== '' ? $username : ($cedula !== '' ? $cedula : ('ID ' . (int) ($acceso['usuario_id'] ?? 0)));
                                 $tipo = (string) ($acceso['tipo'] ?? '');
                                 $activo = (int) ($acceso['activo'] ?? 0) === 1;
+                                $puede_revocar = $activo && $tipo === 'inquilino';
                             ?>
                             <tr>
                                 <td><?= htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($nombre !== '' ? $nombre : '—', ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars($cedula !== '' ? $cedula : '—', ENT_QUOTES, 'UTF-8') ?></td>
                                 <td>
                                     <?php if ($tipo === 'titular'): ?>
                                         <span class="badge bg-primary">Titular</span>
@@ -116,6 +122,18 @@ $vivienda_id = (int) ($vivienda['id'] ?? 0);
                                         <span class="badge bg-success">Activo</span>
                                     <?php else: ?>
                                         <span class="badge bg-secondary">Revocado</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-end">
+                                    <?php if ($puede_revocar): ?>
+                                        <form method="POST" action="?c=AccesoVivienda&amp;a=revocar" class="m-0"
+                                              onsubmit="if (!confirm('¿Revocar este acceso de inquilino? El usuario perderá el acceso inmediatamente.')) { return false; } this.querySelector('button[type=submit]').disabled=true; return true;">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="id" value="<?= $acceso_id ?>">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Revocar</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <span class="text-muted small">—</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>
