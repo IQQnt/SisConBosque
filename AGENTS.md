@@ -78,7 +78,9 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 \- NUNCA concatenar variables en SQL. Siempre PDO con parámetros vinculados (incluye ORDER BY/LIMIT con lista blanca).
 
-\- NUNCA SQL fuera de `/app/repositories/`.
+\- NUNCA SQL fuera de `/app/repositories/`, \*\*excepto\*\* scripts CLI en `/scripts/` (`carga_masiva.php`, `migrate.php`, `reset_admin.php`) y archivos `.sql` en `/sql/`. Esos pueden ejecutar SQL directo (utilidades administrativas fuera del request flow).
+
+\- \*\*En controladores y helpers\*\*: si la TASK dice en su Notes "SELECT X" / "INSERT A + INSERT B" / "UPDATE X SET Y" — el SQL NO se ejecuta ahí. El controlador/helper llama al repositorio correspondiente (`UsuarioRepository::crear()`, `PagoRepository::actualizarEstado()`, etc.). Si el método del repo no existe, se crea mínimo en el mismo commit (solo lo que la TASK necesita) y se anota en Notes del commit: "Expande XRepository con método Y; TASK-Z lo completa".
 
 \- NUNCA `DELETE FROM`. Desactivar con `activo=0` / `activa=0`.
 
@@ -182,7 +184,9 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 Variables `snake_case` · métodos `camelCase` · clases `PascalCase` · constantes `UPPER_SNAKE_CASE`. Tablas plural `snake_case`. PK `id` INT AUTO_INCREMENT. FK `<entidad_singular>_id`. Booleanos `TINYINT(1)` (\*\*NUNCA ENUM\*\*). ENUM solo para: `usuarios.rol`, `accesos_vivienda.tipo`, `pagos.tipo/metodo/estado`, `recaudaciones.estado`, `debe_haber.tipo`.
 
-\*\*Rutas:\*\* `app/config/routes.php` con array `controlador => [acciones]`. `public/index.php` valida `c` y `a` contra él. Ruta no permitida → `render_error(404)`. Toda acción nueva se agrega a `routes.php`.
+\*\*Rutas\*\* `app/config/routes.php` con array `controlador => [acciones]`. `public/index.php` valida `c` y `a` contra él. Ruta no permitida → `render_error(404)`. Toda acción nueva se agrega a `routes.php`.
+
+**Repositorios**: `public function __construct(private PDO $pdo) {}`. Todos los métodos son de instancia (no static). Usan `$this->pdo->prepare(...)` internamente. El controlador/helper instancia con `new XRepository($pdo)` usando el PDO de `db_connect()`.
 
 \## Roles (detalle en `docs/ARCHITECTURE.md`)
 

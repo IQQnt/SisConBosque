@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 0/75 tasks complete
+**Status:** 24/75 tasks complete
 
-**Current Phase:** Phase 0 — Fundación
+**Current Phase:** Phase 1 — Viviendas y accesos
 
 \---
 
@@ -16,9 +16,9 @@
 
 | :--- | :--- | :--- | :--- |
 
-| 0 — Fundación | 0/18 | Not started | - |
+| 0 — Fundación | 18/18 | Done | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069, TASK-070, TASK-071, TASK-072 |
 
-| 1 — Viviendas y accesos | 0/11 | Not started | - |
+| 1 — Viviendas y accesos | 6/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -124,65 +124,65 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 14\. \*\*Método HTTP\*\*: `?c=Pago&a=confirmar` por GET devuelve 405.
 
-\- [ ] \*\*TASK-001\*\* — Crear `sql/schema.sql` con todas las tablas del modelo
+\- [x] \*\*TASK-001\*\* — Crear `sql/schema.sql` con todas las tablas del modelo
 
   Files: `sql/schema.sql`
 
   Notes: InnoDB, utf8mb4_unicode_ci. Orden: usuarios, viviendas, recaudaciones, pagos, debe_haber, notificaciones, configuracion, accesos_vivienda, migraciones_aplicadas. FKs `ON DELETE RESTRICT ON UPDATE CASCADE`. Índices en FKs. `UNIQUE(usuario_id, vivienda_id)` en accesos_vivienda. `usuarios.password_hash` NULL (hasta activar), `usuarios.codigo_activacion_hash` NULL (tras activar), `usuarios.activo` DEFAULT 0 para carga masiva, `usuarios.intentos_fallidos` INT NOT NULL DEFAULT 0, `usuarios.bloqueado_hasta` DATETIME NULL, `usuarios.sesion_version` INT NOT NULL DEFAULT 1. `pagos.clave_unica` VARCHAR(50) UNIQUE NULL. `accesos_vivienda.request_id` CHAR(36) UNIQUE NULL. `recaudaciones.request_id` CHAR(36) UNIQUE NULL. `configuracion` single-row (id, cuota_ordinaria_usd, actualizado_por NOT NULL, actualizado_en NOT NULL). `migraciones_aplicadas (nombre VARCHAR(100) PK, aplicada_en DATETIME NOT NULL)`. Todos los campos y tipos según `docs/DATABASE.md` sección 4.
 
-\- [ ] \*\*TASK-002\*\* — Crear `app/config/db.php` con conexión PDO singleton
+\- [x] \*\*TASK-002\*\* — Crear `app/config/db.php` con conexión PDO singleton
 
   Files: `app/config/db.php`
 
   Notes: PDO con `ERRMODE_EXCEPTION`, `FETCH_ASSOC`, `EMULATE_PREPARES = false`. Credenciales leídas de `getenv()` (vía `env.php` + `config.php`). \*\*`$pdo->exec("SET time_zone = '+00:00'")` tras conectar.\*\* Manejo de excepción: log + `render_error(500)`.
 
-\- [ ] \*\*TASK-003\*\* — Crear `app/config/autoload.php`
+\- [x] \*\*TASK-003\*\* — Crear `app/config/autoload.php`
 
   Files: `app/config/autoload.php`
 
   Notes: `spl_autoload_register`. Mapeo por sufijo: `*Controller` → `/app/controllers/`, `*Repository` → `/app/repositories/`, resto → `/app/models/`.
 
-\- [ ] \*\*TASK-004\*\* — Crear `app/config/env.php` + `app/config/config.php`
+\- [x] \*\*TASK-004\*\* — Crear `app/config/env.php` + `app/config/config.php`
 
   Files: `app/config/env.php`, `app/config/config.php`
 
   Notes: `env.php`: loader de `/app/config/.env` (parsea `KEY=value`, ignora `#`, pobla `getenv()`/`$_ENV`). `config.php`: constantes no-secretas (`APP_NAME`, `STORAGE_PATH`, `CUOTA_ORDINARIA_USD` solo como fallback), llama a `env.php`. `APP_ENV` (`local`|`production`) controla `display_errors`.
 
-\- [ ] \*\*TASK-005\*\* — Crear `.htaccess` raíz
+\- [x] \*\*TASK-005\*\* — Crear `.htaccess` raíz
 
   Files: `.htaccess`
 
   Notes: RewriteRule todo a `public/index.php` con `!-f` y `!-d`. `Require all denied` para `/app`, `/sql`, `/storage`, `/scripts`. `Options -Indexes`. `php_flag display_errors Off` en producción. \*\*Security headers\*\*: `X-Frame-Options "DENY"`, `X-Content-Type-Options "nosniff"`, `Referrer-Policy "strict-origin-when-cross-origin"`, `Permissions-Policy "geolocation=(), microphone=(), camera=()"`, ``Content-Security-Policy "default-src 'self'; style-src 'self' ``[`https://cdn.jsdelivr.net`](https://cdn.jsdelivr.net)`; script-src 'self'"`.
 
-\- [ ] \*\*TASK-006\*\* — Crear `app/config/routes.php` + `public/index.php` (Front Controller)
+\- [x] \*\*TASK-006\*\* — Crear `app/config/routes.php` + `public/index.php` (Front Controller)
 
   Files: `app/config/routes.php`, `public/index.php`
 
   Notes: `routes.php`: array \*\*method-aware\*\* `controlador => ['accion' => ['GET', 'POST']]` con todas las acciones planeadas (ver `docs/ARCHITECTURE.md` 5.1 para el contenido exacto). `index.php`: `date_default_timezone_set('UTC')` y configuración de sesión \*\*antes\*\* de `session_start()` según `docs/ARCHITECTURE.md` 5.4. Carga `autoload.php`, `env.php`, `config.php`, `db.php`, helpers. Lee `$_GET['c']` y `$_GET['a']`. \*\*Valida `c` y `a` contra whitelist; si no está permitida → `render_error(404)`. Valida `$_SERVER['REQUEST_METHOD']` contra los métodos permitidos; si no → `render_error(405)`.\*\* Instancia y llama. Captura excepciones no manejadas: `error_log` + `render_error(500)`.
 
-\- [ ] \*\*TASK-007\*\* — Crear `auth.php`, `rol.php`, `error.php` + 4 vistas de error
+\- [x] \*\*TASK-007\*\* — Crear `auth.php`, `rol.php`, `error.php` + 4 vistas de error
 
-  Files: `app/helpers/auth.php`, `app/helpers/rol.php`, `app/helpers/error.php`, `app/views/errors/403.php`, `app/views/errors/404.php`, `app/views/errors/405.php`, `app/views/errors/500.php`
+  Files: `app/helpers/auth.php`, `app/helpers/rol.php`, `app/helpers/error.php`, `app/repositories/UsuarioRepository.php`, `app/views/errors/403.php`, `app/views/errors/404.php`, `app/views/errors/405.php`, `app/views/errors/500.php`
 
-  Notes: `auth.php`: `requerirSesion()` — si `$_SESSION['usuario_id']` no existe: si método es GET, guarda `$_SERVER['REQUEST_URI']` en `$_SESSION['redirect_after_login']`; en POST no guarda; flash "Tu sesión expiró. Inicia sesión de nuevo."; redirige a `?c=Auth&a=login`. \*\*Además, tras verificar sesión activa, consulta `SELECT sesion_version FROM usuarios WHERE id = :id` y compara con `$_SESSION['sesion_version']`; si no coincide → `session_destroy()` + flash "Tu sesión expiró por cambio de contraseña" + redirect a login.\*\* `rol.php`: `requiereRol($roles_permitidos)` → si rol en sesión no está en array, `render_error(403)`. `error.php`: `render_error($code, $debug_info = null)` — `http_response_code($code)`, requiere `views/errors/{$code}.php`, `exit`. Vistas: navbar si hay sesión, standalone con link "Ir al login" si no; mensaje honesto sin stack trace; link "Volver al inicio" o "Volver a mi dashboard". En `500.php`: si `$debug_info` no es null (solo `APP_ENV=local`), mostrar clase, mensaje, archivo, línea en alert warning.
+  Notes: `auth.php`: `requerirSesion()` — si `$_SESSION['usuario_id']` no existe: si método es GET, guarda `$_SERVER['REQUEST_URI']` en `$_SESSION['redirect_after_login']`; en POST no guarda; flash "Tu sesión expiró. Inicia sesión de nuevo."; redirige a `?c=Auth&a=login`. \*\*Además, tras verificar sesión activa, llama a `UsuarioRepository::obtenerSesionVersion($usuario_id)` y compara con `$_SESSION['sesion_version']`; si no coincide (o el repo devuelve `null`) → `session_destroy()` + flash "Tu sesión expiró por cambio de contraseña" + redirect a login. Crea `app/repositories/UsuarioRepository.php` con SOLO ese método (TASK-053 lo amplía con el CRUD completo).\*\* `rol.php`: `requiereRol($roles_permitidos)` → si rol en sesión no está en array, `render_error(403)`. `error.php`: `render_error($code, $debug_info = null)` — `http_response_code($code)`, requiere `views/errors/{$code}.php`, `exit`. Vistas: navbar si hay sesión, standalone con link "Ir al login" si no; mensaje honesto sin stack trace; link "Volver al inicio" o "Volver a mi dashboard". En `500.php`: si `$debug_info` no es null (solo `APP_ENV=local`), mostrar clase, mensaje, archivo, línea en alert warning.
 
-\- [ ] \*\*TASK-008\*\* — Crear `flash.php`, `csrf.php`, `validation.php`, `format.php`, `request_id.php`
+\- [x] \*\*TASK-008\*\* — Crear `flash.php`, `csrf.php`, `validation.php`, `format.php`, `request_id.php`
 
   Files: `app/helpers/flash.php`, `app/helpers/csrf.php`, `app/helpers/validation.php`, `app/helpers/format.php`, `app/helpers/request_id.php`
 
   Notes: `flash.php`: `flash_set/flash_get` sobre `$_SESSION['flash']`. `csrf.php`: `csrf_token()` (`random_bytes(32)` si no existe), `csrf_field()`, `csrf_verify()` (POST, `hash_equals()`; fallo → `render_error(403)` + log; token se regenera tras login exitoso). `validation.php`: `old_set($array)`, `old_get($key, $default = '')`, `old_clear()` sobre `$_SESSION['old']`. `format.php`: `format_fecha($datetime, $tz = 'America/Caracas')` y `format_fecha_corta($datetime, $tz = 'America/Caracas')` — convierten UTC → America/Caracas. `request_id.php`: `generar()` (UUID v4), `field()` (input hidden `name="_request_id"`).
 
-\- [ ] \*\*TASK-009\*\* — Crear `SetupController` y vista de setup inicial
+\- [x] \*\*TASK-009\*\* — Crear `SetupController` y vista de setup inicial
 
   Files: `app/controllers/SetupController.php`, `app/views/setup/index.php`
 
-  Notes: Si ya existe algún usuario con `rol='admin'`, `render_error(403)`. Formulario: nombre, cédula, email, contraseña (Forma A: flash + redirect si error). Transacción: `INSERT usuarios` (`rol='admin'`, `activo=1`, `password_hash`) + `INSERT configuracion` (`id=1`, `cuota_ordinaria_usd=8.00`, `actualizado_por=<id del admin recién creado>`, `actualizado_en=NOW()`). Redirige a login.
+  Notes: Si ya existe algún usuario con `rol='admin'` (`UsuarioRepository::existeAdmin()`), `render_error(403)`. Formulario: nombre, cédula, email, contraseña (Forma A: flash + redirect si error). Transacción: `UsuarioRepository::crear($datos)` (`rol='admin'`, `activo=1`, `password_hash`) + `ConfiguracionRepository::crear($datos)` (`id=1`, `cuota_ordinaria_usd=8.00`, `actualizado_por=<id del admin recién creado>`, `actualizado_en=NOW()`). Redirige a login. \*\*Expande `UsuarioRepository` (creado en TASK-007) con `existeAdmin()` y `crear()`. Crea `ConfiguracionRepository` con solo `crear()`; TASK-058 lo expande.\*\*
 
-\- [ ] \*\*TASK-010\*\* — Crear `AuthController` (login + logout) y vista login
+\- [x] \*\*TASK-010\*\* — Crear `AuthController` (login + logout) y vista login
 
   Files: `app/controllers/AuthController.php`, `app/views/auth/login.php`
 
-  Notes: Query única `WHERE email=:id OR cedula=:id OR username=:id LIMIT 2`. Si 1 fila:
+  Notes: `UsuarioRepository::obtenerParaLogin($identifier)` (expande UsuarioRepository; query `SELECT * FROM usuarios WHERE email=:id OR cedula=:id OR username=:id LIMIT 2`, devuelve fila o `null`). Si 1 fila:
 
   \- \*\*Si `bloqueado_hasta > NOW()`\*\* → "Cuenta bloqueada temporalmente. Intenta de nuevo en X minutos." (NO ejecuta `password_verify()`)
 
@@ -196,57 +196,57 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   \- Si `num_rows === 0` → "Credenciales inválidas" (genérico).
 
-  Logout destruye sesión y redirige a login. Link "Activar cuenta" visible en login → `?c=Activacion&a=index`.
+  Logout destruye sesión y redirige a login. Link "Activar cuenta" visible en login → `?c=Activacion&a=index`. \*\*Expande `UsuarioRepository` (de TASK-007) con `obtenerParaLogin()`.\*\*
 
-\- [ ] \*\*TASK-011\*\* — Crear `DashboardController` y 3 vistas placeholder
+\- [x] \*\*TASK-011\*\* — Crear `DashboardController` y 3 vistas placeholder
 
   Files: `app/controllers/DashboardController.php`, `app/views/admin/dashboard.php`, `app/views/junta/dashboard.php`, `app/views/usuario/dashboard.php`
 
   Notes: Cada vista muestra el nombre del usuario y un layout mínimo con navbar (Bootstrap). Contenido placeholder por ahora. Nota: "Mi vivienda" link se añade en TASK-046 (Phase 5).
 
-\- [ ] \*\*TASK-012\*\* — Crear `sql/seed_inicial.sql` (carga masiva de propietarios y viviendas)
+\- [x] \*\*TASK-012\*\* — Crear `sql/seed_inicial.sql` (carga masiva de propietarios y viviendas)
 
   Files: `sql/seed_inicial.sql` (o `scripts/carga_masiva.php` si se prefiere PHP CLI para leer CSV)
 
-  Notes: Script que lee un CSV (proporcionado por la junta, convertido desde Excel) con columnas: `codigo_vivienda`, `cedula_propietario`, `nombre_propietario`, `email_propietario`. Por cada fila, en transacción: (1) `INSERT usuarios` (`rol='usuario'`, `cedula`, `nombre`, `email`, `password_hash=NULL`, `activo=0`, `codigo_activacion_hash=<hash SHA-256 de 8 hex chars>`); (2) `INSERT viviendas` (`codigo`, `propietario_id=<id>`, `activa=1`, `creado_en=NOW()`); (3) `INSERT accesos_vivienda` (`usuario_id=<id>`, `vivienda_id=<id>`, `tipo='titular'`, `activo=1`, `creado_por=<admin del setup>`). NO insertar `configuracion` (ya lo hace TASK-009). Exportar CSV aparte con `cedula, codigo_activacion` (texto plano) para la junta. Reportar filas con error y abortar.
+  Notes: Script que lee un CSV (proporcionado por la junta, convertido desde Excel) con columnas: `codigo_vivienda`, `cedula_propietario`, `nombre_propietario`, `email_propietario`. Por cada fila, en transacción: (1) `INSERT usuarios` (`rol='usuario'`, `cedula`, `nombre`, `email`, `password_hash=NULL`, `activo=0`, `codigo_activacion_hash=<hash SHA-256 de 8 hex chars>`); (2) `INSERT viviendas` (`codigo`, `propietario_id=<id>`, `activa=1`, `creado_en=NOW()`); (3) `INSERT accesos_vivienda` (`usuario_id=<id>`, `vivienda_id=<id>`, `tipo='titular'`, `activo=1`, `creado_por=<admin del setup>`). NO insertar `configuracion` (ya lo hace TASK-009). Exportar CSV aparte con `cedula, codigo_activacion` (texto plano) para la junta. Reportar filas con error y abortar. \*\*Excepción script CLI\*\*: SQL directo (INSERT/UPDATE) permitido en /scripts/carga_masiva.php o /sql/seed_inicial.sql.
 
-\- [ ] \*\*TASK-067\*\* — Crear `ActivacionController::index` y vista `activar_cuenta.php`
+\- [x] \*\*TASK-067\*\* — Crear `ActivacionController::index` y vista `activar_cuenta.php`
 
   Files: `app/controllers/ActivacionController.php`, `app/views/auth/activar_cuenta.php`
 
   Notes: Público (sin sesión). Form: cédula o email + código de activación (8 hex chars uppercase). Layout público (sin navbar). Link en login (TASK-070). `Activacion` ya debe estar en whitelist de `routes.php` (TASK-006).
 
-\- [ ] \*\*TASK-068\*\* — Crear `ActivacionController::verificarCodigo` (POST)
+\- [x] \*\*TASK-068\*\* — Crear `ActivacionController::verificarCodigo` (POST)
 
   Files: `app/controllers/ActivacionController.php`
 
   Notes: Requiere CSRF. Busca usuario por cédula o email. Verifica: `activo=0` + `codigo_activacion_hash != NULL` + `hash_equals(hash('sha256', $codigo_ingresado), $codigo_activacion_hash)`. Si OK: `$_SESSION['activacion_usuario_id'] = $usuario['id']` y redirige a `?c=Activacion&a=crearPassword`. Si falla: mensaje genérico "Credenciales de activación inválidas" (no revelar si la cédula existe). Si usuario ya activo (`activo=1`): "Esta cuenta ya está activada. Ingresa aquí →" (link a login).
 
-\- [ ] \*\*TASK-069\*\* — Crear `ActivacionController::crearPassword` y vista `crear_password.php`
+\- [x] \*\*TASK-069\*\* — Crear `ActivacionController::crearPassword` y vista `crear_password.php`
 
   Files: `app/controllers/ActivacionController.php`, `app/views/auth/crear_password.php`
 
-  Notes: Requiere `$_SESSION['activacion_usuario_id']`. Form: contraseña + confirmar. Valida coincidencia y longitud mínima (8). `UPDATE usuarios SET password_hash=:h, codigo_activacion_hash=NULL, activo=1 WHERE id=:id`. Limpia `$_SESSION['activacion_usuario_id']`. Muestra "¡Cuenta activada! Ingresa aquí →" con link a `?c=Auth&a=login`.
+  Notes: Requiere `$_SESSION['activacion_usuario_id']`. **Revalida estado pendiente**: `UsuarioRepository::obtenerPorId($usuario_id)` (método mínimo) → debe devolver usuario con `activo=0` y `codigo_activacion_hash != NULL`. Si no existe o no está pendiente → limpiar sesión + flash + redirect a `?c=Activacion&a=index`. Form: contraseña + confirmar. Valida coincidencia y longitud mínima (8) en servidor. **`UsuarioRepository::activarCuenta($id, $password_hash): bool` con `WHERE id=:id AND activo=0 AND codigo_activacion_hash IS NOT NULL`** (retorna `rowCount() > 0`). Si retorna false (race: alguien más activó) → limpiar sesión + flash error + redirect a index, NO mostrar éxito. Si retorna true → limpiar sesión + flash éxito + redirect a `?c=Auth&a=login`. En todos los casos (éxito y fallo), limpiar `$_SESSION['activacion_usuario_id']` antes de redirigir. Muestra "¡Cuenta activada! Ingresa aquí →" con link a `?c=Auth&a=login`.
 
-\- [ ] \*\*TASK-070\*\* — Agregar link "Activar cuenta" en `app/views/auth/login.php`
+\- [x] \*\*TASK-070\*\* — Agregar link "Activar cuenta" en `app/views/auth/login.php`
 
   Files: `app/views/auth/login.php`
 
   Notes: Link público visible siempre. Texto: "¿Primera vez? Activa tu cuenta con tu código" → `?c=Activacion&a=index`.
 
-\- [ ] \*\*TASK-071\*\* — Test end-to-end del flujo de activación
+\- [x] \*\*TASK-071\*\* — Test end-to-end del flujo de activación
 
   Files: (verificación manual; documentar en `docs/MANUAL_USUARIO.md` cuando exista)
 
   Notes: (1) Ejecutar carga masiva con un CSV de prueba; (2) verificar que el usuario queda con `activo=0`, `password_hash=NULL`, `codigo_activacion_hash != NULL`; (3) ir a `?c=Activacion&a=index`; (4) ingresar cédula + código; (5) crear contraseña; (6) verificar `activo=1`, `password_hash != NULL`, `codigo_activacion_hash=NULL`; (7) login funciona. Documentar resultado en `Notes` del commit.
 
-\- [ ] \*\*TASK-072\*\* — Crear `sql/migrations/001_initial.sql` + `scripts/migrate.php`
+- [x] **TASK-072** — Crear `sql/migrations/001_initial.sql` + `scripts/migrate.php`
 
   Files: `sql/migrations/001_initial.sql`, `scripts/migrate.php`
 
-  Notes: `001_initial.sql`: copia exacta de `sql/schema.sql` (con tabla `migraciones_aplicadas` incluida). `migrate.php`: CLI que lee `.env`, conecta a BD, consulta `migraciones_aplicadas`, lista `sql/migrations/*.sql` ordenados numéricamente, aplica pendientes (transacción por archivo), inserta en `migraciones_aplicadas`, reporta cuántas aplicó. Uso: `php scripts/migrate.php`. Ver `docs/ARCHITECTURE.md` 5.17.
+  Notes: `001_initial.sql`: copia exacta de `sql/schema.sql` (con tabla `migraciones_aplicadas` incluida). `migrate.php`: CLI que lee `.env`, conecta a BD, lista `sql/migrations/*.sql` ordenados numéricamente. **Robustez obligatoria**: (1) arranque limpio sin tabla `migraciones_aplicadas` → `SHOW TABLES LIKE 'migraciones_aplicadas'`; si no existe, `$aplicadas = []` (la tabla la crea `001_initial.sql`, que es lo que el runner aplica → huevo-y-gallina). (2) DDL de MySQL cierra la transacción activa (commit implícito) → `if ($pdo->inTransaction())` antes de `commit()` y `rollBack()` (no se puede hacer tx real de DDL en MySQL; si una migración falla a la mitad, el admin debe DROP manual). (3) INSERT en `migraciones_aplicadas` con PDO prepared. Reporta cuántas aplicó. Idempotente en segundas ejecuciones. Uso: `php scripts/migrate.py`. Ver `docs/ARCHITECTURE.md` 5.17. **Excepción script CLI**: SQL directo permitido (aplica sql/migrations/*.sql).
 
-\---
+---
 
 \## Phase 1 — Viviendas y accesos
 
@@ -266,37 +266,37 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 6\. \*\*Crear acceso de inquilino con doble clic no genera dos usuarios/accesos\*\* (request_id UNIQUE).
 
-\- [ ] \*\*TASK-013\*\* — Crear `ViviendaRepository`
+\- [x] \*\*TASK-013\*\* — Crear `ViviendaRepository`
 
   Files: `app/repositories/ViviendaRepository.php`
 
   Notes: `listar()`, `obtenerPorId($id)`, `crear($datos)`, `actualizar($id, $datos)`, `obtenerPorUsuario($usuario_id)` (JOIN con `accesos_vivienda.activo=1`). PDO prepared.
 
-\- [ ] \*\*TASK-014\*\* — Crear `ViviendaController::listar` y vista `admin/viviendas/index`
+\- [x] \*\*TASK-014\*\* — Crear `ViviendaController::listar` y vista `admin/viviendas/index`
 
   Files: `app/controllers/ViviendaController.php`, `app/views/admin/viviendas/index.php`
 
   Notes: Requiere rol `admin`. Listado con paginación. Bootstrap table.
 
-\- [ ] \*\*TASK-015\*\* — Crear `ViviendaController::crear` (transacción con acceso titular)
+\- [x] \*\*TASK-015\*\* — Crear `ViviendaController::crear` (transacción con acceso titular)
 
   Files: `app/controllers/ViviendaController.php`, `app/views/admin/viviendas/form.php`
 
-  Notes: Requiere rol `admin` + CSRF. Transacción: `INSERT viviendas` + `INSERT accesos_vivienda` (`tipo='titular'`, `activo=1`, `creado_por=sesión`). Valida código único.
+  Notes: Requiere rol `admin` + CSRF. Transacción: `ViviendaRepository::crear($datos)` + `AccesoViviendaRepository::crear($datos)` (`tipo='titular'`, `activo=1`, `creado_por=sesión`). Valida código único. \*\*Crea `AccesoViviendaRepository` con solo `crear()`; TASK-017 lo expande.\*\*
 
-\- [ ] \*\*TASK-016\*\* — Crear `ViviendaController::editar`
+\- [x] \*\*TASK-016\*\* — Crear `ViviendaController::editar`
 
   Files: `app/controllers/ViviendaController.php`
 
   Notes: Requiere rol `admin` + CSRF. Permite cambiar código, `propietario_id`, `activa`. Reutiliza form de TASK-015.
 
-\- [ ] \*\*TASK-017\*\* — Crear `AccesoViviendaRepository`
+\- [x] \*\*TASK-017\*\* — Crear `AccesoViviendaRepository`
 
   Files: `app/repositories/AccesoViviendaRepository.php`
 
-  Notes: `obtenerActivo($usuario_id, $vivienda_id)`, `listarPorVivienda($vivienda_id)`, `crear($datos)` (incluye `request_id`), `revocar($id)`. PDO prepared.
+  Notes: \*\*Expande `AccesoViviendaRepository` (creado en TASK-015 con solo `crear()`) con `obtenerActivo($usuario_id, $vivienda_id)`, `listarPorVivienda($vivienda_id)`, `revocar($id)`. Conservar `crear($datos)` existente.\*\* PDO prepared.
 
-\- [ ] \*\*TASK-018\*\* — Crear `app/helpers/acceso.php`
+\- [x] \*\*TASK-018\*\* — Crear `app/helpers/acceso.php`
 
   Files: `app/helpers/acceso.php`
 
@@ -306,13 +306,13 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/AccesoViviendaController.php`, `app/views/usuario/gestionar_accesos.php`
 
-  Notes: Requiere `accesos_vivienda.tipo='titular'` (cualquier rol) o `rol='admin'`. Genera `username` único + contraseña aleatoria + \*\*`request_id` (UUID v4)\*\*. Transacción: `INSERT usuarios` (`rol='usuario'`, `username`, `password_hash`, `activo=1`) + `INSERT accesos_vivienda` (`tipo='inquilino'`, `activo=1`, `creado_por=sesión`, `request_id=UUID`). \*\*Si el INSERT de `accesos_vivienda` choca con UNIQUE (`request_id` o `(usuario_id, vivienda_id)`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Muestra credenciales UNA SOLA VEZ.
+  Notes: Requiere `accesos_vivienda.tipo='titular'` (cualquier rol) o `rol='admin'`. Genera `username` único + contraseña aleatoria + \*\*`request_id` (UUID v4)\*\*. Transacción: `UsuarioRepository::crear($datos)` (`rol='usuario'`, `username`, `password_hash`, `activo=1`) + `AccesoViviendaRepository::crear($datos)` (`tipo='inquilino'`, `activo=1`, `creado_por=sesión`, `request_id=UUID`). \*\*Si el INSERT de `accesos_vivienda` choca con UNIQUE (`request_id` o `(usuario_id, vivienda_id)`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Muestra credenciales UNA SOLA VEZ. (Ambos repos ya existen: UsuarioRepository de TASK-007/009/010; AccesoViviendaRepository de TASK-015/017.)
 
 \- [ ] \*\*TASK-020\*\* — Crear `AccesoViviendaController::revocar`
 
   Files: `app/controllers/AccesoViviendaController.php`
 
-  Notes: Requiere titular (cualquier rol con `accesos_vivienda.tipo='titular'`) o admin + CSRF. Transacción: `UPDATE accesos_vivienda SET activo=0, revocado_en=NOW()` + `UPDATE usuarios SET activo=0`.
+  Notes: Requiere titular (cualquier rol con `accesos_vivienda.tipo='titular'`) o admin + CSRF. Transacción: `AccesoViviendaRepository::revocar($id)` (existe de TASK-017) + `UsuarioRepository::desactivar($id)` (expande UsuarioRepository; TASK-053 lo completa).
 
 \- [ ] \*\*TASK-021\*\* — Crear vista `usuario/gestionar_accesos`
 
@@ -390,7 +390,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/PagoController.php`, `app/views/usuario/subir_comprobante.php`
 
-  Notes: Requiere `accesos_vivienda.activo=1` (cualquier rol) + CSRF. \*\*Forma B: validación por campo + preservar input con `old_set`/`old_get`; errores con `flash_set('errores', ...)`. HTML5 (`required`, `type="number"`, `maxlength`) + PHP re-valida.\*\* Form: vivienda (solo sus accesos activos), tipo, período, monto USD, tasa (precargada desde `tasa.php`, editable), monto Bs (calculado), referencia (últimos 4), banco, método, comprobante, "Recibido por" (solo si efectivo). \*\*Si tipo='ordinario': setea `clave_unica = "O-{vivienda_id}-{periodo}"`. Si extraordinario: `clave_unica = NULL`.\*\* Transacción: `INSERT pagos` + `INSERT notificaciones` (todos junta si transferencia/pago móvil; solo `recibido_por` si efectivo). \*\*Si el INSERT choca con UNIQUE (`clave_unica`) → rollback + flash "Ya tienes un pago pendiente o aprobado para este período."\*\* Redirige con flash.
+  Notes: Requiere `accesos_vivienda.activo=1` (cualquier rol) + CSRF. \*\*Forma B: validación por campo + preservar input con `old_set`/`old_get`; errores con `flash_set('errores', ...)`. HTML5 (`required`, `type="number"`, `maxlength`) + PHP re-valida.\*\* Form: vivienda (solo sus accesos activos), tipo, período, monto USD, tasa (precargada desde `tasa.php`, editable), monto Bs (calculado), referencia (últimos 4), banco, método, comprobante, "Recibido por" (solo si efectivo). \*\*Si tipo='ordinario': setea `clave_unica = "O-{vivienda_id}-{periodo}"`. Si extraordinario: `clave_unica = NULL`.\*\* Transacción: `PagoRepository::crear($datos)` + `NotificacionRepository::crear(...)` (todos junta si transferencia/pago móvil; solo `recibido_por` si efectivo). \*\*Si el INSERT choca con UNIQUE (`clave_unica`) → rollback + flash "Ya tienes un pago pendiente o aprobado para este período."\*\* Redirige con flash.
 
 \- [ ] \*\*TASK-029\*\* — Crear `NotificacionRepository` (métodos base)
 
@@ -402,13 +402,13 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/PagoController.php`
 
-  Notes: Requiere rol `junta` + CSRF. Valida: si `metodo='efectivo'` y `recibido_por != sesión` → `render_error(403)`. Genera `solvencia_codigo = 'EB-' . date('Y') . '-' . str_pad($id, 6, '0', STR_PAD_LEFT)`. \*\*`UPDATE pagos SET estado='aprobado', confirmado_por=:uid, confirmado_en=NOW(), solvencia_codigo=:cod WHERE id=:id AND estado='pendiente'`. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado por otro miembro de la Junta" (sin notificación). Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_confirmado`). Commit.\*\* Redirige con flash.
+  Notes: Requiere rol `junta` + CSRF. Valida: si `metodo='efectivo'` y `recibido_por != sesión` → `render_error(403)`. Genera `solvencia_codigo = 'EB-' . date('Y') . '-' . str_pad($id, 6, '0', STR_PAD_LEFT)`. \*\*`PagoRepository::actualizarEstado($id, 'aprobado', ['confirmado_por' => ..., 'confirmado_en' => ..., 'solvencia_codigo' => ...])` — el repo hace el UPDATE con `WHERE id=:id AND estado='pendiente'` internamente y devuelve `rowCount()`. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado por otro miembro de la Junta" (sin notificación). Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_confirmado`). Commit.\*\* Redirige con flash.
 
 \- [ ] \*\*TASK-031\*\* — Crear `PagoController::rechazar` (transacción + UPDATE condicional)
 
   Files: `app/controllers/PagoController.php`
 
-  Notes: Requiere rol `junta` + CSRF. Valida `motivo_rechazo` no vacío. \*\*`UPDATE pagos SET estado='rechazado', motivo_rechazo=:motivo, clave_unica=NULL WHERE id=:id AND estado='pendiente'`. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado". Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_rechazado`). Commit.\*\* Redirige con flash.
+  Notes: Requiere rol `junta` + CSRF. Valida `motivo_rechazo` no vacío. \*\*`PagoRepository::actualizarEstado($id, 'rechazado', ['motivo_rechazo' => ..., 'clave_unica' => null])` — el repo hace el UPDATE con `WHERE id=:id AND estado='pendiente'` internamente. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado". Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_rechazado`). Commit.\*\* Redirige con flash.
 
 \- [ ] \*\*TASK-032\*\* — Crear vista `junta/pagos_pendientes`
 
@@ -500,7 +500,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/NotificacionController.php`
 
-  Notes: Requiere sesión + CSRF. Verifica que la notificación pertenece al usuario en sesión. `UPDATE notificaciones SET leida=1`. Redirige.
+  Notes: Requiere sesión + CSRF. "Verifica que la notificación pertenece al usuario en sesión. Llama a `NotificacionRepository::marcarLeida($id, $usuario_id)` (el repo hace el UPDATE con verificación de usuario internamente). Redirige."
 
 \- [ ] \*\*TASK-041\*\* — Hooks de notificación en `PagoController`
 
@@ -540,7 +540,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/DebeHaberController.php`, `app/views/junta/subir_debe_haber.php`
 
-  Notes: Requiere rol `junta` + CSRF. Form: período (YYYY-MM) + archivo. Usa `upload.php` con subcarpeta `debe_haber`. Determina `tipo` ('imagen' | 'pdf') según MIME real. \*\*Upsert atómico\*\*: `INSERT INTO debe_haber (periodo, archivo_url, tipo, subido_por, subido_en) VALUES (...) ON DUPLICATE KEY UPDATE archivo_url=VALUES(archivo_url), tipo=VALUES(tipo), subido_por=VALUES(subido_por), subido_en=VALUES(subido_en)`. `debe_haber.periodo` es UNIQUE. Re-subida del mismo período sobrescribe registro y archivo. Redirige con flash.
+  Notes: Requiere rol `junta` + CSRF. Form: período (YYYY-MM) + archivo. Usa `upload.php` con subcarpeta `debe_haber`. Determina `tipo` ('imagen' | 'pdf') según MIME real. \*\*Upsert atómico\*\*: `DebeHaberRepository::upsert($datos)` (usa `INSERT ... ON DUPLICATE KEY UPDATE` internamente). `debe_haber.periodo` es UNIQUE. Re-subida del mismo período sobrescribe registro y archivo. Redirige con flash.
 
 \- [ ] \*\*TASK-045\*\* — Crear `DebeHaberController::ver` y vista transparencia
 
@@ -582,7 +582,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/RecaudacionController.php`, `app/views/junta/recaudaciones/form.php`
 
-  Notes: Requiere rol `junta` + CSRF. Form: título, descripción, monto USD, fecha límite. Valida `monto_usd > 0` y `fecha_limite` futura. \*\*Genera `request_id` (UUID v4).\*\* Transacción: `INSERT recaudaciones` (con `request_id`) + `INSERT notificaciones` (usuarios con acceso activo, tipo `recaudacion_nueva`). \*\*Si el INSERT choca con UNIQUE (`request_id`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Incluir `request_id::field()` en el form.
+  Notes: Requiere rol `junta` + CSRF. Form: título, descripción, monto USD, fecha límite. Valida `monto_usd > 0` y `fecha_limite` futura. \*\*Genera `request_id` (UUID v4).\*\* Transacción: `RecaudacionRepository::crear($datos)` + `NotificacionRepository::crear(...)` (usuarios con acceso activo, tipo `recaudacion_nueva`). \*\*Si el INSERT choca con UNIQUE (`request_id`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Incluir `request_id::field()` en el form.
 
 \- [ ] \*\*TASK-049\*\* — Crear `RecaudacionController::listar` y vista
 
@@ -624,11 +624,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 4\. Validación: al menos uno de `username`, `cedula` o `email` está presente.
 
-\- [ ] \*\*TASK-053\*\* — Crear `UsuarioRepository` (CRUD)
+\- [ ] \*\*TASK-053\*\* — Ampliar `UsuarioRepository` existente con CRUD completo
 
   Files: `app/repositories/UsuarioRepository.php`
 
-  Notes: `listar()`, `obtenerPorId($id)`, `crear($datos)`, `actualizar($id, $datos)`, `desactivar($id)`, `generarPasswordTemporal($id)` (también resetea `intentos_fallidos=0, bloqueado_hasta=NULL` e \*\*incrementa `sesion_version = sesion_version + 1`\*\*). PDO prepared. `crear` debe aceptar campos nullable (para inquilinos).
+  Notes: `UsuarioRepository` ya existe (creado en TASK-007 con `obtenerSesionVersion(int $usuario_id): ?int`). CONSERVAR ese método. Añadir los métodos del CRUD: `listar()`, `obtenerPorId($id)`, `crear($datos)`, `actualizar($id, $datos)`, `desactivar($id)`, `generarPasswordTemporal($id)` (también resetea `intentos_fallidos=0, bloqueado_hasta=NULL` e \*\*incrementa `sesion_version = sesion_version + 1`\*\*). PDO prepared. `crear` debe aceptar campos nullable (para inquilinos). \*\*NO crear el archivo desde cero\*\*: ampliar el existente.
 
 \- [ ] \*\*TASK-054\*\* — Crear `UsuarioController::listar` y vista `admin/usuarios/index`
 
@@ -678,7 +678,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/ConfiguracionController.php`, `app/views/admin/configuracion/index.php`
 
-  Notes: Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida `> 0`. `UPDATE configuracion SET cuota_ordinaria_usd=:valor, actualizado_por=:uid, actualizado_en=NOW() WHERE id=1`.
+  Notes: Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida `> 0`. `ConfiguracionRepository::actualizar($valor, $usuario_id)` (el repo hace el UPDATE con `WHERE id=1` internamente).
 
 \- [ ] \*\*TASK-060\*\* — Usar `configuracion.cuota_ordinaria_usd` en `PagoController::subirComprobante`
 
@@ -738,7 +738,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: —
 
-  Notes: Subir archivos por FTP/panel. Ejecutar `schema.sql` + `seed_inicial.sql` en la BD del hosting. Configurar `config.php` y `.env` con credenciales de producción. Verificar `APP_ENV=production`. Probar login, setup, activación, pago de punta a punta. Ejecutar `scripts/migrate.php` (o SQL manual + insert en `migraciones_aplicadas`) tras el deploy inicial.
+  Notes: Subir archivos por FTP/panel. Ejecutar `schema.sql` + `seed_inicial.sql` en la BD del hosting. Configurar `config.php` y `.env` con credenciales de producción. Crear `/storage/logs/`, `/storage/comprobantes/`, `/storage/debe_haber/` con permisos de escritura (`chmod 755`). Verificar que `ini_set('error_log', ...)` escribe correctamente. Verificar `APP_ENV=production`. Probar login, setup, activación, pago de punta a punta. Ejecutar `scripts/migrate.php` (o SQL manual + insert en `migraciones_aplicadas`) tras el deploy inicial.
 
 \- [ ] \*\*TASK-066\*\* — Checklist de entrega
 
@@ -750,7 +750,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `scripts/reset_admin.php`
 
-  Notes: CLI. Uso: `php scripts/reset_admin.php <email_o_cedula>`. Genera contraseña aleatoria, hace `UPDATE usuarios SET password_hash=:nuevo, sesion_version=sesion_version+1, intentos_fallidos=0, bloqueado_hasta=NULL WHERE (email=:x OR cedula=:x) AND rol='admin'`. Muestra la contraseña UNA SOLA VEZ. Ver `docs/ARCHITECTURE.md` 5.19.
+  Notes: CLI. Uso: `php scripts/reset_admin.php <email_o_cedula>`. Genera contraseña aleatoria, hace `UPDATE usuarios SET password_hash=:nuevo, sesion_version=sesion_version+1, intentos_fallidos=0, bloqueado_hasta=NULL WHERE (email=:x OR cedula=:x) AND rol='admin'`. Muestra la contraseña UNA SOLA VEZ. Ver `docs/ARCHITECTURE.md` 5.19. \*\*Excepción script CLI\*\*: SQL directo permitido (UPDATE usuarios).
 
 \- [ ] \*\*TASK-074\*\* — Crear `tests/smoke.php`
 

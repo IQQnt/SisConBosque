@@ -1,0 +1,36 @@
+# .htaccess raíz — ASOBOSQUE (Urbanización El Bosque)
+Options -Indexes
+
+# Bloquear acceso directo a archivos ocultos (.env, .htaccess, .git, etc.)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Denegar acceso directo a directorios internos (devuelve 403 Forbidden)
+    RewriteRule ^(app|sql|storage|scripts)(/|$) - [F,L,NC]
+
+    # Redirigir todas las rutas que no correspondan a un archivo o directorio existente al Front Controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/index.php [QSA,L]
+</IfModule>
+
+# En producción, deshabilitar display_errors a nivel de servidor.
+# (config.php controla display_errors dinámicamente según APP_ENV=local|production.)
+<IfModule mod_php.c>
+    php_flag display_errors Off
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header always set Content-Security-Policy "default-src 'self'; style-src 'self' https://cdn.jsdelivr.net; script-src 'self'"
+</IfModule>
