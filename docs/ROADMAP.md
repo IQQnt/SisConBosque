@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 31/75 tasks complete
+**Status:** 32/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 2/12 | In progress | TASK-024, TASK-025 |
+| 2 — Pagos | 3/12 | In progress | TASK-024, TASK-025, TASK-026 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -374,7 +374,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `obtenerTasaOficial()` con cURL a [`https://ve.dolarapi.com/v1/dolares/oficial/ultimo`](https://ve.dolarapi.com/v1/dolares/oficial/ultimo`). Timeout 5s. Devuelve `promedio` o `null`. Manejo de excepciones.
 
-\- [ ] \*\*TASK-026\*\* — Crear `app/helpers/upload.php` (validador y guardador)
+\- [x] \*\*TASK-026\*\* — Crear `app/helpers/upload.php` (validador y guardador)
 
   Files: `app/helpers/upload.php`
 
