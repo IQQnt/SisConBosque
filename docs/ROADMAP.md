@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 24/75 tasks complete
+**Status:** 25/75 tasks complete
 
 **Current Phase:** Phase 1 — Viviendas y accesos
 
@@ -18,7 +18,7 @@
 
 | 0 — Fundación | 18/18 | Done | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069, TASK-070, TASK-071, TASK-072 |
 
-| 1 — Viviendas y accesos | 6/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018 |
+| 1 — Viviendas y accesos | 7/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -302,7 +302,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `requerirAccesoVivienda($usuario_id, $vivienda_id)` devuelve `render_error(403)` si no existe registro con `activo=1`.
 
-\- [ ] \*\*TASK-019\*\* — Crear `AccesoViviendaController::crearInquilino`
+\- [x] \*\*TASK-019\*\* — Crear `AccesoViviendaController::crearInquilino`
 
   Files: `app/controllers/AccesoViviendaController.php`, `app/views/usuario/gestionar_accesos.php`
 
