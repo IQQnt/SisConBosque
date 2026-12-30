@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 32/75 tasks complete
+**Status:** 33/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 3/12 | In progress | TASK-024, TASK-025, TASK-026 |
+| 2 — Pagos | 4/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -380,7 +380,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `validarYGuardar($file, $subcarpeta)`: valida MIME real (finfo) + extensión + tamaño ≤5 MB. Genera nombre aleatorio. Mueve a `/storage/{subcarpeta}/{nombre}`. Devuelve ruta relativa o error.
 
-\- [ ] \*\*TASK-027\*\* — Crear `public/archivo.php` (proxy de uploads)
+\- [x] \*\*TASK-027\*\* — Crear `public/archivo.php` (proxy de uploads)
 
   Files: `public/archivo.php`
 
