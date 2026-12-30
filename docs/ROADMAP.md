@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 30/75 tasks complete
+**Status:** 31/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 1/12 | In progress | TASK-024 |
+| 2 — Pagos | 2/12 | In progress | TASK-024, TASK-025 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -368,7 +368,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `crear($datos)`, `obtenerPorId($id)`, `existeAprobadoOrdinario($vivienda_id, $periodo)`, `listarPendientes()`, `listarPendientesPorRecibidoPor($usuario_id)`, `listarPorVivienda($vivienda_id, $periodo_anio)`, `actualizarEstado($id, $estado, $extra)` (con `WHERE estado='pendiente'`), `contarPorEstado`. PDO prepared.
 
-\- [ ] \*\*TASK-025\*\* — Crear `app/helpers/tasa.php`
+\- [x] \*\*TASK-025\*\* — Crear `app/helpers/tasa.php`
 
   Files: `app/helpers/tasa.php`
 
