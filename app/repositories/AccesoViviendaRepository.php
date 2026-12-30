@@ -90,6 +90,20 @@ class AccesoViviendaRepository
     }
 
     /**
+     * Obtiene un registro de acceso por su ID.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function obtenerPorId(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM accesos_vivienda WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $id]);
+        $fila = $stmt->fetch();
+
+        return $fila === false ? null : $fila;
+    }
+
+    /**
      * Revoca (desactiva) un acceso de vivienda sin eliminar el registro.
      * Retorna true si se actualizó una fila activa.
      */

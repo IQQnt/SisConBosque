@@ -40,12 +40,25 @@ $nombre_seguro = htmlspecialchars((string) ($nombre ?? ''), ENT_QUOTES, 'UTF-8')
         </div>
     <?php endif; ?>
 
-    <div class="card shadow-sm border-0">
+    <div class="card shadow-sm border-0 mb-4">
         <div class="card-body p-4">
             <h1 class="h4 mb-2">Bienvenido, <?= $nombre_seguro ?></h1>
             <p class="text-muted mb-0">
                 Panel de la Junta Directiva. Desde aquí podrás revisar y confirmar pagos, publicar el Debe-Haber mensual y gestionar recaudaciones extraordinarias.
             </p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h2 class="h5 mb-1">Pagos pendientes</h2>
+                <p class="text-muted small mb-0">Disponible próximamente (Phase 2).</p>
+            </div>
+            <a href="?c=Pago&amp;a=listarPendientes"
+               class="btn btn-primary disabled"
+               aria-disabled="true"
+               tabindex="-1">Pagos pendientes</a>
         </div>
     </div>
 </main>

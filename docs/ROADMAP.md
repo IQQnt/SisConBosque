@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 24/75 tasks complete
+**Status:** 29/75 tasks complete
 
-**Current Phase:** Phase 1 — Viviendas y accesos
+**Current Phase:** Phase 2 — Pagos
 
 \---
 
@@ -18,7 +18,7 @@
 
 | 0 — Fundación | 18/18 | Done | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069, TASK-070, TASK-071, TASK-072 |
 
-| 1 — Viviendas y accesos | 6/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018 |
+| 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -302,31 +302,31 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `requerirAccesoVivienda($usuario_id, $vivienda_id)` devuelve `render_error(403)` si no existe registro con `activo=1`.
 
-\- [ ] \*\*TASK-019\*\* — Crear `AccesoViviendaController::crearInquilino`
+\- [x] \*\*TASK-019\*\* — Crear `AccesoViviendaController::crearInquilino`
 
   Files: `app/controllers/AccesoViviendaController.php`, `app/views/usuario/gestionar_accesos.php`
 
   Notes: Requiere `accesos_vivienda.tipo='titular'` (cualquier rol) o `rol='admin'`. Genera `username` único + contraseña aleatoria + \*\*`request_id` (UUID v4)\*\*. Transacción: `UsuarioRepository::crear($datos)` (`rol='usuario'`, `username`, `password_hash`, `activo=1`) + `AccesoViviendaRepository::crear($datos)` (`tipo='inquilino'`, `activo=1`, `creado_por=sesión`, `request_id=UUID`). \*\*Si el INSERT de `accesos_vivienda` choca con UNIQUE (`request_id` o `(usuario_id, vivienda_id)`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Muestra credenciales UNA SOLA VEZ. (Ambos repos ya existen: UsuarioRepository de TASK-007/009/010; AccesoViviendaRepository de TASK-015/017.)
 
-\- [ ] \*\*TASK-020\*\* — Crear `AccesoViviendaController::revocar`
+\- [x] \*\*TASK-020\*\* — Crear `AccesoViviendaController::revocar`
 
   Files: `app/controllers/AccesoViviendaController.php`
 
   Notes: Requiere titular (cualquier rol con `accesos_vivienda.tipo='titular'`) o admin + CSRF. Transacción: `AccesoViviendaRepository::revocar($id)` (existe de TASK-017) + `UsuarioRepository::desactivar($id)` (expande UsuarioRepository; TASK-053 lo completa).
 
-\- [ ] \*\*TASK-021\*\* — Crear vista `usuario/gestionar_accesos`
+\- [x] \*\*TASK-021\*\* — Crear vista `usuario/gestionar_accesos`
 
   Files: `app/views/usuario/gestionar_accesos.php`
 
   Notes: Lista de accesos actuales de una vivienda. Botón "Crear acceso de inquilino". Botón "Revocar" por cada acceso inquilino activo. Modal con credenciales generadas (copiar). Incluir `request_id::field()` en el form de crear.
 
-\- [ ] \*\*TASK-022\*\* — Dashboard del usuario: selector de viviendas
+\- [x] \*\*TASK-022\*\* — Dashboard del usuario: selector de viviendas
 
   Files: `app/controllers/DashboardController.php`, `app/views/usuario/dashboard.php`
 
   Notes: Consulta viviendas con `accesos_vivienda.activo=1`. Si 1: la muestra. Si >1: selector. Guarda vivienda seleccionada en sesión (`$_SESSION['vivienda_actual']`).
 
-\- [ ] \*\*TASK-023\*\* — Dashboard de la Junta: placeholder
+\- [x] \*\*TASK-023\*\* — Dashboard de la Junta: placeholder
 
   Files: `app/views/junta/dashboard.php`
 
