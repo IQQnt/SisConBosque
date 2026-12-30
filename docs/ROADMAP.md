@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 29/75 tasks complete
+**Status:** 30/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 0/12 | Not started | - |
+| 2 — Pagos | 1/12 | In progress | TASK-024 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -362,7 +362,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 11\. \*\*Solvencia\*\*: fechas mostradas en hora Venezuela (no UTC). Verificar con un pago subido a las 22:00 hora Venezuela.
 
-\- [ ] \*\*TASK-024\*\* — Crear `PagoRepository`
+\- [x] \*\*TASK-024\*\* — Crear `PagoRepository`
 
   Files: `app/repositories/PagoRepository.php`
 
