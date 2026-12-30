@@ -3,11 +3,59 @@ declare(strict_types=1);
 
 /**
  * Controlador de gestión de accesos de inquilino sobre una vivienda.
- * TASK-019: crearInquilino()
+ * TASK-019: crearInquilino(), gestionar()
  * TASK-020: revocar()
  */
 class AccesoViviendaController
 {
+    /**
+     * Pantalla de gestión de accesos de una vivienda.
+     * Accesible para admin o titular (acceso activo tipo='titular') sobre la vivienda.
+     */
+    public function gestionar(): void
+    {
+        requerirSesion();
+
+        $usuario_id = (int) $_SESSION['usuario_id'];
+        $rol = (string) ($_SESSION['rol'] ?? '');
+
+        $vivienda_id_raw = $_GET['vivienda_id'] ?? '';
+        if (!is_string($vivienda_id_raw) || !ctype_digit($vivienda_id_raw) || (int) $vivienda_id_raw <= 0) {
+            render_error(404);
+        }
+        $vivienda_id = (int) $vivienda_id_raw;
+
+        $pdo = db_connect();
+        $vivienda_repo = new ViviendaRepository($pdo);
+        $acceso_repo = new AccesoViviendaRepository($pdo);
+
+        $vivienda = $vivienda_repo->obtenerPorId($vivienda_id);
+        if ($vivienda === null) {
+            render_error(404);
+        }
+
+        // Autorización: admin siempre; cualquier otro rol requiere acceso titular activo.
+        if ($rol !== 'admin') {
+            $acceso = $acceso_repo->obtenerActivo($usuario_id, $vivienda_id);
+            if ($acceso === null || (string) $acceso['tipo'] !== 'titular') {
+                render_error(403);
+            }
+        }
+
+        $accesos = $acceso_repo->listarPorVivienda($vivienda_id);
+
+        // Consumir credenciales UNA SOLA vez.
+        $credenciales = flash_get('credenciales_inquilino');
+        if (!is_array($credenciales)) {
+            $credenciales = null;
+        }
+
+        $flash_error = flash_get('error');
+        $flash_exito = flash_get('exito');
+
+        require dirname(__DIR__) . '/views/usuario/gestionar_accesos.php';
+    }
+
     /**
      * Crea un usuario inquilino con credenciales generadas y su acceso a la vivienda.
      * Idempotente vía request_id (UUID v4): si el INSERT choca con UNIQUE,
@@ -45,10 +93,12 @@ class AccesoViviendaController
             }
         }
 
+        $redirect = '?c=AccesoVivienda&a=gestionar&vivienda_id=' . $vivienda_id;
+
         $request_id = trim((string) ($_POST['_request_id'] ?? ''));
         if ($request_id === '') {
             flash_set('error', 'No se pudo procesar la solicitud. Intenta de nuevo.');
-            header('Location: ?c=Vivienda&a=listar');
+            header('Location: ' . $redirect);
             exit;
         }
 
@@ -88,13 +138,13 @@ class AccesoViviendaController
             // UNIQUE (23000 / 1062): operación idempotente ya ejecutada → redirect a éxito.
             if ($codigo_sql === '23000' || $codigo_mysql === 1062) {
                 flash_set('exito', 'El acceso de inquilino ya fue procesado.');
-                header('Location: ?c=Vivienda&a=listar');
+                header('Location: ' . $redirect);
                 exit;
             }
 
             error_log('[ACCESO] Error al crear inquilino: ' . $e->getMessage());
             flash_set('error', 'No se pudo crear el acceso de inquilino.');
-            header('Location: ?c=Vivienda&a=listar');
+            header('Location: ' . $redirect);
             exit;
         }
 
@@ -105,7 +155,7 @@ class AccesoViviendaController
             'vivienda' => (string) $vivienda['codigo'],
         ]);
         flash_set('exito', 'Acceso de inquilino creado. Guarda las credenciales ahora: no se volverán a mostrar.');
-        header('Location: ?c=Vivienda&a=listar');
+        header('Location: ' . $redirect);
         exit;
     }
 
