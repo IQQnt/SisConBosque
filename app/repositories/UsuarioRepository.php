@@ -260,4 +260,23 @@ class UsuarioRepository
 
         return $stmt->fetchAll();
     }
+
+    /**
+     * Lista usuarios activos de un rol determinado (mínimo para TASK-028; TASK-053 lo completa).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function listarPorRol(string $rol): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, username, nombre, cedula, email
+             FROM usuarios
+             WHERE rol = :rol
+               AND activo = 1
+             ORDER BY nombre ASC, email ASC'
+        );
+        $stmt->execute([':rol' => $rol]);
+
+        return $stmt->fetchAll();
+    }
 }
