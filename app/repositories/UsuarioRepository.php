@@ -236,6 +236,15 @@ class UsuarioRepository
     }
 
     /**
+     * Desactiva un usuario (nunca elimina el registro).
+     */
+    public function desactivar(int $usuario_id): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE usuarios SET activo = 0 WHERE id = :id');
+        $stmt->execute([':id' => $usuario_id]);
+    }
+
+    /**
      * Lista usuarios básicos para selects de asignación de propietario.
      *
      * @return array<int, array<string, mixed>>

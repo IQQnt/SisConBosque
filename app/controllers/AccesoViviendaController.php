@@ -159,6 +159,73 @@ class AccesoViviendaController
         exit;
     }
 
+    /**
+     * Revoca un acceso de inquilino y desactiva al usuario asociado.
+     * Transacción: AccesoViviendaRepository::revocar() + UsuarioRepository::desactivar().
+     */
+    public function revocar(): void
+    {
+        requerirSesion();
+        csrf_verify();
+
+        $usuario_id = (int) $_SESSION['usuario_id'];
+        $rol = (string) ($_SESSION['rol'] ?? '');
+
+        $id_raw = $_POST['id'] ?? '';
+        if (!is_string($id_raw) || !ctype_digit($id_raw) || (int) $id_raw <= 0) {
+            render_error(404);
+        }
+        $id = (int) $id_raw;
+
+        $pdo = db_connect();
+        $acceso_repo = new AccesoViviendaRepository($pdo);
+        $usuario_repo = new UsuarioRepository($pdo);
+
+        $acceso = $acceso_repo->obtenerPorId($id);
+        if ($acceso === null) {
+            render_error(404);
+        }
+
+        $vivienda_id = (int) $acceso['vivienda_id'];
+
+        // Autorización: admin siempre; cualquier otro rol requiere acceso titular activo a esa vivienda.
+        if ($rol !== 'admin') {
+            $autorizacion = $acceso_repo->obtenerActivo($usuario_id, $vivienda_id);
+            if ($autorizacion === null || (string) $autorizacion['tipo'] !== 'titular') {
+                render_error(403);
+            }
+        }
+
+        // Solo se pueden revocar accesos de inquilino.
+        if ((string) $acceso['tipo'] !== 'inquilino') {
+            render_error(403);
+        }
+
+        try {
+            $pdo->beginTransaction();
+
+            $revocado = $acceso_repo->revocar($id);
+            if ($revocado) {
+                $usuario_repo->desactivar((int) $acceso['usuario_id']);
+            }
+
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            error_log('[ACCESO] Error al revocar acceso #' . $id . ': ' . $e->getMessage());
+            flash_set('error', 'No se pudo revocar el acceso.');
+            header('Location: ?c=AccesoVivienda&a=gestionar&vivienda_id=' . $vivienda_id);
+            exit;
+        }
+
+        flash_set('exito', $revocado ? 'Acceso revocado correctamente.' : 'El acceso ya estaba revocado.');
+        header('Location: ?c=AccesoVivienda&a=gestionar&vivienda_id=' . $vivienda_id);
+        exit;
+    }
+
     private function generarUsernameUnico(UsuarioRepository $usuario_repo): string
     {
         do {
