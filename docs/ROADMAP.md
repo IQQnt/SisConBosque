@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 26/75 tasks complete
+**Status:** 27/75 tasks complete
 
 **Current Phase:** Phase 1 — Viviendas y accesos
 
@@ -18,7 +18,7 @@
 
 | 0 — Fundación | 18/18 | Done | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069, TASK-070, TASK-071, TASK-072 |
 
-| 1 — Viviendas y accesos | 8/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020 |
+| 1 — Viviendas y accesos | 9/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -314,7 +314,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere titular (cualquier rol con `accesos_vivienda.tipo='titular'`) o admin + CSRF. Transacción: `AccesoViviendaRepository::revocar($id)` (existe de TASK-017) + `UsuarioRepository::desactivar($id)` (expande UsuarioRepository; TASK-053 lo completa).
 
-\- [ ] \*\*TASK-021\*\* — Crear vista `usuario/gestionar_accesos`
+\- [x] \*\*TASK-021\*\* — Crear vista `usuario/gestionar_accesos`
 
   Files: `app/views/usuario/gestionar_accesos.php`
 
