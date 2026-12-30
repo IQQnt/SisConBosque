@@ -41,14 +41,24 @@ class DashboardController
                 }
                 $elegida = $por_id[$solicitada];
             } else {
+                // 1. Resolver vivienda desde sesión (si es válida)
                 $guardada = $_SESSION['vivienda_actual'] ?? null;
-                if (is_int($guardada) || (is_string($guardada) && ctype_digit($guardada))) {
-                    $elegida = $por_id[(int) $guardada] ?? null;
-                } elseif (count($viviendas) === 1) {
-                    $elegida = $viviendas[0];
+                $elegida = null;
+                if ((is_int($guardada) || (is_string($guardada) && ctype_digit($guardada)))
+                    && isset($por_id[(int) $guardada])) {
+                    $elegida = $por_id[(int) $guardada];
                 } else {
-                    $elegida = null;
+                    // sesión vacía o apunta a vivienda sin acceso activo → limpiar
+                    unset($_SESSION['vivienda_actual']);
                 }
+
+                // 2. Fallback por cantidad (independiente del paso 1)
+                if ($elegida === null && count($viviendas) === 1) {
+                    $elegida = $viviendas[0];
+                    $_SESSION['vivienda_actual'] = (int) $elegida['id'];
+                }
+                // Si >1 vivienda y $elegida === null → mostrar selector sin selección
+                // Si 0 viviendas → mensaje "sin viviendas"
             }
 
             if ($elegida !== null) {
