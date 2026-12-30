@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 25/75 tasks complete
+**Status:** 26/75 tasks complete
 
 **Current Phase:** Phase 1 — Viviendas y accesos
 
@@ -18,7 +18,7 @@
 
 | 0 — Fundación | 18/18 | Done | TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006, TASK-007, TASK-008, TASK-009, TASK-010, TASK-011, TASK-012, TASK-067, TASK-068, TASK-069, TASK-070, TASK-071, TASK-072 |
 
-| 1 — Viviendas y accesos | 7/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019 |
+| 1 — Viviendas y accesos | 8/11 | In progress | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020 |
 
 | 2 — Pagos | 0/12 | Not started | - |
 
@@ -308,7 +308,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere `accesos_vivienda.tipo='titular'` (cualquier rol) o `rol='admin'`. Genera `username` único + contraseña aleatoria + \*\*`request_id` (UUID v4)\*\*. Transacción: `UsuarioRepository::crear($datos)` (`rol='usuario'`, `username`, `password_hash`, `activo=1`) + `AccesoViviendaRepository::crear($datos)` (`tipo='inquilino'`, `activo=1`, `creado_por=sesión`, `request_id=UUID`). \*\*Si el INSERT de `accesos_vivienda` choca con UNIQUE (`request_id` o `(usuario_id, vivienda_id)`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Muestra credenciales UNA SOLA VEZ. (Ambos repos ya existen: UsuarioRepository de TASK-007/009/010; AccesoViviendaRepository de TASK-015/017.)
 
-\- [ ] \*\*TASK-020\*\* — Crear `AccesoViviendaController::revocar`
+\- [x] \*\*TASK-020\*\* — Crear `AccesoViviendaController::revocar`
 
   Files: `app/controllers/AccesoViviendaController.php`
 
