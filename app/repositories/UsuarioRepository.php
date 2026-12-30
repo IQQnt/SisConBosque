@@ -183,6 +183,17 @@ class UsuarioRepository
     }
 
     /**
+     * Indica si ya existe un usuario con el username indicado.
+     */
+    public function existeUsername(string $username): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT 1 FROM usuarios WHERE username = :username LIMIT 1');
+        $stmt->execute([':username' => $username]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+    /**
      * Registra un intento fallido de login.
      * Si $bloquear es true, reinicia intentos_fallidos y bloquea la cuenta por 15 min (UTC).
      */
