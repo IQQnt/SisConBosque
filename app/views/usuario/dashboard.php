@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 $app_name = defined('APP_NAME') ? APP_NAME : 'ASOBOSQUE';
 $nombre_seguro = htmlspecialchars((string) ($nombre ?? ''), ENT_QUOTES, 'UTF-8');
+$vivienda_seleccionada_id = $vivienda_actual !== null ? (int) $vivienda_actual['id'] : 0;
+$codigo_seleccionado = $vivienda_actual !== null ? htmlspecialchars((string) $vivienda_actual['codigo'], ENT_QUOTES, 'UTF-8') : '';
+$tipo_seleccionado = $vivienda_actual !== null ? (string) ($vivienda_actual['tipo_acceso'] ?? '') : '';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -40,7 +43,7 @@ $nombre_seguro = htmlspecialchars((string) ($nombre ?? ''), ENT_QUOTES, 'UTF-8')
         </div>
     <?php endif; ?>
 
-    <div class="card shadow-sm border-0">
+    <div class="card shadow-sm border-0 mb-4">
         <div class="card-body p-4">
             <h1 class="h4 mb-2">Bienvenido, <?= $nombre_seguro ?></h1>
             <p class="text-muted mb-0">
@@ -48,6 +51,68 @@ $nombre_seguro = htmlspecialchars((string) ($nombre ?? ''), ENT_QUOTES, 'UTF-8')
             </p>
         </div>
     </div>
+
+    <?php if (empty($viviendas)): ?>
+        <div class="alert alert-info" role="alert">
+            No tienes viviendas asignadas. Contacta al administrador para solicitar acceso.
+        </div>
+    <?php else: ?>
+        <?php if (count($viviendas) > 1): ?>
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white">
+                    <strong>Selecciona una vivienda</strong>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="?c=Dashboard&amp;a=index" class="row g-2 align-items-end">
+                        <div class="col-sm-8 col-md-6">
+                            <label for="vivienda_id" class="form-label mb-1">Vivienda</label>
+                            <select name="vivienda_id" id="vivienda_id" class="form-select" required>
+                                <?php foreach ($viviendas as $vivienda): ?>
+                                    <?php
+                                        $vid = (int) $vivienda['id'];
+                                        $codigo = htmlspecialchars((string) $vivienda['codigo'], ENT_QUOTES, 'UTF-8');
+                                        $tipo = (string) ($vivienda['tipo_acceso'] ?? '');
+                                        $etiqueta_tipo = $tipo === 'titular' ? 'Titular' : ($tipo === 'inquilino' ? 'Inquilino' : $tipo);
+                                    ?>
+                                    <option value="<?= $vid ?>" <?= $vid === $vivienda_seleccionada_id ? 'selected' : '' ?>>
+                                        <?= $codigo ?> (<?= htmlspecialchars($etiqueta_tipo, ENT_QUOTES, 'UTF-8') ?>)
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary">Seleccionar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($vivienda_actual !== null): ?>
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-2">Vivienda <?= $codigo_seleccionado ?></h2>
+                    <?php if ($tipo_seleccionado !== ''): ?>
+                        <p class="text-muted small mb-3">
+                            Acceso como:
+                            <?php if ($tipo_seleccionado === 'titular'): ?>
+                                <span class="badge bg-primary">Titular</span>
+                            <?php elseif ($tipo_seleccionado === 'inquilino'): ?>
+                                <span class="badge bg-info text-dark">Inquilino</span>
+                            <?php else: ?>
+                                <span class="badge bg-secondary"><?= htmlspecialchars($tipo_seleccionado, ENT_QUOTES, 'UTF-8') ?></span>
+                            <?php endif; ?>
+                        </p>
+                    <?php endif; ?>
+                    <?php if ($puede_gestionar_accesos): ?>
+                        <a href="?c=AccesoVivienda&amp;a=gestionar&amp;vivienda_id=<?= $vivienda_seleccionada_id ?>" class="btn btn-outline-primary btn-sm">
+                            Gestionar accesos
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
 </main>
 </body>
 </html>
