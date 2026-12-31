@@ -29,6 +29,9 @@ if ($recibido_por_nombre === '') {
     $recibido_por_nombre = '—';
 }
 $comprobante_url = trim((string) ($pago['comprobante_url'] ?? ''));
+$solvencia_codigo = trim((string) ($pago['solvencia_codigo'] ?? ''));
+$puede_descargar_solvencia = $estado === 'aprobado' && $solvencia_codigo !== '';
+$solvencia_url = '?c=Solvencia&a=ver&pago_id=' . $pago_id;
 $errores = isset($errores) && is_array($errores) ? $errores : [];
 $error_motivo = (string) ($errores['motivo_rechazo'] ?? '');
 $motivo_old_raw = old_get('motivo_rechazo', '');
@@ -67,7 +70,12 @@ $motivo_old = is_string($motivo_old_raw) ? $motivo_old_raw : '';
             <h1 class="h4 mb-0">Detalle de pago #<?= $pago_id ?></h1>
             <span class="text-muted small">Revisa el comprobante antes de confirmar o rechazar.</span>
         </div>
-        <a href="?c=Pago&amp;a=listarPendientes" class="btn btn-outline-secondary btn-sm">Volver a pendientes</a>
+        <div class="d-flex flex-wrap gap-2">
+            <?php if ($puede_descargar_solvencia): ?>
+                <a href="<?= htmlspecialchars($solvencia_url, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-success btn-sm">Descargar solvencia</a>
+            <?php endif; ?>
+            <a href="?c=Pago&amp;a=listarPendientes" class="btn btn-outline-secondary btn-sm">Volver a pendientes</a>
+        </div>
     </div>
 
     <?php if (!empty($flash_error)): ?>
