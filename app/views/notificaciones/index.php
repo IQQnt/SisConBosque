@@ -66,9 +66,14 @@ require dirname(__DIR__) . '/layouts/navbar.php';
                                 <?= htmlspecialchars($fecha, ENT_QUOTES, 'UTF-8') ?>
                             </div>
                         </div>
-                        <div>
+                        <div class="d-flex align-items-center gap-2">
                             <?php if ($no_leida): ?>
                                 <span class="badge bg-primary">No leída</span>
+                                <form method="POST" action="?c=Notificacion&amp;a=marcarLeida" class="d-inline">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="id" value="<?= (int) ($notificacion['id'] ?? 0) ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Marcar como leída</button>
+                                </form>
                             <?php else: ?>
                                 <span class="badge bg-secondary">Leída</span>
                             <?php endif; ?>
