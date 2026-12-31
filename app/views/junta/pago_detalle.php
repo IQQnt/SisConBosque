@@ -46,23 +46,12 @@ $motivo_old = is_string($motivo_old_raw) ? $motivo_old_raw : '';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="?c=Dashboard&amp;a=index"><?= htmlspecialchars($app_name, ENT_QUOTES, 'UTF-8') ?></a>
-        <div class="d-flex align-items-center text-white gap-3">
-            <a href="?c=Dashboard&amp;a=index" class="btn btn-outline-light btn-sm">Dashboard</a>
-            <a href="?c=Pago&amp;a=listarPendientes" class="btn btn-outline-light btn-sm">Pagos pendientes</a>
-            <span class="badge bg-success">Junta Directiva</span>
-            <?php if ($nombre_usuario !== ''): ?>
-                <span class="small"><?= $nombre_usuario ?></span>
-            <?php endif; ?>
-            <form method="POST" action="?c=Auth&amp;a=logout" class="m-0">
-                <?= csrf_field() ?>
-                <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
-            </form>
-        </div>
-    </div>
-</nav>
+<?php
+$nav_extra_links = [
+    ['href' => '?c=Pago&a=listarPendientes', 'label' => 'Pagos pendientes'],
+];
+require dirname(__DIR__) . '/layouts/navbar.php';
+?>
 
 <main class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
