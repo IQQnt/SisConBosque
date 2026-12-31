@@ -8,7 +8,14 @@ $rol_usuario = (string) ($_SESSION['rol'] ?? '');
 $vivienda_valor = old_get('vivienda_id', (string) ($_SESSION['vivienda_actual'] ?? ''));
 $tipo_valor = old_get('tipo', 'ordinario');
 $periodo_valor = old_get('periodo', '');
-$monto_usd_valor = old_get('monto_usd', '');
+$monto_old = old_get('monto_usd', '');
+$monto_precarga = $monto_old;
+if ($monto_precarga === '' && $tipo_valor === 'ordinario' && isset($cuota_ordinaria)) {
+    $monto_precarga = number_format((float) $cuota_ordinaria, 2, '.', '');
+}
+$monto_usd_valor = $monto_precarga;
+$cuota_ordinaria_valor = isset($cuota_ordinaria) ? number_format((float) $cuota_ordinaria, 2, '.', '') : '';
+$monto_editado_inicial = $monto_old !== '' && $monto_old !== $cuota_ordinaria_valor;
 $tasa_valor = old_get('tasa', $tasa_sugerida !== null ? number_format((float) $tasa_sugerida, 2, '.', '') : '');
 $fecha_pago_valor = old_get('fecha_pago', '');
 $metodo_valor = old_get('metodo', 'transferencia');
@@ -188,6 +195,8 @@ $es_extraordinario = $tipo_valor === 'extraordinario';
                                     min="0.01"
                                     step="0.01"
                                     value="<?= htmlspecialchars($monto_usd_valor, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-cuota="<?= htmlspecialchars($cuota_ordinaria_valor, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-monto-editado="<?= $monto_editado_inicial ? '1' : '0' ?>"
                                     required
                                 >
                                 <?php if (isset($errores['monto_usd'])): ?>
@@ -377,6 +386,10 @@ $es_extraordinario = $tipo_valor === 'extraordinario';
     var montoBs = document.getElementById('monto_bs');
     var recaudacion = document.getElementById('recaudacion_id');
 
+    var cuotaOrdinaria = montoUsd ? (montoUsd.getAttribute('data-cuota') || '') : '';
+    var montoEditadoManualmente = montoUsd && montoUsd.getAttribute('data-monto-editado') === '1';
+    var tipoAnterior = tipo ? tipo.value : 'ordinario';
+
     function calcularBs() {
         if (!montoUsd || !tasa || !montoBs) { return; }
         var m = parseFloat(montoUsd.value);
@@ -386,6 +399,31 @@ $es_extraordinario = $tipo_valor === 'extraordinario';
         } else {
             montoBs.value = '';
         }
+    }
+
+    function valoresIguales(a, b) {
+        var na = parseFloat(a);
+        var nb = parseFloat(b);
+        return isFinite(na) && isFinite(nb) && na === nb;
+    }
+
+    function aplicarCambioTipo() {
+        if (!tipo || !montoUsd) { return; }
+        var valorActual = montoUsd.value.trim();
+        if (tipo.value === 'ordinario') {
+            var veniaDeExtraordinario = tipoAnterior === 'extraordinario';
+            var debePrecargar = valorActual === '' || (veniaDeExtraordinario && !montoEditadoManualmente);
+            if (debePrecargar && cuotaOrdinaria !== '') {
+                montoUsd.value = cuotaOrdinaria;
+                montoEditadoManualmente = false;
+            }
+        } else if (tipo.value === 'extraordinario') {
+            if (!montoEditadoManualmente && cuotaOrdinaria !== '' && valoresIguales(valorActual, cuotaOrdinaria)) {
+                montoUsd.value = '';
+            }
+        }
+        tipoAnterior = tipo.value;
+        calcularBs();
     }
 
     function actualizarVisibilidad() {
@@ -400,9 +438,19 @@ $es_extraordinario = $tipo_valor === 'extraordinario';
         if (comprobante) { comprobante.required = !esEfectivo; }
     }
 
-    if (montoUsd) { montoUsd.addEventListener('input', calcularBs); }
+    if (montoUsd) {
+        montoUsd.addEventListener('input', function () {
+            montoEditadoManualmente = true;
+            calcularBs();
+        });
+    }
     if (tasa) { tasa.addEventListener('input', calcularBs); }
-    if (tipo) { tipo.addEventListener('change', actualizarVisibilidad); }
+    if (tipo) {
+        tipo.addEventListener('change', function () {
+            aplicarCambioTipo();
+            actualizarVisibilidad();
+        });
+    }
     if (metodo) { metodo.addEventListener('change', actualizarVisibilidad); }
     if (recaudacion) {
         recaudacion.addEventListener('change', function () {
@@ -410,6 +458,7 @@ $es_extraordinario = $tipo_valor === 'extraordinario';
             var monto = opt && opt.getAttribute('data-monto') ? opt.getAttribute('data-monto') : '';
             if (monto && montoUsd) {
                 montoUsd.value = monto;
+                montoEditadoManualmente = false;
             }
             calcularBs();
         });
