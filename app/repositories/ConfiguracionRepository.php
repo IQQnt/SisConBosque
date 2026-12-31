@@ -27,4 +27,19 @@ class ConfiguracionRepository
             ':actualizado_por' => (int) $datos['actualizado_por'],
         ]);
     }
+
+    /**
+     * Obtiene la fila única de configuración (id=1), o null si no existe.
+     * Método mínimo para TASK-028; TASK-058 lo amplía.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function obtener(): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM configuracion WHERE id = 1 LIMIT 1');
+        $stmt->execute();
+        $fila = $stmt->fetch();
+
+        return $fila === false ? null : $fila;
+    }
 }

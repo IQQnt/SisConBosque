@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 29/75 tasks complete
+**Status:** 41/75 tasks complete
 
-**Current Phase:** Phase 2 — Pagos
+**Current Phase:** Phase 3 — Consulta de estado de cuenta
 
 \---
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 0/12 | Not started | - |
+| 2 — Pagos | 12/12 | Done | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -362,77 +362,79 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 11\. \*\*Solvencia\*\*: fechas mostradas en hora Venezuela (no UTC). Verificar con un pago subido a las 22:00 hora Venezuela.
 
-\- [ ] \*\*TASK-024\*\* — Crear `PagoRepository`
+\- [x] \*\*TASK-024\*\* — Crear `PagoRepository`
 
   Files: `app/repositories/PagoRepository.php`
 
   Notes: `crear($datos)`, `obtenerPorId($id)`, `existeAprobadoOrdinario($vivienda_id, $periodo)`, `listarPendientes()`, `listarPendientesPorRecibidoPor($usuario_id)`, `listarPorVivienda($vivienda_id, $periodo_anio)`, `actualizarEstado($id, $estado, $extra)` (con `WHERE estado='pendiente'`), `contarPorEstado`. PDO prepared.
 
-\- [ ] \*\*TASK-025\*\* — Crear `app/helpers/tasa.php`
+\- [x] \*\*TASK-025\*\* — Crear `app/helpers/tasa.php`
 
   Files: `app/helpers/tasa.php`
 
   Notes: `obtenerTasaOficial()` con cURL a [`https://ve.dolarapi.com/v1/dolares/oficial/ultimo`](https://ve.dolarapi.com/v1/dolares/oficial/ultimo`). Timeout 5s. Devuelve `promedio` o `null`. Manejo de excepciones.
 
-\- [ ] \*\*TASK-026\*\* — Crear `app/helpers/upload.php` (validador y guardador)
+\- [x] \*\*TASK-026\*\* — Crear `app/helpers/upload.php` (validador y guardador)
 
   Files: `app/helpers/upload.php`
 
   Notes: `validarYGuardar($file, $subcarpeta)`: valida MIME real (finfo) + extensión + tamaño ≤5 MB. Genera nombre aleatorio. Mueve a `/storage/{subcarpeta}/{nombre}`. Devuelve ruta relativa o error.
 
-\- [ ] \*\*TASK-027\*\* — Crear `public/archivo.php` (proxy de uploads)
+\- [x] \*\*TASK-027\*\* — Crear public/archivo.php (proxy de uploads)
 
-  Files: `public/archivo.php`
+  Files: public/archivo.php
 
-  Notes: Verifica sesión activa. Recibe `?id=` (identificador del recurso). Resuelve ruta real, valida autorización según recurso (comprobante de pago → usuario con `accesos_vivienda.activo=1` sobre la vivienda del pago, o junta/admin; Debe-Haber → cualquier usuario autenticado). `readfile()` con `Content-Type` correcto.
+  Notes: Endpoint de acceso directo (no pasa por index.php — .htaccess permite archivos reales con !-f). \*\*Bootstrap propio\*\*: date_default_timezone_set('UTC'), session config (mismos flags que index.php), session_start(), require autoload/env/config/db/helpers (auth, error, repos). \*\*Sesión obligatoria\*\*: sin `$_SESSION['usuario_id']` → `render_error(403)` (NO redirect a login — endpoint de archivos). \*\*Validar `sesion_version` contra BD\*\* (DA-15): `UsuarioRepository::obtenerSesionVersion($_SESSION['usuario_id'])` debe coincidir con `(int)$_SESSION['sesion_version']`; si no existe o no coincide → limpiar sesión (mismo patrón que auth.php: `$_SESSION = []`, eliminar cookie si `session.use_cookies`, `session_destroy()`) + `render_error(403)`. \*\*Contrato URL\*\*: `?tipo=pago|debe_haber&id=X` (whitelist estricta de tipo + id entero positivo; si no → 404). \*\*Resolución del recurso\*\*: `PagoRepository::obtenerPorId($id)` / `DebeHaberRepository::obtenerPorId($id)`; si no existe o el campo de archivo es NULL → 404. \*\*Autorización por recurso\*\*: pago → usuario con `AccesoViviendaRepository::obtenerActivo($usuario_id, $vivienda_id)` !== null, o rol `junta`, o rol `admin`; si no → 403. Debe-Haber → cualquier usuario autenticado. \*\*Anti path-traversal\*\*: regex `#^(comprobantes|debe_haber)/[a-f0-9]{32}\.(jpg|jpeg|png|pdf)$#` sobre el archivo_url + `realpath()` debe estar bajo `STORAGE_PATH` + `is_file()`/`is_readable()`. \*\*MIME verificado\*\* con `finfo_file()` contra la extensión (si contradice → 404); nunca confiar en `$file['type']`. \*\*Headers\*\*: Content-Type correcto (application/pdf, image/jpeg, image/png), Content-Disposition: inline, Content-Length, Cache-Control: private, no-store, X-Content-Type-Options: nosniff. \*\*Servir\*\*: `readfile($ruta_full)` + `exit`. \*\*Try/catch Throwable\*\*: todo el flujo de negocio (validación → sesion_version → autorización → MIME → readfile) dentro de try/catch; en catch: `error_log` con clase/mensaje/archivo/línea + `render_error(500, $debug)` donde `$debug` solo si `APP_ENV === 'local'` (formato `class/message/file/line` — coincide con 500.php). Bootstrap FUERA del try (si falla, no hay helpers para render_error). Sin SQL en archivo.php (todo en repositorios). Sin CSRF (GET, solo lectura). \*\*Crea `DebeHaberRepository` mínimo con `obtenerPorId(int $id): ?array`\*\* (TASK-043 lo amplía con `upsert`, `listarTodos`, etc.).
 
-\- [ ] \*\*TASK-028\*\* — Crear `PagoController::subirComprobante` (form + POST)
+\- [x] \*\*TASK-028\*\* — Crear PagoController::subirComprobante (form + POST)
 
-  Files: `app/controllers/PagoController.php`, `app/views/usuario/subir_comprobante.php`
+  Files: app/controllers/PagoController.php, app/views/usuario/subir_comprobante.php, app/repositories/UsuarioRepository.php, app/repositories/RecaudacionRepository.php
 
-  Notes: Requiere `accesos_vivienda.activo=1` (cualquier rol) + CSRF. \*\*Forma B: validación por campo + preservar input con `old_set`/`old_get`; errores con `flash_set('errores', ...)`. HTML5 (`required`, `type="number"`, `maxlength`) + PHP re-valida.\*\* Form: vivienda (solo sus accesos activos), tipo, período, monto USD, tasa (precargada desde `tasa.php`, editable), monto Bs (calculado), referencia (últimos 4), banco, método, comprobante, "Recibido por" (solo si efectivo). \*\*Si tipo='ordinario': setea `clave_unica = "O-{vivienda_id}-{periodo}"`. Si extraordinario: `clave_unica = NULL`.\*\* Transacción: `PagoRepository::crear($datos)` + `NotificacionRepository::crear(...)` (todos junta si transferencia/pago móvil; solo `recibido_por` si efectivo). \*\*Si el INSERT choca con UNIQUE (`clave_unica`) → rollback + flash "Ya tienes un pago pendiente o aprobado para este período."\*\* Redirige con flash.
+  Notes: Requiere accesos_vivienda.activo=1 (cualquier rol) + CSRF. \*\*Forma B: validación por campo + preservar input con old_set/old_get; errores con flash_set('errores', ...). HTML5 (required, type="number", maxlength) + PHP re-valida.\*\* Form: vivienda (solo sus accesos activos), tipo, período, monto USD, tasa (precargada desde tasa.php, editable), monto Bs (calculado en PHP = monto_usd × tasa, no confiar en el form), referencia (últimos 4, regex ^\\d{4}$), banco, método, comprobante, "Recibido por" (solo si efectivo), \*\*fecha_pago (input type="date", columna NOT NULL en pagos)\*\*. \*\*Si tipo='ordinario': setea clave_unica = "O-{vivienda_id}-{periodo}". Si extraordinario: clave_unica = NULL.\*\* Transacción: PagoRepository::crear($datos) + NotificacionRepository::crear(...) (todos junta si transferencia/pago móvil; solo recibido_por si efectivo). \*\*Si el INSERT choca con UNIQUE (clave_unica) → rollback + flash "Ya tienes un pago pendiente o aprobado para este período."\*\* Redirige con flash. \*\*Expande `UsuarioRepository` (existente) con `listarPorRol('junta')` (método mínimo nuevo, para dropdown "Recibido por" si metodo='efectivo'). Crea `RecaudacionRepository` mínimo con `listarActivas()` (método mínimo nuevo, para selector de recaudaciones si tipo='extraordinario'; TASK-047/051 lo amplían).\*\*
 
-\- [ ] \*\*TASK-029\*\* — Crear `NotificacionRepository` (métodos base)
+\- [x] \*\*TASK-029\*\* — Crear `NotificacionRepository` (métodos base)
 
   Files: `app/repositories/NotificacionRepository.php`
 
   Notes: `crear($usuario_id, $tipo, $mensaje)`, `crearParaUsuarios($usuario_ids, $tipo, $mensaje)`, `listarPorUsuario($usuario_id)`, `contarNoLeidas($usuario_id)`, `marcarLeida($id, $usuario_id)`. PDO prepared.
 
-\- [ ] \*\*TASK-030\*\* — Crear `PagoController::confirmar` (transacción + UPDATE condicional)
+\- [x] \*\*TASK-030\*\* — Crear `PagoController::confirmar` (transacción + UPDATE condicional)
 
   Files: `app/controllers/PagoController.php`
 
   Notes: Requiere rol `junta` + CSRF. Valida: si `metodo='efectivo'` y `recibido_por != sesión` → `render_error(403)`. Genera `solvencia_codigo = 'EB-' . date('Y') . '-' . str_pad($id, 6, '0', STR_PAD_LEFT)`. \*\*`PagoRepository::actualizarEstado($id, 'aprobado', ['confirmado_por' => ..., 'confirmado_en' => ..., 'solvencia_codigo' => ...])` — el repo hace el UPDATE con `WHERE id=:id AND estado='pendiente'` internamente y devuelve `rowCount()`. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado por otro miembro de la Junta" (sin notificación). Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_confirmado`). Commit.\*\* Redirige con flash.
 
-\- [ ] \*\*TASK-031\*\* — Crear `PagoController::rechazar` (transacción + UPDATE condicional)
+\- [x] \*\*TASK-031\*\* — Crear `PagoController::rechazar` (transacción + UPDATE condicional)
 
   Files: `app/controllers/PagoController.php`
 
   Notes: Requiere rol `junta` + CSRF. Valida `motivo_rechazo` no vacío. \*\*`PagoRepository::actualizarEstado($id, 'rechazado', ['motivo_rechazo' => ..., 'clave_unica' => null])` — el repo hace el UPDATE con `WHERE id=:id AND estado='pendiente'` internamente. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado". Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_rechazado`). Commit.\*\* Redirige con flash.
 
-\- [ ] \*\*TASK-032\*\* — Crear vista `junta/pagos_pendientes`
+\- [x] \*\*TASK-032\*\* — Crear vista `junta/pagos_pendientes`
 
   Files: `app/views/junta/pagos_pendientes.php`
 
   Notes: Cola de pagos pendientes. Si el usuario en sesión es junta: filtra por `recibido_por = sesión` si `metodo='efectivo'`, sino muestra todos. Columnas: vivienda, propietario, tipo, período, monto USD, método, fecha de subida (formateada con `format_fecha_corta()`). Botón "Ver detalle".
 
-\- [ ] \*\*TASK-033\*\* — Crear vista `junta/pago_detalle`
+\- [x] \*\*TASK-033\*\* — Crear vista `junta/pago_detalle`
 
   Files: `app/views/junta/pago_detalle.php`
 
-  Notes: Detalle completo del pago: vivienda, propietario, tipo, período, montos (USD/Bs/tasa), referencia, banco, método, comprobante (link a `archivo.php`), usuario que subió, fecha de subida (con `format_fecha()`), "Recibido por". Botones "Confirmar" y "Rechazar" (con textarea de motivo). Deshabilitar botón al enviar (JS UX).
+  Notes: Requiere rol `junta`. \*\*Validar visibilidad\*\*: obtener el pago (`PagoRepository::obtenerPorId($id)`) y verificar que cumpla la misma regla de la cola: si `metodo='efectivo'` → `recibido_por === $_SESSION['usuario_id']`; si no → 403. Transferencia/pago_movil → cualquier junta puede ver. Detalle completo: vivienda, propietario, tipo, período, montos (USD/Bs/tasa), referencia, banco, método, comprobante (\*\*link a `archivo.php?tipo=pago&id={pago_id}`\*\* — el proxy valida sesión + autorización), usuario que subió (con `format_fecha()`), "Recibido por". \*\*Formularios POST con CSRF\*\*: "Confirmar" (a `?c=Pago&a=confirmar`) y "Rechazar" (a `?c=Pago&a=rechazar` con textarea `motivo_rechazo` obligatorio ≤255). \*\*Errores de validación de motivo (vacío/largo) se muestran junto al textarea\*\* (no solo flash arriba — el auditor lo señaló en TASK-031). Deshabilitar botón al enviar (JS UX). `htmlspecialchars()` en todo.
 
-\- [ ] \*\*TASK-034\*\* — Crear `SolvenciaController::ver` y vista imprimible
+\- [x] \*\*TASK-034\*\* — Crear `SolvenciaController::ver` y vista imprimible
 
   Files: `app/controllers/SolvenciaController.php`, `app/views/solvencias/solvencia.php`
 
   Notes: Requiere sesión activa + acceso a la vivienda del pago (cualquier rol con `accesos_vivienda.activo=1`) o junta/admin. Muestra: código de solvencia, período, monto USD, monto Bs, fecha de pago (con `format_fecha_corta()`), referencia, nombre del propietario (desde `viviendas.propietario_id`), código de vivienda, "Confirmado por: [nombre]" (desde `pagos.confirmado_por`). CSS `@media print` para impresión limpia.
 
-\- [ ] \*\*TASK-035\*\* — Botón "Descargar solvencia" en `junta/pago_detalle` y en `usuario/estado_cuenta`
+- [x] **TASK-035** — Botón "Descargar solvencia" en `junta/pago_detalle`
 
-  Files: `app/views/junta/pago_detalle.php`, `app/views/usuario/estado_cuenta.php`
+  Files: `app/views/junta/pago_detalle.php`
 
-  Notes: Link a `?c=Solvencia&a=ver&pago_id=X`. La descarga es la vista imprimible (el usuario usa "Imprimir → Guardar como PDF" del navegador).
+  Notes: En la vista de detalle de pago, agregar el botón/link "Descargar solvencia" (o "Ver solvencia") **solo si `pago.estado === 'aprobado'` y `pago.solvencia_codigo` no vacío**. Link a `?c=Solvencia&a=ver&pago_id={pago_id}`. La descarga es la vista imprimible (el usuario usa "Imprimir → Guardar como PDF" del navegador). Si el pago está pendiente o rechazado, NO mostrar el botón (o mostrarlo deshabilitado con leyenda "Pendiente de aprobación"). Mantener el resto de la vista intacto. `htmlspecialchars()` en el link.
+
+  **Nota:** la parte de `usuario/estado_cuenta.php` mencionada en la versión original de TASK-035 queda cubierta por TASK-037 ("link 'Ver solvencia' si pagado"). No tocar ese archivo en esta task (no existe aún).
 
 \---
 
