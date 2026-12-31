@@ -177,10 +177,11 @@ class PagoController
                 $errores['referencia'] = 'La referencia debe ser exactamente 4 dígitos.';
             }
 
+            $bancos = require __DIR__ . '/../config/bancos.php';
             if ($banco === '') {
                 $errores['banco'] = 'El banco es obligatorio.';
-            } elseif (strlen($banco) > 50) {
-                $errores['banco'] = 'El banco no puede exceder 50 caracteres.';
+            } elseif (!in_array($banco, $bancos, true)) {
+                $errores['banco'] = 'Selecciona un banco válido.';
             }
         }
 

@@ -5,6 +5,7 @@ $app_name = defined('APP_NAME') ? APP_NAME : 'ASOBOSQUE';
 $nombre_usuario = htmlspecialchars((string) ($_SESSION['nombre'] ?? ''), ENT_QUOTES, 'UTF-8');
 $rol_usuario = (string) ($_SESSION['rol'] ?? '');
 
+$bancos = require __DIR__ . '/../../config/bancos.php';
 $vivienda_valor = old_get('vivienda_id', (string) ($_SESSION['vivienda_actual'] ?? ''));
 $tipo_valor = old_get('tipo', 'ordinario');
 $periodo_valor = old_get('periodo', '');
@@ -296,15 +297,17 @@ $es_extraordinario = $tipo_valor === 'extraordinario';
 
                                 <div class="col-md-8">
                                     <label for="banco" class="form-label">Banco</label>
-                                    <input
-                                        type="text"
-                                        class="form-control<?= isset($errores['banco']) ? ' is-invalid' : '' ?>"
+                                    <select
+                                        class="form-select<?= isset($errores['banco']) ? ' is-invalid' : '' ?>"
                                         id="banco"
                                         name="banco"
-                                        maxlength="50"
-                                        value="<?= htmlspecialchars($banco_valor, ENT_QUOTES, 'UTF-8') ?>"
                                         <?= $es_efectivo ? '' : 'required' ?>
                                     >
+                                        <option value="">Selecciona un banco</option>
+                                        <?php foreach ($bancos as $b): ?>
+                                            <option value="<?= htmlspecialchars($b, ENT_QUOTES, 'UTF-8') ?>" <?= $banco_valor === $b ? 'selected' : '' ?>><?= htmlspecialchars($b, ENT_QUOTES, 'UTF-8') ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
                                     <?php if (isset($errores['banco'])): ?>
                                         <div class="invalid-feedback"><?= htmlspecialchars((string) $errores['banco'], ENT_QUOTES, 'UTF-8') ?></div>
                                     <?php endif; ?>
