@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 46/75 tasks complete
+**Status:** 47/75 tasks complete
 
 **Current Phase:** Phase 4 — Notificaciones
 
@@ -24,7 +24,7 @@
 
 | 3 — Consulta de estado de cuenta | 3/3 | Done | TASK-036, TASK-037, TASK-038 |
 
-| 4 — Notificaciones | 2/4 | In progress | TASK-039, TASK-040 |
+| 4 — Notificaciones | 3/4 | In progress | TASK-039, TASK-040, TASK-041 |
 
 | 5 — Debe-Haber | 0/4 | Not started | - |
 
@@ -504,7 +504,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere sesión + CSRF (`requerirSesion()` + `csrf_verify()`). Valida `id` POST como entero positivo (404 si no). **Llama a `NotificacionRepository::marcarLeida($id, $_SESSION['usuario_id'])`** (ya existe de TASK-029 — UPDATE condicional `WHERE id=:id AND usuario_id=:uid AND leida=0`, retorna bool; nunca acepta `usuario_id` del POST). **Idempotente**: si el repo devuelve false (ya leída, o no pertenece al usuario, o no existe) → flash informativo ("Notificación no encontrada o ya marcada como leída") + redirect a `?c=Notificacion&a=listar`. Si devuelve true → flash éxito ("Notificación marcada como leída") + redirect a listar. PRG. Sin SQL en el controller.
 
-\- [ ] \*\*TASK-041\*\* — Hooks de notificación en `PagoController`
+\- [x] \*\*TASK-041\*\* — Hooks de notificación en `PagoController`
 
   Files: `app/controllers/PagoController.php`
 
