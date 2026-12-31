@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 47/75 tasks complete
+**Status:** 48/75 tasks complete
 
-**Current Phase:** Phase 4 — Notificaciones
+**Current Phase:** Phase 5 — Debe-Haber (transparencia)
 
 \---
 
@@ -24,7 +24,7 @@
 
 | 3 — Consulta de estado de cuenta | 3/3 | Done | TASK-036, TASK-037, TASK-038 |
 
-| 4 — Notificaciones | 3/4 | In progress | TASK-039, TASK-040, TASK-041 |
+| 4 — Notificaciones | 4/4 | Done | TASK-039, TASK-040, TASK-041, TASK-042 |
 
 | 5 — Debe-Haber | 0/4 | Not started | - |
 
@@ -510,7 +510,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: En `subirComprobante`: crear notificación a junta (todos o solo `recibido_por` si efectivo). En `confirmar`: notificar al usuario que subió (`pago_confirmado`). En `rechazar`: notificar al usuario que subió (`pago_rechazado`). Ya estaban mencionados en TASK-028/030/031; verificar que estén implementados.
 
-\- [ ] \*\*TASK-042\*\* — Contador de no leídas en navbar
+\- [x] \*\*TASK-042\*\* — Contador de no leídas en navbar
 
   Files: `app/views/layouts/navbar.php` (o el layout correspondiente)
 
