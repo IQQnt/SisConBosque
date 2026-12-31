@@ -180,7 +180,7 @@ class PagoController
             $bancos = require __DIR__ . '/../config/bancos.php';
             if ($banco === '') {
                 $errores['banco'] = 'El banco es obligatorio.';
-            } elseif (!in_array($banco, $bancos, true)) {
+            } elseif (!isset($bancos[$banco])) {
                 $errores['banco'] = 'Selecciona un banco válido.';
             }
         }

@@ -304,8 +304,10 @@ $es_extraordinario = $tipo_valor === 'extraordinario';
                                         <?= $es_efectivo ? '' : 'required' ?>
                                     >
                                         <option value="">Selecciona un banco</option>
-                                        <?php foreach ($bancos as $b): ?>
-                                            <option value="<?= htmlspecialchars($b, ENT_QUOTES, 'UTF-8') ?>" <?= $banco_valor === $b ? 'selected' : '' ?>><?= htmlspecialchars($b, ENT_QUOTES, 'UTF-8') ?></option>
+                                        <?php foreach ($bancos as $codigo => $nombre): ?>
+                                            <option value="<?= htmlspecialchars($codigo, ENT_QUOTES, 'UTF-8') ?>" <?= $banco_valor === $codigo ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($codigo . ' - ' . $nombre, ENT_QUOTES, 'UTF-8') ?>
+                                            </option>
                                         <?php endforeach; ?>
                                     </select>
                                     <?php if (isset($errores['banco'])): ?>
