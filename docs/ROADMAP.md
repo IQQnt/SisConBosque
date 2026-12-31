@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 38/75 tasks complete
+**Status:** 39/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 9/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032 |
+| 2 — Pagos | 10/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -416,7 +416,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Cola de pagos pendientes. Si el usuario en sesión es junta: filtra por `recibido_por = sesión` si `metodo='efectivo'`, sino muestra todos. Columnas: vivienda, propietario, tipo, período, monto USD, método, fecha de subida (formateada con `format_fecha_corta()`). Botón "Ver detalle".
 
-\- [ ] \*\*TASK-033\*\* — Crear vista `junta/pago_detalle`
+\- [x] \*\*TASK-033\*\* — Crear vista `junta/pago_detalle`
 
   Files: `app/views/junta/pago_detalle.php`
 
