@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 41/75 tasks complete
+**Status:** 42/75 tasks complete
 
 **Current Phase:** Phase 3 — Consulta de estado de cuenta
 
@@ -22,7 +22,7 @@
 
 | 2 — Pagos | 12/12 | Done | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035 |
 
-| 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
+| 3 — Consulta de estado de cuenta | 1/3 | In progress | TASK-036 |
 
 | 4 — Notificaciones | 0/4 | Not started | - |
 
@@ -458,7 +458,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 7\. \*\*Fechas en la vista\*\*: `fecha_pago` se muestra como fecha local (DATE, sin timezone). `creado_en` (si se muestra) se convierte de UTC a America/Caracas con `format_fecha()`.
 
-\- [ ] \*\*TASK-036\*\* — Crear `SolvenciaController::estadoCuenta`
+\- [x] \*\*TASK-036\*\* — Crear `SolvenciaController::estadoCuenta`
 
   Files: `app/controllers/SolvenciaController.php`
 
