@@ -502,7 +502,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/NotificacionController.php`
 
-  Notes: Requiere sesión + CSRF. "Verifica que la notificación pertenece al usuario en sesión. Llama a `NotificacionRepository::marcarLeida($id, $usuario_id)` (el repo hace el UPDATE con verificación de usuario internamente). Redirige."
+  Notes: Requiere sesión + CSRF (`requerirSesion()` + `csrf_verify()`). Valida `id` POST como entero positivo (404 si no). **Llama a `NotificacionRepository::marcarLeida($id, $_SESSION['usuario_id'])`** (ya existe de TASK-029 — UPDATE condicional `WHERE id=:id AND usuario_id=:uid AND leida=0`, retorna bool; nunca acepta `usuario_id` del POST). **Idempotente**: si el repo devuelve false (ya leída, o no pertenece al usuario, o no existe) → flash informativo ("Notificación no encontrada o ya marcada como leída") + redirect a `?c=Notificacion&a=listar`. Si devuelve true → flash éxito ("Notificación marcada como leída") + redirect a listar. PRG. Sin SQL en el controller.
 
 \- [ ] \*\*TASK-041\*\* — Hooks de notificación en `PagoController`
 
