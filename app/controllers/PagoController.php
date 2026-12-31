@@ -4,6 +4,7 @@ declare(strict_types=1);
 /**
  * Controlador de pagos.
  * TASK-028: subirComprobante() (form + POST, Forma B).
+ * TASK-030: confirmar() (transacción + UPDATE condicional).
  */
 class PagoController
 {
@@ -326,6 +327,83 @@ class PagoController
         old_clear();
         flash_set('exito', 'Comprobante subido correctamente. El pago queda pendiente de validación.');
         header('Location: ?c=Dashboard&a=index');
+        exit;
+    }
+
+    /**
+     * Confirma un pago pendiente. Solo rol junta.
+     * UPDATE condicional + notificación al usuario que subió, en transacción.
+     */
+    public function confirmar(): void
+    {
+        requerirSesion();
+        requiereRol(['junta']);
+        csrf_verify();
+
+        $usuario_id = (int) $_SESSION['usuario_id'];
+
+        $id_raw = $_POST['pago_id'] ?? $_POST['id'] ?? '';
+        if (!is_string($id_raw) || !ctype_digit($id_raw) || (int) $id_raw <= 0) {
+            render_error(404);
+        }
+        $id = (int) $id_raw;
+
+        $pdo = db_connect();
+        $pago_repo = new PagoRepository($pdo);
+        $notificacion_repo = new NotificacionRepository($pdo);
+
+        $pago = $pago_repo->obtenerPorId($id);
+        if ($pago === null) {
+            render_error(404);
+        }
+
+        // Pago en efectivo: solo quien lo recibió puede confirmarlo.
+        if ((string) $pago['metodo'] === 'efectivo') {
+            $recibido_por = $pago['recibido_por'] !== null ? (int) $pago['recibido_por'] : 0;
+            if ($recibido_por !== $usuario_id) {
+                render_error(403);
+            }
+        }
+
+        $solvencia_codigo = 'EB-' . date('Y') . '-' . str_pad((string) $id, 6, '0', STR_PAD_LEFT);
+        $confirmado_en = date('Y-m-d H:i:s');
+
+        try {
+            $pdo->beginTransaction();
+
+            $actualizados = $pago_repo->actualizarEstado($id, 'aprobado', [
+                'confirmado_por' => $usuario_id,
+                'confirmado_en' => $confirmado_en,
+                'solvencia_codigo' => $solvencia_codigo,
+            ]);
+
+            if ($actualizados === 0) {
+                $pdo->rollBack();
+                flash_set('error', 'Este pago ya fue procesado por otro miembro de la Junta');
+                header('Location: ?c=Pago&a=listarPendientes');
+                exit;
+            }
+
+            $vivienda_codigo = (string) ($pago['vivienda_codigo'] ?? '');
+            $periodo = (string) ($pago['periodo'] ?? '');
+            $mensaje = 'Tu pago de la vivienda ' . $vivienda_codigo . ' (' . $periodo
+                . ') fue confirmado. Solvencia: ' . $solvencia_codigo . '.';
+            $notificacion_repo->crear((int) $pago['creado_por'], 'pago_confirmado', $mensaje);
+
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            error_log('[PAGO] Error al confirmar pago #' . $id . ': ' . $e->getMessage());
+            flash_set('error', 'No se pudo confirmar el pago. Intenta de nuevo.');
+            header('Location: ?c=Pago&a=listarPendientes');
+            exit;
+        }
+
+        flash_set('exito', 'Pago confirmado correctamente. Se generó la solvencia ' . $solvencia_codigo . '.');
+        header('Location: ?c=Pago&a=listarPendientes');
         exit;
     }
 
