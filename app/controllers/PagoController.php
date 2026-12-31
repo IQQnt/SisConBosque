@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Controlador de pagos.
  * TASK-028: subirComprobante() (form + POST, Forma B).
  * TASK-030: confirmar() (transacción + UPDATE condicional).
+ * TASK-031: rechazar() (transacción + UPDATE condicional).
  */
 class PagoController
 {
@@ -403,6 +404,85 @@ class PagoController
         }
 
         flash_set('exito', 'Pago confirmado correctamente. Se generó la solvencia ' . $solvencia_codigo . '.');
+        header('Location: ?c=Pago&a=listarPendientes');
+        exit;
+    }
+
+    /**
+     * Rechaza un pago pendiente con motivo obligatorio. Solo rol junta.
+     * UPDATE condicional + notificación al usuario que subió, en transacción.
+     */
+    public function rechazar(): void
+    {
+        requerirSesion();
+        requiereRol(['junta']);
+        csrf_verify();
+
+        $id_raw = $_POST['pago_id'] ?? $_POST['id'] ?? '';
+        if (!is_string($id_raw) || !ctype_digit($id_raw) || (int) $id_raw <= 0) {
+            render_error(404);
+        }
+        $id = (int) $id_raw;
+
+        $pdo = db_connect();
+        $pago_repo = new PagoRepository($pdo);
+        $notificacion_repo = new NotificacionRepository($pdo);
+
+        $pago = $pago_repo->obtenerPorId($id);
+        if ($pago === null) {
+            render_error(404);
+        }
+
+        $motivo_raw = $_POST['motivo_rechazo'] ?? '';
+        $motivo_rechazo = is_string($motivo_raw) ? trim($motivo_raw) : '';
+
+        if ($motivo_rechazo === '') {
+            flash_set('error', 'El motivo de rechazo es obligatorio.');
+            header('Location: ?c=Pago&a=listarPendientes');
+            exit;
+        }
+
+        if (mb_strlen($motivo_rechazo, 'UTF-8') > 255) {
+            flash_set('error', 'El motivo de rechazo no puede exceder 255 caracteres.');
+            header('Location: ?c=Pago&a=listarPendientes');
+            exit;
+        }
+
+        try {
+            $pdo->beginTransaction();
+
+            $actualizados = $pago_repo->actualizarEstado($id, 'rechazado', [
+                'motivo_rechazo' => $motivo_rechazo,
+                'clave_unica' => null,
+            ]);
+
+            if ($actualizados === 0) {
+                $pdo->rollBack();
+                flash_set('error', 'Este pago ya fue procesado');
+                header('Location: ?c=Pago&a=listarPendientes');
+                exit;
+            }
+
+            $vivienda_codigo = (string) ($pago['vivienda_codigo'] ?? '');
+            $periodo = (string) ($pago['periodo'] ?? '');
+            $motivo_notificacion = mb_substr($motivo_rechazo, 0, 140, 'UTF-8');
+            $mensaje = 'Tu pago de la vivienda ' . $vivienda_codigo . ' (' . $periodo
+                . ') fue rechazado. Motivo: ' . $motivo_notificacion;
+            $notificacion_repo->crear((int) $pago['creado_por'], 'pago_rechazado', $mensaje);
+
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            error_log('[PAGO] Error al rechazar pago #' . $id . ': ' . $e->getMessage());
+            flash_set('error', 'No se pudo rechazar el pago. Intenta de nuevo.');
+            header('Location: ?c=Pago&a=listarPendientes');
+            exit;
+        }
+
+        flash_set('exito', 'Pago rechazado correctamente.');
         header('Location: ?c=Pago&a=listarPendientes');
         exit;
     }
