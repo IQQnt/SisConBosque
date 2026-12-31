@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 37/75 tasks complete
+**Status:** 38/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 8/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031 |
+| 2 — Pagos | 9/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -410,7 +410,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere rol `junta` + CSRF. Valida `motivo_rechazo` no vacío. \*\*`PagoRepository::actualizarEstado($id, 'rechazado', ['motivo_rechazo' => ..., 'clave_unica' => null])` — el repo hace el UPDATE con `WHERE id=:id AND estado='pendiente'` internamente. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado". Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_rechazado`). Commit.\*\* Redirige con flash.
 
-\- [ ] \*\*TASK-032\*\* — Crear vista `junta/pagos_pendientes`
+\- [x] \*\*TASK-032\*\* — Crear vista `junta/pagos_pendientes`
 
   Files: `app/views/junta/pagos_pendientes.php`
 
