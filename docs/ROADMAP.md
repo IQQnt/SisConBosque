@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 44/75 tasks complete
+**Status:** 45/75 tasks complete
 
 **Current Phase:** Phase 4 — Notificaciones
 
@@ -24,7 +24,7 @@
 
 | 3 — Consulta de estado de cuenta | 3/3 | Done | TASK-036, TASK-037, TASK-038 |
 
-| 4 — Notificaciones | 0/4 | Not started | - |
+| 4 — Notificaciones | 1/4 | In progress | TASK-039 |
 
 | 5 — Debe-Haber | 0/4 | Not started | - |
 
@@ -492,7 +492,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 4\. Notificación generada al confirmar/rechazar pago llega al usuario que subió.
 
-\- [ ] \*\*TASK-039\*\* — Crear `NotificacionController::listar` y vista
+\- [x] \*\*TASK-039\*\* — Crear `NotificacionController::listar` y vista
 
   Files: `app/controllers/NotificacionController.php`, `app/views/notificaciones/index.php`
 
