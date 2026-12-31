@@ -104,11 +104,16 @@ $tipo_seleccionado = $vivienda_actual !== null ? (string) ($vivienda_actual['tip
                             <?php endif; ?>
                         </p>
                     <?php endif; ?>
-                    <?php if ($puede_gestionar_accesos): ?>
-                        <a href="?c=AccesoVivienda&amp;a=gestionar&amp;vivienda_id=<?= $vivienda_seleccionada_id ?>" class="btn btn-outline-primary btn-sm">
-                            Gestionar accesos
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="?c=Solvencia&amp;a=estadoCuenta" class="btn btn-primary">
+                            Estado de cuenta
                         </a>
-                    <?php endif; ?>
+                        <?php if ($puede_gestionar_accesos): ?>
+                            <a href="?c=AccesoVivienda&amp;a=gestionar&amp;vivienda_id=<?= $vivienda_seleccionada_id ?>" class="btn btn-outline-primary btn-sm">
+                                Gestionar accesos
+                            </a>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
         <?php endif; ?>

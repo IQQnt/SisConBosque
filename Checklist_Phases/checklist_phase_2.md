@@ -4,7 +4,7 @@
 | Campo              | Detalle        |
 | :------------------ | :-------------- |
 | **Fecha**          | 2026-12-31     |
-| **Verificado por** | \[tu nombre\]  |
+| **Verificado por** | Sair           |
 | **Rama**           | develop → main |
 | **Tag**            | v0.3-phase2    |
 

@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 41/75 tasks complete
+**Status:** 44/75 tasks complete
 
-**Current Phase:** Phase 3 — Consulta de estado de cuenta
+**Current Phase:** Phase 4 — Notificaciones
 
 \---
 
@@ -22,7 +22,7 @@
 
 | 2 — Pagos | 12/12 | Done | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035 |
 
-| 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
+| 3 — Consulta de estado de cuenta | 3/3 | Done | TASK-036, TASK-037, TASK-038 |
 
 | 4 — Notificaciones | 0/4 | Not started | - |
 
@@ -458,19 +458,19 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 7\. \*\*Fechas en la vista\*\*: `fecha_pago` se muestra como fecha local (DATE, sin timezone). `creado_en` (si se muestra) se convierte de UTC a America/Caracas con `format_fecha()`.
 
-\- [ ] \*\*TASK-036\*\* — Crear `SolvenciaController::estadoCuenta`
+\- [x] \*\*TASK-036\*\* — Crear `SolvenciaController::estadoCuenta`
 
   Files: `app/controllers/SolvenciaController.php`
 
   Notes: Requiere sesión activa + `accesos_vivienda.activo=1` (cualquier rol) sobre la vivienda. Toma vivienda de `$_SESSION['vivienda_actual']` o `$_GET['vivienda_id']` (validando acceso). Consulta pagos del año en curso. \*\*Calcula el mes de inicio de cobro en PHP\*\*: `(new DateTime($vivienda['creado_en'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('America/Caracas'))->format('Y-m')`. \*\*No usar `DATE_FORMAT` de MySQL ni `CONVERT_TZ`.\*\* Construye array de 12 meses con estado: `pagado` (aprobado), `pendiente` (pendiente), `adeudado` (sin pago), `no aplica` (mes anterior al inicio de cobro).
 
-\- [ ] \*\*TASK-037\*\* — Crear vista `usuario/estado_cuenta`
+\- [x] \*\*TASK-037\*\* — Crear vista `usuario/estado_cuenta`
 
   Files: `app/views/usuario/estado_cuenta.php`
 
   Notes: Grid de 12 meses (enero a diciembre). Cada mes: nombre, estado (badge de color; `no aplica` en gris), link "Ver solvencia" si pagado. Selector de vivienda si el usuario tiene >1. Selector de año (opcional, default año actual). Fechas con `format_fecha_corta()`.
 
-\- [ ] \*\*TASK-038\*\* — Integrar link "Estado de cuenta" en dashboard del usuario
+\- [x] \*\*TASK-038\*\* — Integrar link "Estado de cuenta" en dashboard del usuario
 
   Files: `app/views/usuario/dashboard.php`
 
