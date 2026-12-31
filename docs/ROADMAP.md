@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 45/75 tasks complete
+**Status:** 46/75 tasks complete
 
 **Current Phase:** Phase 4 — Notificaciones
 
@@ -24,7 +24,7 @@
 
 | 3 — Consulta de estado de cuenta | 3/3 | Done | TASK-036, TASK-037, TASK-038 |
 
-| 4 — Notificaciones | 1/4 | In progress | TASK-039 |
+| 4 — Notificaciones | 2/4 | In progress | TASK-039, TASK-040 |
 
 | 5 — Debe-Haber | 0/4 | Not started | - |
 
@@ -498,7 +498,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere sesión. Lista notificaciones del usuario en sesión ordenadas por fecha descendente. Paginación. Marca visual si `leida=0`. Fechas con `format_fecha()`.
 
-\- [ ] \*\*TASK-040\*\* — Crear `NotificacionController::marcarLeida`
+\- [x] \*\*TASK-040\*\* — Crear `NotificacionController::marcarLeida`
 
   Files: `app/controllers/NotificacionController.php`
 
