@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 35/75 tasks complete
+**Status:** 36/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 6/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029 |
+| 2 — Pagos | 7/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -398,7 +398,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `crear($usuario_id, $tipo, $mensaje)`, `crearParaUsuarios($usuario_ids, $tipo, $mensaje)`, `listarPorUsuario($usuario_id)`, `contarNoLeidas($usuario_id)`, `marcarLeida($id, $usuario_id)`. PDO prepared.
 
-\- [ ] \*\*TASK-030\*\* — Crear `PagoController::confirmar` (transacción + UPDATE condicional)
+\- [x] \*\*TASK-030\*\* — Crear `PagoController::confirmar` (transacción + UPDATE condicional)
 
   Files: `app/controllers/PagoController.php`
 
