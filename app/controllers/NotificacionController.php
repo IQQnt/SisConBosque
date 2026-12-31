@@ -4,6 +4,7 @@ declare(strict_types=1);
 /**
  * Controlador de notificaciones del usuario en sesión.
  * TASK-039: listar() (historial paginado).
+ * TASK-040: marcarLeida() (actualización idempotente por usuario).
  */
 class NotificacionController
 {
@@ -38,5 +39,37 @@ class NotificacionController
         $flash_exito = flash_get('exito');
 
         require dirname(__DIR__) . '/views/notificaciones/index.php';
+    }
+
+    /**
+     * Marca una notificación del usuario en sesión como leída.
+     * Idempotente: si ya está leída, no existe o pertenece a otro usuario,
+     * informa sin modificar datos.
+     */
+    public function marcarLeida(): void
+    {
+        requerirSesion();
+        csrf_verify();
+
+        $id_raw = $_POST['id'] ?? '';
+        if (!is_string($id_raw) || !ctype_digit($id_raw) || (int) $id_raw <= 0) {
+            render_error(404);
+        }
+        $id = (int) $id_raw;
+
+        $usuario_id = (int) $_SESSION['usuario_id'];
+        $pdo = db_connect();
+        $notificacion_repo = new NotificacionRepository($pdo);
+
+        $actualizada = $notificacion_repo->marcarLeida($id, $usuario_id);
+
+        if ($actualizada) {
+            flash_set('exito', 'Notificación marcada como leída');
+        } else {
+            flash_set('error', 'Notificación no encontrada o ya marcada como leída');
+        }
+
+        header('Location: ?c=Notificacion&a=listar');
+        exit;
     }
 }
