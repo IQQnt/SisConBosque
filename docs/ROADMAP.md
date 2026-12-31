@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 34/75 tasks complete
+**Status:** 35/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 5/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028 |
+| 2 — Pagos | 6/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -392,7 +392,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere accesos_vivienda.activo=1 (cualquier rol) + CSRF. \*\*Forma B: validación por campo + preservar input con old_set/old_get; errores con flash_set('errores', ...). HTML5 (required, type="number", maxlength) + PHP re-valida.\*\* Form: vivienda (solo sus accesos activos), tipo, período, monto USD, tasa (precargada desde tasa.php, editable), monto Bs (calculado en PHP = monto_usd × tasa, no confiar en el form), referencia (últimos 4, regex ^\\d{4}$), banco, método, comprobante, "Recibido por" (solo si efectivo), \*\*fecha_pago (input type="date", columna NOT NULL en pagos)\*\*. \*\*Si tipo='ordinario': setea clave_unica = "O-{vivienda_id}-{periodo}". Si extraordinario: clave_unica = NULL.\*\* Transacción: PagoRepository::crear($datos) + NotificacionRepository::crear(...) (todos junta si transferencia/pago móvil; solo recibido_por si efectivo). \*\*Si el INSERT choca con UNIQUE (clave_unica) → rollback + flash "Ya tienes un pago pendiente o aprobado para este período."\*\* Redirige con flash. \*\*Expande `UsuarioRepository` (existente) con `listarPorRol('junta')` (método mínimo nuevo, para dropdown "Recibido por" si metodo='efectivo'). Crea `RecaudacionRepository` mínimo con `listarActivas()` (método mínimo nuevo, para selector de recaudaciones si tipo='extraordinario'; TASK-047/051 lo amplían).\*\*
 
-\- [ ] \*\*TASK-029\*\* — Crear `NotificacionRepository` (métodos base)
+\- [x] \*\*TASK-029\*\* — Crear `NotificacionRepository` (métodos base)
 
   Files: `app/repositories/NotificacionRepository.php`
 
