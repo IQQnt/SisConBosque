@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 33/75 tasks complete
+**Status:** 34/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 4/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027 |
+| 2 — Pagos | 5/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
