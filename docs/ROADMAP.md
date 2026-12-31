@@ -420,7 +420,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/views/junta/pago_detalle.php`
 
-  Notes: Detalle completo del pago: vivienda, propietario, tipo, período, montos (USD/Bs/tasa), referencia, banco, método, comprobante (link a `archivo.php`), usuario que subió, fecha de subida (con `format_fecha()`), "Recibido por". Botones "Confirmar" y "Rechazar" (con textarea de motivo). Deshabilitar botón al enviar (JS UX).
+  Notes: Requiere rol `junta`. \*\*Validar visibilidad\*\*: obtener el pago (`PagoRepository::obtenerPorId($id)`) y verificar que cumpla la misma regla de la cola: si `metodo='efectivo'` → `recibido_por === $_SESSION['usuario_id']`; si no → 403. Transferencia/pago_movil → cualquier junta puede ver. Detalle completo: vivienda, propietario, tipo, período, montos (USD/Bs/tasa), referencia, banco, método, comprobante (\*\*link a `archivo.php?tipo=pago&id={pago_id}`\*\* — el proxy valida sesión + autorización), usuario que subió (con `format_fecha()`), "Recibido por". \*\*Formularios POST con CSRF\*\*: "Confirmar" (a `?c=Pago&a=confirmar`) y "Rechazar" (a `?c=Pago&a=rechazar` con textarea `motivo_rechazo` obligatorio ≤255). \*\*Errores de validación de motivo (vacío/largo) se muestran junto al textarea\*\* (no solo flash arriba — el auditor lo señaló en TASK-031). Deshabilitar botón al enviar (JS UX). `htmlspecialchars()` en todo.
 
 \- [ ] \*\*TASK-034\*\* — Crear `SolvenciaController::ver` y vista imprimible
 
