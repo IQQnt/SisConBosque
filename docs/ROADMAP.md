@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 40/75 tasks complete
+**Status:** 41/75 tasks complete
 
-**Current Phase:** Phase 2 — Pagos
+**Current Phase:** Phase 3 — Consulta de estado de cuenta
 
 \---
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 11/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034 |
+| 2 — Pagos | 12/12 | Done | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -428,7 +428,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere sesión activa + acceso a la vivienda del pago (cualquier rol con `accesos_vivienda.activo=1`) o junta/admin. Muestra: código de solvencia, período, monto USD, monto Bs, fecha de pago (con `format_fecha_corta()`), referencia, nombre del propietario (desde `viviendas.propietario_id`), código de vivienda, "Confirmado por: [nombre]" (desde `pagos.confirmado_por`). CSS `@media print` para impresión limpia.
 
-- [ ] **TASK-035** — Botón "Descargar solvencia" en `junta/pago_detalle`
+- [x] **TASK-035** — Botón "Descargar solvencia" en `junta/pago_detalle`
 
   Files: `app/views/junta/pago_detalle.php`
 
