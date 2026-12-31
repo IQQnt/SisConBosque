@@ -428,11 +428,13 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere sesión activa + acceso a la vivienda del pago (cualquier rol con `accesos_vivienda.activo=1`) o junta/admin. Muestra: código de solvencia, período, monto USD, monto Bs, fecha de pago (con `format_fecha_corta()`), referencia, nombre del propietario (desde `viviendas.propietario_id`), código de vivienda, "Confirmado por: [nombre]" (desde `pagos.confirmado_por`). CSS `@media print` para impresión limpia.
 
-\- [ ] \*\*TASK-035\*\* — Botón "Descargar solvencia" en `junta/pago_detalle` y en `usuario/estado_cuenta`
+- [ ] **TASK-035** — Botón "Descargar solvencia" en `junta/pago_detalle`
 
-  Files: `app/views/junta/pago_detalle.php`, `app/views/usuario/estado_cuenta.php`
+  Files: `app/views/junta/pago_detalle.php`
 
-  Notes: Link a `?c=Solvencia&a=ver&pago_id=X`. La descarga es la vista imprimible (el usuario usa "Imprimir → Guardar como PDF" del navegador).
+  Notes: En la vista de detalle de pago, agregar el botón/link "Descargar solvencia" (o "Ver solvencia") **solo si `pago.estado === 'aprobado'` y `pago.solvencia_codigo` no vacío**. Link a `?c=Solvencia&a=ver&pago_id={pago_id}`. La descarga es la vista imprimible (el usuario usa "Imprimir → Guardar como PDF" del navegador). Si el pago está pendiente o rechazado, NO mostrar el botón (o mostrarlo deshabilitado con leyenda "Pendiente de aprobación"). Mantener el resto de la vista intacto. `htmlspecialchars()` en el link.
+
+  **Nota:** la parte de `usuario/estado_cuenta.php` mencionada en la versión original de TASK-035 queda cubierta por TASK-037 ("link 'Ver solvencia' si pagado"). No tocar ese archivo en esta task (no existe aún).
 
 \---
 
