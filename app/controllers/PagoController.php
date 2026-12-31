@@ -7,6 +7,7 @@ declare(strict_types=1);
  * TASK-030: confirmar() (transacción + UPDATE condicional).
  * TASK-031: rechazar() (transacción + UPDATE condicional).
  * TASK-032: listarPendientes() (cola de pagos pendientes para la Junta).
+ * TASK-033: verDetalle() (detalle de pago para la Junta).
  */
 class PagoController
 {
@@ -333,6 +334,46 @@ class PagoController
     }
 
     /**
+     * Detalle de un pago pendiente para la Junta Directiva.
+     * Misma regla de visibilidad que la cola: efectivo solo si recibido_por = sesión.
+     */
+    public function verDetalle(): void
+    {
+        requerirSesion();
+        requiereRol(['junta']);
+
+        $id_raw = $_GET['pago_id'] ?? '';
+        if (!is_string($id_raw) || !ctype_digit($id_raw) || (int) $id_raw <= 0) {
+            render_error(404);
+        }
+        $id = (int) $id_raw;
+
+        $pdo = db_connect();
+        $pago_repo = new PagoRepository($pdo);
+        $pago = $pago_repo->obtenerPorId($id);
+        if ($pago === null) {
+            render_error(404);
+        }
+
+        $usuario_id = (int) $_SESSION['usuario_id'];
+        if ((string) ($pago['metodo'] ?? '') === 'efectivo') {
+            $recibido_por = $pago['recibido_por'] !== null ? (int) $pago['recibido_por'] : 0;
+            if ($recibido_por !== $usuario_id) {
+                render_error(403);
+            }
+        }
+
+        $errores = flash_get('errores', []);
+        if (!is_array($errores)) {
+            $errores = [];
+        }
+        $flash_error = flash_get('error');
+        $flash_exito = flash_get('exito');
+
+        require dirname(__DIR__) . '/views/junta/pago_detalle.php';
+    }
+
+    /**
      * Cola de pagos pendientes para la Junta Directiva.
      * Cada miembro ve todos los no-efectivo y solo los efectivo recibidos por él.
      */
@@ -453,18 +494,28 @@ class PagoController
             render_error(404);
         }
 
+        // Misma regla de visibilidad que la cola: efectivo solo para recibido_por.
+        if ((string) ($pago['metodo'] ?? '') === 'efectivo') {
+            $recibido_por = $pago['recibido_por'] !== null ? (int) $pago['recibido_por'] : 0;
+            if ($recibido_por !== (int) $_SESSION['usuario_id']) {
+                render_error(403);
+            }
+        }
+
         $motivo_raw = $_POST['motivo_rechazo'] ?? '';
         $motivo_rechazo = is_string($motivo_raw) ? trim($motivo_raw) : '';
 
         if ($motivo_rechazo === '') {
-            flash_set('error', 'El motivo de rechazo es obligatorio.');
-            header('Location: ?c=Pago&a=listarPendientes');
+            flash_set('errores', ['motivo_rechazo' => 'El motivo de rechazo es obligatorio.']);
+            old_set(['motivo_rechazo' => is_string($motivo_raw) ? $motivo_raw : '']);
+            header('Location: ?c=Pago&a=verDetalle&pago_id=' . $id);
             exit;
         }
 
         if (mb_strlen($motivo_rechazo, 'UTF-8') > 255) {
-            flash_set('error', 'El motivo de rechazo no puede exceder 255 caracteres.');
-            header('Location: ?c=Pago&a=listarPendientes');
+            flash_set('errores', ['motivo_rechazo' => 'El motivo de rechazo no puede exceder 255 caracteres.']);
+            old_set(['motivo_rechazo' => is_string($motivo_raw) ? $motivo_raw : '']);
+            header('Location: ?c=Pago&a=verDetalle&pago_id=' . $id);
             exit;
         }
 
