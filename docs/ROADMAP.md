@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 36/75 tasks complete
+**Status:** 37/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 7/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030 |
+| 2 — Pagos | 8/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -404,7 +404,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere rol `junta` + CSRF. Valida: si `metodo='efectivo'` y `recibido_por != sesión` → `render_error(403)`. Genera `solvencia_codigo = 'EB-' . date('Y') . '-' . str_pad($id, 6, '0', STR_PAD_LEFT)`. \*\*`PagoRepository::actualizarEstado($id, 'aprobado', ['confirmado_por' => ..., 'confirmado_en' => ..., 'solvencia_codigo' => ...])` — el repo hace el UPDATE con `WHERE id=:id AND estado='pendiente'` internamente y devuelve `rowCount()`. Si `rowCount() === 0` → rollback + flash "Este pago ya fue procesado por otro miembro de la Junta" (sin notificación). Si `rowCount() === 1` → `INSERT notificaciones` (usuario que subió, tipo `pago_confirmado`). Commit.\*\* Redirige con flash.
 
-\- [ ] \*\*TASK-031\*\* — Crear `PagoController::rechazar` (transacción + UPDATE condicional)
+\- [x] \*\*TASK-031\*\* — Crear `PagoController::rechazar` (transacción + UPDATE condicional)
 
   Files: `app/controllers/PagoController.php`
 
