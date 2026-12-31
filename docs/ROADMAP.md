@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 43/75 tasks complete
+**Status:** 44/75 tasks complete
 
-**Current Phase:** Phase 3 — Consulta de estado de cuenta
+**Current Phase:** Phase 4 — Notificaciones
 
 \---
 
@@ -22,7 +22,7 @@
 
 | 2 — Pagos | 12/12 | Done | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034, TASK-035 |
 
-| 3 — Consulta de estado de cuenta | 2/3 | In progress | TASK-036, TASK-037 |
+| 3 — Consulta de estado de cuenta | 3/3 | Done | TASK-036, TASK-037, TASK-038 |
 
 | 4 — Notificaciones | 0/4 | Not started | - |
 
@@ -470,7 +470,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Grid de 12 meses (enero a diciembre). Cada mes: nombre, estado (badge de color; `no aplica` en gris), link "Ver solvencia" si pagado. Selector de vivienda si el usuario tiene >1. Selector de año (opcional, default año actual). Fechas con `format_fecha_corta()`.
 
-\- [ ] \*\*TASK-038\*\* — Integrar link "Estado de cuenta" en dashboard del usuario
+\- [x] \*\*TASK-038\*\* — Integrar link "Estado de cuenta" en dashboard del usuario
 
   Files: `app/views/usuario/dashboard.php`
 
