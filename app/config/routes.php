@@ -15,7 +15,7 @@ return [
     'Usuario'        => ['listar' => ['GET'], 'crear' => ['GET', 'POST'], 'editar' => ['GET', 'POST'], 'desactivar' => ['POST'], 'resetPassword' => ['GET', 'POST']],
     'Vivienda'       => ['listar' => ['GET'], 'crear' => ['GET', 'POST'], 'editar' => ['GET', 'POST']],
     'AccesoVivienda' => ['crearInquilino' => ['POST'], 'gestionar' => ['GET'], 'revocar' => ['POST']],
-    'Pago'           => ['subirComprobante' => ['GET', 'POST'], 'confirmar' => ['POST'], 'rechazar' => ['POST']],
+    'Pago'           => ['subirComprobante' => ['GET', 'POST'], 'listarPendientes' => ['GET'], 'confirmar' => ['POST'], 'rechazar' => ['POST']],
     'Solvencia'      => ['ver' => ['GET'], 'estadoCuenta' => ['GET']],
     'Recaudacion'    => ['crear' => ['GET', 'POST'], 'listar' => ['GET'], 'cerrar' => ['POST'], 'verActivas' => ['GET']],
     'DebeHaber'      => ['subir' => ['GET', 'POST'], 'ver' => ['GET']],

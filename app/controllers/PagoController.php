@@ -6,6 +6,7 @@ declare(strict_types=1);
  * TASK-028: subirComprobante() (form + POST, Forma B).
  * TASK-030: confirmar() (transacción + UPDATE condicional).
  * TASK-031: rechazar() (transacción + UPDATE condicional).
+ * TASK-032: listarPendientes() (cola de pagos pendientes para la Junta).
  */
 class PagoController
 {
@@ -329,6 +330,25 @@ class PagoController
         flash_set('exito', 'Comprobante subido correctamente. El pago queda pendiente de validación.');
         header('Location: ?c=Dashboard&a=index');
         exit;
+    }
+
+    /**
+     * Cola de pagos pendientes para la Junta Directiva.
+     * Cada miembro ve todos los no-efectivo y solo los efectivo recibidos por él.
+     */
+    public function listarPendientes(): void
+    {
+        requerirSesion();
+        requiereRol(['junta']);
+
+        $pdo = db_connect();
+        $pago_repo = new PagoRepository($pdo);
+        $pagos = $pago_repo->listarPendientesPorRecibidoPor((int) $_SESSION['usuario_id']);
+
+        $flash_error = flash_get('error');
+        $flash_exito = flash_get('exito');
+
+        require dirname(__DIR__) . '/views/junta/pagos_pendientes.php';
     }
 
     /**

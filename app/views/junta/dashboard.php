@@ -53,12 +53,10 @@ $nombre_seguro = htmlspecialchars((string) ($nombre ?? ''), ENT_QUOTES, 'UTF-8')
         <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <h2 class="h5 mb-1">Pagos pendientes</h2>
-                <p class="text-muted small mb-0">Disponible próximamente (Phase 2).</p>
+                <p class="text-muted small mb-0">Revisa y confirma o rechaza los comprobantes subidos por los usuarios.</p>
             </div>
             <a href="?c=Pago&amp;a=listarPendientes"
-               class="btn btn-primary disabled"
-               aria-disabled="true"
-               tabindex="-1">Pagos pendientes</a>
+               class="btn btn-primary">Pagos pendientes</a>
         </div>
     </div>
 </main>
