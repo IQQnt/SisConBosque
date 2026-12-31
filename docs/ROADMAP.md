@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 39/75 tasks complete
+**Status:** 40/75 tasks complete
 
 **Current Phase:** Phase 2 — Pagos
 
@@ -20,7 +20,7 @@
 
 | 1 — Viviendas y accesos | 11/11 | Done | TASK-013, TASK-014, TASK-015, TASK-016, TASK-017, TASK-018, TASK-019, TASK-020, TASK-021, TASK-022, TASK-023 |
 
-| 2 — Pagos | 10/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033 |
+| 2 — Pagos | 11/12 | In progress | TASK-024, TASK-025, TASK-026, TASK-027, TASK-028, TASK-029, TASK-030, TASK-031, TASK-032, TASK-033, TASK-034 |
 
 | 3 — Consulta de estado de cuenta | 0/3 | Not started | - |
 
@@ -422,7 +422,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere rol `junta`. \*\*Validar visibilidad\*\*: obtener el pago (`PagoRepository::obtenerPorId($id)`) y verificar que cumpla la misma regla de la cola: si `metodo='efectivo'` → `recibido_por === $_SESSION['usuario_id']`; si no → 403. Transferencia/pago_movil → cualquier junta puede ver. Detalle completo: vivienda, propietario, tipo, período, montos (USD/Bs/tasa), referencia, banco, método, comprobante (\*\*link a `archivo.php?tipo=pago&id={pago_id}`\*\* — el proxy valida sesión + autorización), usuario que subió (con `format_fecha()`), "Recibido por". \*\*Formularios POST con CSRF\*\*: "Confirmar" (a `?c=Pago&a=confirmar`) y "Rechazar" (a `?c=Pago&a=rechazar` con textarea `motivo_rechazo` obligatorio ≤255). \*\*Errores de validación de motivo (vacío/largo) se muestran junto al textarea\*\* (no solo flash arriba — el auditor lo señaló en TASK-031). Deshabilitar botón al enviar (JS UX). `htmlspecialchars()` en todo.
 
-\- [ ] \*\*TASK-034\*\* — Crear `SolvenciaController::ver` y vista imprimible
+\- [x] \*\*TASK-034\*\* — Crear `SolvenciaController::ver` y vista imprimible
 
   Files: `app/controllers/SolvenciaController.php`, `app/views/solvencias/solvencia.php`
 
