@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /**
  * Repositorio de acceso a datos para la tabla notificaciones.
- * TASK-028: crear() mínimo; TASK-029: métodos base completos.
+ * TASK-028: crear() mínimo; TASK-029: métodos base completos;
+ * TASK-039: listado paginado y conteo por usuario.
  */
 class NotificacionRepository
 {
@@ -77,6 +78,46 @@ class NotificacionRepository
         $stmt->execute([':usuario_id' => $usuario_id]);
 
         return $stmt->fetchAll();
+    }
+
+    /**
+     * Lista las notificaciones de un usuario, más recientes primero, con paginación.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function listarPorUsuarioPaginado(int $usuario_id, int $limit = 20, int $offset = 0): array
+    {
+        $limit = max(1, min(100, $limit));
+        $offset = max(0, $offset);
+
+        $stmt = $this->pdo->prepare(
+            'SELECT *
+             FROM notificaciones
+             WHERE usuario_id = :usuario_id
+             ORDER BY creado_en DESC, id DESC
+             LIMIT :limit OFFSET :offset'
+        );
+        $stmt->bindValue(':usuario_id', $usuario_id, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Cuenta todas las notificaciones (leídas y no leídas) de un usuario.
+     */
+    public function contarPorUsuario(int $usuario_id): int
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT COUNT(*)
+             FROM notificaciones
+             WHERE usuario_id = :usuario_id'
+        );
+        $stmt->execute([':usuario_id' => $usuario_id]);
+
+        return (int) $stmt->fetchColumn();
     }
 
     /**

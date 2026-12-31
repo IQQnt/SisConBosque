@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 44/75 tasks complete
+**Status:** 48/75 tasks complete
 
-**Current Phase:** Phase 4 — Notificaciones
+**Current Phase:** Phase 5 — Debe-Haber (transparencia)
 
 \---
 
@@ -24,7 +24,7 @@
 
 | 3 — Consulta de estado de cuenta | 3/3 | Done | TASK-036, TASK-037, TASK-038 |
 
-| 4 — Notificaciones | 0/4 | Not started | - |
+| 4 — Notificaciones | 4/4 | Done | TASK-039, TASK-040, TASK-041, TASK-042 |
 
 | 5 — Debe-Haber | 0/4 | Not started | - |
 
@@ -492,25 +492,25 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 4\. Notificación generada al confirmar/rechazar pago llega al usuario que subió.
 
-\- [ ] \*\*TASK-039\*\* — Crear `NotificacionController::listar` y vista
+\- [x] \*\*TASK-039\*\* — Crear `NotificacionController::listar` y vista
 
   Files: `app/controllers/NotificacionController.php`, `app/views/notificaciones/index.php`
 
   Notes: Requiere sesión. Lista notificaciones del usuario en sesión ordenadas por fecha descendente. Paginación. Marca visual si `leida=0`. Fechas con `format_fecha()`.
 
-\- [ ] \*\*TASK-040\*\* — Crear `NotificacionController::marcarLeida`
+\- [x] \*\*TASK-040\*\* — Crear `NotificacionController::marcarLeida`
 
   Files: `app/controllers/NotificacionController.php`
 
-  Notes: Requiere sesión + CSRF. "Verifica que la notificación pertenece al usuario en sesión. Llama a `NotificacionRepository::marcarLeida($id, $usuario_id)` (el repo hace el UPDATE con verificación de usuario internamente). Redirige."
+  Notes: Requiere sesión + CSRF (`requerirSesion()` + `csrf_verify()`). Valida `id` POST como entero positivo (404 si no). **Llama a `NotificacionRepository::marcarLeida($id, $_SESSION['usuario_id'])`** (ya existe de TASK-029 — UPDATE condicional `WHERE id=:id AND usuario_id=:uid AND leida=0`, retorna bool; nunca acepta `usuario_id` del POST). **Idempotente**: si el repo devuelve false (ya leída, o no pertenece al usuario, o no existe) → flash informativo ("Notificación no encontrada o ya marcada como leída") + redirect a `?c=Notificacion&a=listar`. Si devuelve true → flash éxito ("Notificación marcada como leída") + redirect a listar. PRG. Sin SQL en el controller.
 
-\- [ ] \*\*TASK-041\*\* — Hooks de notificación en `PagoController`
+\- [x] \*\*TASK-041\*\* — Hooks de notificación en `PagoController`
 
   Files: `app/controllers/PagoController.php`
 
   Notes: En `subirComprobante`: crear notificación a junta (todos o solo `recibido_por` si efectivo). En `confirmar`: notificar al usuario que subió (`pago_confirmado`). En `rechazar`: notificar al usuario que subió (`pago_rechazado`). Ya estaban mencionados en TASK-028/030/031; verificar que estén implementados.
 
-\- [ ] \*\*TASK-042\*\* — Contador de no leídas en navbar
+\- [x] \*\*TASK-042\*\* — Contador de no leídas en navbar
 
   Files: `app/views/layouts/navbar.php` (o el layout correspondiente)
 

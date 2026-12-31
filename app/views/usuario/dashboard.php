@@ -16,19 +16,9 @@ $tipo_seleccionado = $vivienda_actual !== null ? (string) ($vivienda_actual['tip
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-        <a class="navbar-brand" href="?c=Dashboard&amp;a=index"><?= htmlspecialchars($app_name, ENT_QUOTES, 'UTF-8') ?></a>
-        <div class="d-flex align-items-center text-white gap-3">
-            <span class="badge bg-secondary">Usuario</span>
-            <span class="small"><?= $nombre_seguro ?></span>
-            <form method="POST" action="?c=Auth&amp;a=logout" class="m-0">
-                <?= csrf_field() ?>
-                <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
-            </form>
-        </div>
-    </div>
-</nav>
+<?php
+require dirname(__DIR__) . '/layouts/navbar.php';
+?>
 
 <main class="container py-5">
     <?php if (!empty($flash_error)): ?>
