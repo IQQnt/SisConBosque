@@ -5,9 +5,42 @@ declare(strict_types=1);
  * Controlador de recaudaciones extraordinarias.
  * TASK-048: crear() (form + POST, Forma B, transacción e idempotencia por request_id).
  * TASK-049: listar(), cerrar() y vista de gestión para la Junta.
+ * TASK-050: verActivas() y vista de recaudaciones activas para usuarios con acceso.
  */
 class RecaudacionController
 {
+    /**
+     * Listado de recaudaciones extraordinarias activas.
+     * Autorizado por accesos_vivienda.activo=1 (cualquier rol); sin acceso → 403,
+     * salvo usuario sin viviendas asignadas que ve un mensaje informativo.
+     */
+    public function verActivas(): void
+    {
+        requerirSesion();
+
+        $usuario_id = (int) $_SESSION['usuario_id'];
+        $rol = (string) ($_SESSION['rol'] ?? '');
+
+        $pdo = db_connect();
+        $vivienda_repo = new ViviendaRepository($pdo);
+        $viviendas = $vivienda_repo->obtenerPorUsuario($usuario_id);
+
+        if (empty($viviendas)) {
+            if ($rol !== 'usuario') {
+                render_error(403);
+            }
+            $recaudaciones = [];
+        } else {
+            $recaudacion_repo = new RecaudacionRepository($pdo);
+            $recaudaciones = $recaudacion_repo->listarActivas();
+        }
+
+        $flash_error = flash_get('error');
+        $flash_exito = flash_get('exito');
+
+        require dirname(__DIR__) . '/views/usuario/recaudaciones.php';
+    }
+
     /**
      * Listado de todas las recaudaciones (activas y cerradas) con acciones.
      * Solo rol junta.
