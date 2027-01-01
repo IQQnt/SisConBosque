@@ -287,13 +287,12 @@ class UsuarioRepository
     }
 
     /**
-     * Partial update: key ausente en $datos mantiene el valor actual en BD;
-     * key presente con null → nullar (intencional).
-     * Campos fuera de [nombre, cedula, email, telefono, username, rol, activo]
-     * son ignorados (p.ej. password_hash, codigo_activacion_hash, sesion_version, creado_en).
-     * Si el rol cambia respecto al valor actual, incrementa sesion_version.
-     * true = usuario existía + UPDATE ejecutado (no-op OK, MySQL rowCount=0 normal);
-     * false = usuario no existe. NO toca password_hash.
+     * Partial update de perfil: nombre, cedula, email, telefono, username, rol.
+     * NUNCA modifica password_hash ni activo (activo se cambia solo por
+     * desactivar() o activarCuenta() — evita bypass de activación).
+     * Key ausente en $datos mantiene el valor actual; key presente con null
+     * → nullar (intencional). Campos fuera de la lista son ignorados.
+     * true = usuario existía + UPDATE ejecutado (no-op OK); false = usuario no existe.
      *
      * @param array<string, mixed> $datos
      */
@@ -304,7 +303,7 @@ class UsuarioRepository
             return false; // usuario no existe
         }
 
-        $campos = ['nombre', 'cedula', 'email', 'telefono', 'username', 'rol', 'activo'];
+        $campos = ['nombre', 'cedula', 'email', 'telefono', 'username', 'rol'];
         $sets = [];
         $params = [':id' => $id];
 
@@ -316,8 +315,12 @@ class UsuarioRepository
             // key ausente → no se incluye en SET (mantiene valor actual en BD)
         }
 
-        // sesion_version se incrementa solo si rol cambió (mantener lógica actual)
-        if (array_key_exists('rol', $datos) && $datos['rol'] !== $existe['rol']) {
+        // sesion_version se incrementa solo si rol es válido y difiere del actual
+        if (array_key_exists('rol', $datos)
+            && is_string($datos['rol'])
+            && in_array($datos['rol'], ['admin', 'junta', 'usuario'], true)
+            && $datos['rol'] !== $existe['rol']
+        ) {
             $sets[] = 'sesion_version = sesion_version + 1';
         }
 
