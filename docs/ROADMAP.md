@@ -642,13 +642,13 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`
 
-  Notes: Requiere rol `admin` + CSRF. Form: rol (admin/junta/usuario), username (opcional), cédula, email, nombre, teléfono, contraseña. Genera contraseña temporal aleatoria si no se ingresa. Valida: al menos uno de username/cedula/email. Crea el usuario con `activo=1` y `password_hash` (no pasa por flujo de activación).
+  Notes: Requiere rol `admin` + CSRF. Form: rol (admin/junta/usuario), username (opcional), cédula, email, nombre, teléfono, contraseña. Genera contraseña temporal aleatoria si no se ingresa. Valida: al menos uno de username/cedula/email (y formato/uniqueness de `cedula`/`email`/`username` según constraints UNIQUE de `usuarios`, evitando error 23000 sin controlar). Crea el usuario con `activo=1` (pasar `'activo' => 1` explícito a `UsuarioRepository::crear()`, cuyo default es `0` para carga masiva/inquilinos) y `password_hash` (`password_hash()`; `codigo_activacion_hash=NULL` — no pasa por flujo de activación). \*\*Muestra la contraseña UNA SOLA VEZ al admin\*\* (patrón TASK-019, nunca en logs). \*\*Validación Forma B\*\* (invariante AGENTS.md — "crear usuario"): errores por campo con `flash_set('errores', $errores)` + `old_set($_POST)` + redirect PRG; la vista pinta `flash_get('errores')` y `old_get()`, y se limpia con `old_clear()` al éxito.
 
 \- [ ] \*\*TASK-056\*\* — Crear `UsuarioController::editar` y desactivar
 
-  Files: `app/controllers/UsuarioController.php`
+  Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`
 
-  Notes: Requiere rol `admin` + CSRF. Permite cambiar todos los campos excepto `password_hash`. Botón "Desactivar" → `activo=0`. Al desactivar, `UsuarioRepository::desactivar($id)` incrementa `sesion_version` (coherencia TASK-020/057 — sesión del desactivado muere en el siguiente request).
+  Notes: Requiere rol `admin` + CSRF. Permite cambiar los campos de perfil/rol (`nombre`, `username`, `cedula`, `email`, `telefono`, `rol`) — \*\*NO `password_hash` y NO `activo` desde editar\*\* (aclaración al texto original "todos los campos excepto `password_hash`": el campo `activo` NO es editable en el form; desactivar es acción separada y `actualizar()` no debe modificar `activo`, evitando reactivaciones accidentales o bypass de activación). Reutiliza la vista `app/views/admin/usuarios/form.php` de TASK-055 (ya incluida en `Files` arriba; en edición no se pide contraseña y action apunta a `?c=Usuario&a=editar`). Botón "Desactivar" → POST a `?c=Usuario&a=desactivar` (método `desactivar()` en `UsuarioController` + ruta `desactivar` POST ya whitelisteada en `routes.php`, no requiere tocar `routes.php`) que llama a `UsuarioRepository::desactivar($id)` incrementando `sesion_version` (coherencia TASK-020/057 — sesión del desactivado muere en el siguiente request; nunca `DELETE FROM`). \*\*Cambio de `rol` e invalidación de sesión\*\*: como `requerirSesion()` solo compara `sesion_version` y `requiereRol()` lee `$_SESSION['rol']` cacheado en sesión, si en editar cambia `rol` respecto al valor actual en BD, el UPDATE debe incrementar también `sesion_version = sesion_version + 1` para que la sesión abierta del usuario se invalide y renueve su rol en el próximo login. \*\*Validación Forma B\*\* (errores por campo + `old_set`/`old_get` + PRG; mínimo uno de username/cédula/email).
 
 \- [ ] \*\*TASK-057\*\* — Crear `UsuarioController::resetPassword`
 
@@ -680,7 +680,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/ConfiguracionController.php`, `app/views/admin/configuracion/index.php`
 
-  Notes: \*\*Ruta: GET `?c=Configuracion&a=index`\*\* (muestra form) + \*\*POST `?c=Configuracion&a=actualizar`\*\* (procesa). El form action apunta a `?c=Configuracion&a=actualizar`. (Ambas rutas ya whitelisteadas en routes.php — TASK-006.) Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida `> 0`. `ConfiguracionRepository::actualizar($valor, $usuario_id)` (el repo hace el UPDATE con `WHERE id=1` internamente).
+  Notes: \*\*Ruta: GET `?c=Configuracion&a=index`\*\* (muestra form) + \*\*POST `?c=Configuracion&a=actualizar`\*\* (procesa). El form action apunta a `?c=Configuracion&a=actualizar`. (Ambas rutas ya whitelisteadas en routes.php — TASK-006.) Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida numérico y `> 0`. \*\*Forma B\*\* si inválido (invariante AGENTS.md para "configuración"): error por campo `cuota_ordinaria_usd` + `old_set`/`old_get` + PRG a `?c=Configuracion&a=index`; `old_clear()` + flash éxito al guardar. `ConfiguracionRepository::actualizar($valor, $usuario_id)` (el repo hace el UPDATE con `WHERE id=1` internamente). Ojo: `ConfiguracionController` debe existir con ambos métodos `index()` y `actualizar()` públicos (`routes.php` whitelistea `index` y `actualizar`).
 
 \- [ ] \*\*TASK-060\*\* — Usar `configuracion.cuota_ordinaria_usd` en `PagoController::subirComprobante`
 
