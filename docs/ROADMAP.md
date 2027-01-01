@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 51/75 tasks complete
+**Status:** 52/75 tasks complete
 
-**Current Phase:** Phase 5 — Debe-Haber (transparencia)
+**Current Phase:** Phase 6 — Recaudaciones extraordinarias
 
 \---
 
@@ -26,7 +26,7 @@
 
 | 4 — Notificaciones | 4/4 | Done | TASK-039, TASK-040, TASK-041, TASK-042 |
 
-| 5 — Debe-Haber | 3/4 | In progress | TASK-043, TASK-044, TASK-045 |
+| 5 — Debe-Haber | 4/4 | Done | TASK-043, TASK-044, TASK-045, TASK-046 |
 
 | 6 — Recaudaciones extraordinarias | 0/6 | Not started | - |
 
@@ -550,7 +550,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere sesión. Selector de período (YYYY-MM). Muestra el documento del período: si es imagen → `<img>`, si es PDF → `<iframe>` o `<embed>`. Link de descarga. Mensaje si no existe.
 
-\- [ ] \*\*TASK-046\*\* — Links "Transparencia" y "Mi vivienda" en dashboards
+\- [x] \*\*TASK-046\*\* — Links "Transparencia" y "Mi vivienda" en dashboards
 
   Files: `app/views/usuario/dashboard.php`, `app/views/junta/dashboard.php`, `app/views/admin/dashboard.php`
 
