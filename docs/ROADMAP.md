@@ -592,11 +592,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere rol `junta`. Listado de recaudaciones con estado (`RecaudacionRepository::listarTodas()`). Botón "Cerrar" para las activas (form POST con CSRF). \*\*Incluye `RecaudacionController::cerrar()`\*\* (ruta `Recaudacion::cerrar` ya whitelistea POST): `requerirSesion()` + `requiereRol(['junta'])` + `csrf_verify()`; valida `id` POST entero positivo (404 si no); `RecaudacionRepository::obtenerPorId($id)` → 404 si no existe; llama `RecaudacionRepository::cerrar($id)` (`UPDATE` condicional `WHERE estado='activa'`, sin SQL en controller). Si retorna `true` → flash éxito "Recaudación cerrada." + redirect PRG a `?c=Recaudacion&a=listar`. Si retorna `false` (ya estaba cerrada) → idempotente: flash "La recaudación ya estaba cerrada." + redirect a `listar`, sin error. \*\*En este mismo commit\*\*, `RecaudacionController::crear()` cambia su redirect de éxito y de colisión idempotente (`request_id` UNIQUE) a `?c=Recaudacion&a=listar`.
 
-\- [ ] \*\*TASK-050\*\* — Vista `usuario/recaudaciones`
+\- [ ] \*\*TASK-050\*\* — Vista `usuario/recaudaciones` y `RecaudacionController::verActivas`
 
-  Files: `app/views/usuario/recaudaciones.php`
+  Files: `app/views/usuario/recaudaciones.php`, `app/controllers/RecaudacionController.php`
 
-  Notes: Listado de recaudaciones activas. Botón "Subir comprobante" (link a `PagoController::subirComprobante` con `recaudacion_id` preseleccionado).
+  Notes: Añade `RecaudacionController::verActivas()` (GET, ya whitelisteado en `routes.php`; ruta `?c=Recaudacion&a=verActivas`) y crea `app/views/usuario/recaudaciones.php`. Listado de recaudaciones activas (`RecaudacionRepository::listarActivas()`). Autorización ortogonal al rol: `requerirSesion()` + verificar al menos un `accesos_vivienda.activo=1` vía `ViviendaRepository::obtenerPorUsuario($_SESSION['usuario_id'])` (NO restringe por rol: `admin`/`junta` con acceso activo sí entran; `admin`/`junta` sin accesos → 403; `usuario` con accesos → ok; `usuario` sin accesos → 403 o mensaje "No tienes viviendas asignadas", mismo patrón que TASK-022). Botón "Subir comprobante" (link GET a `?c=Pago&a=subirComprobante&tipo=extraordinario&recaudacion_id={id}` con `recaudacion_id` preseleccionado; la autorización real para pagar la hace `subirComprobante` validando `accesos_vivienda.activo=1` sobre la vivienda elegida). En TASK-051 se validará en GET `tipo='extraordinario'` (whitelist), `recaudacion_id` entero positivo y recaudación existente con `estado='activa'` para precargar concepto y monto.
 
 \- [ ] \*\*TASK-051\*\* — Integrar `recaudacion_id` en `PagoController::subirComprobante`
 
