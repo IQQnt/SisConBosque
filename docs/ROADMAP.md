@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 54/75 tasks complete
+**Status:** 55/75 tasks complete
 
 **Current Phase:** Phase 6 — Recaudaciones extraordinarias
 
@@ -28,7 +28,7 @@
 
 | 5 — Debe-Haber | 4/4 | Done | TASK-043, TASK-044, TASK-045, TASK-046 |
 
-| 6 — Recaudaciones extraordinarias | 2/6 | In progress | TASK-047, TASK-048 |
+| 6 — Recaudaciones extraordinarias | 3/6 | In progress | TASK-047, TASK-048, TASK-049 |
 
 | 7 — Gestión de usuarios | 0/5 | Not started | - |
 
@@ -586,7 +586,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere rol `junta` + CSRF. Form: título, descripción, monto USD, fecha límite. Valida `monto_usd > 0` y `fecha_limite` futura. \*\*Genera `request_id` (UUID v4).\*\* Transacción: `RecaudacionRepository::crear($datos)` + `NotificacionRepository::crear(...)` (usuarios con acceso activo, tipo `recaudacion_nueva`). \*\*Si el INSERT choca con UNIQUE (`request_id`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Incluir `request_id::field()` en el form. Aclaración de auditoría: en el commit aprobado de TASK-048 el redirect es a `?c=Recaudacion&a=crear`; TASK-049 lo actualiza a `?c=Recaudacion&a=listar`.
 
-\- [ ] \*\*TASK-049\*\* — Crear `RecaudacionController::listar` (y `cerrar`) y vista
+\- [x] \*\*TASK-049\*\* — Crear `RecaudacionController::listar` (y `cerrar`) y vista
 
   Files: `app/controllers/RecaudacionController.php`, `app/views/junta/recaudaciones/index.php`
 
