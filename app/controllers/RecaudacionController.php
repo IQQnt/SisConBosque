@@ -4,9 +4,72 @@ declare(strict_types=1);
 /**
  * Controlador de recaudaciones extraordinarias.
  * TASK-048: crear() (form + POST, Forma B, transacción e idempotencia por request_id).
+ * TASK-049: listar(), cerrar() y vista de gestión para la Junta.
  */
 class RecaudacionController
 {
+    /**
+     * Listado de todas las recaudaciones (activas y cerradas) con acciones.
+     * Solo rol junta.
+     */
+    public function listar(): void
+    {
+        requerirSesion();
+        requiereRol(['junta']);
+
+        $pdo = db_connect();
+        $recaudacion_repo = new RecaudacionRepository($pdo);
+        $recaudaciones = $recaudacion_repo->listarTodas();
+
+        $flash_error = flash_get('error');
+        $flash_exito = flash_get('exito');
+
+        require dirname(__DIR__) . '/views/junta/recaudaciones/index.php';
+    }
+
+    /**
+     * Cierra una recaudación activa. Idempotente si ya estaba cerrada.
+     * Solo rol junta + CSRF (POST).
+     */
+    public function cerrar(): void
+    {
+        requerirSesion();
+        requiereRol(['junta']);
+        csrf_verify();
+
+        $id_raw = $_POST['id'] ?? '';
+        if (!is_string($id_raw) || !ctype_digit($id_raw) || (int) $id_raw <= 0) {
+            render_error(404);
+        }
+        $id = (int) $id_raw;
+
+        $pdo = db_connect();
+        $recaudacion_repo = new RecaudacionRepository($pdo);
+
+        $recaudacion = $recaudacion_repo->obtenerPorId($id);
+        if ($recaudacion === null) {
+            render_error(404);
+        }
+
+        try {
+            $cerrada = $recaudacion_repo->cerrar($id);
+        } catch (Throwable $e) {
+            error_log('[RECAUDACION] Error al cerrar recaudación #' . $id . ': ' . $e->getMessage());
+            flash_set('error', 'No se pudo cerrar la recaudación. Intenta de nuevo.');
+            header('Location: ?c=Recaudacion&a=listar');
+            exit;
+        }
+
+        if ($cerrada) {
+            flash_set('exito', 'Recaudación cerrada.');
+        } else {
+            flash_set('exito', 'La recaudación ya estaba cerrada.');
+        }
+
+        header('Location: ?c=Recaudacion&a=listar');
+        exit;
+    }
+
     /**
      * Formulario y procesamiento de creación de una recaudación extraordinaria.
      * Solo rol junta.
@@ -138,7 +201,7 @@ class RecaudacionController
             // UNIQUE (23000 / 1062): operación idempotente ya ejecutada → redirect a éxito.
             if ($codigo_sql === '23000' || $codigo_mysql === 1062) {
                 flash_set('exito', 'La recaudación ya fue procesada.');
-                header('Location: ?c=Recaudacion&a=crear');
+                header('Location: ?c=Recaudacion&a=listar');
                 exit;
             }
 
@@ -159,7 +222,7 @@ class RecaudacionController
 
         old_clear();
         flash_set('exito', 'Recaudación extraordinaria creada correctamente.');
-        header('Location: ?c=Recaudacion&a=crear');
+        header('Location: ?c=Recaudacion&a=listar');
         exit;
     }
 }
