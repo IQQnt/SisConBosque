@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 48/75 tasks complete
+**Status:** 49/75 tasks complete
 
 **Current Phase:** Phase 5 — Debe-Haber (transparencia)
 
@@ -26,7 +26,7 @@
 
 | 4 — Notificaciones | 4/4 | Done | TASK-039, TASK-040, TASK-041, TASK-042 |
 
-| 5 — Debe-Haber | 0/4 | Not started | - |
+| 5 — Debe-Haber | 1/4 | In progress | TASK-043 |
 
 | 6 — Recaudaciones extraordinarias | 0/6 | Not started | - |
 
@@ -532,7 +532,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 4\. Formato inválido (no JPG/PNG/PDF) o tamaño >5 MB es rechazado.
 
-\- [ ] \*\*TASK-043\*\* — Crear `DebeHaberRepository`
+\- [x] \*\*TASK-043\*\* — Crear `DebeHaberRepository`
 
   Files: `app/repositories/DebeHaberRepository.php`
 
