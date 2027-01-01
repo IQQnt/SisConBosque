@@ -4,6 +4,7 @@ declare(strict_types=1);
 /**
  * Controlador de panel principal según el rol del usuario en sesión.
  * TASK-022: selector de viviendas para rol usuario.
+ * TASK-046: detecta accesos activos para el link "Mi vivienda" en admin/junta.
  */
 class DashboardController
 {
@@ -20,9 +21,11 @@ class DashboardController
         $viviendas = [];
         $vivienda_actual = null;
         $puede_gestionar_accesos = false;
+        $tiene_vivienda_propia = false;
+
+        $vivienda_repo = new ViviendaRepository(db_connect());
 
         if ($rol === 'usuario') {
-            $vivienda_repo = new ViviendaRepository(db_connect());
             $viviendas = $vivienda_repo->obtenerPorUsuario((int) $_SESSION['usuario_id']);
 
             $por_id = [];
@@ -68,7 +71,12 @@ class DashboardController
             } else {
                 unset($_SESSION['vivienda_actual']);
             }
+        } else {
+            // Admin/junta: solo importa si tiene algún acceso activo a vivienda.
+            $viviendas = $vivienda_repo->obtenerPorUsuario((int) $_SESSION['usuario_id']);
         }
+
+        $tiene_vivienda_propia = !empty($viviendas);
 
         $vista = match ($rol) {
             'admin' => dirname(__DIR__) . '/views/admin/dashboard.php',

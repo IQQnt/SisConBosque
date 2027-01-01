@@ -36,9 +36,12 @@ require dirname(__DIR__) . '/layouts/navbar.php';
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body p-4">
             <h1 class="h4 mb-2">Bienvenido, <?= $nombre_seguro ?></h1>
-            <p class="text-muted mb-0">
+            <p class="text-muted mb-3">
                 Panel de usuario. Desde aquí podrás consultar tu estado de cuenta, subir comprobantes de pago, descargar solvencias y revisar el Debe-Haber mensual.
             </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="?c=DebeHaber&amp;a=ver" class="btn btn-primary">Transparencia</a>
+            </div>
         </div>
     </div>
 

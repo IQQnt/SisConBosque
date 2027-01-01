@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 48/75 tasks complete
+**Status:** 52/75 tasks complete
 
-**Current Phase:** Phase 5 — Debe-Haber (transparencia)
+**Current Phase:** Phase 6 — Recaudaciones extraordinarias
 
 \---
 
@@ -26,7 +26,7 @@
 
 | 4 — Notificaciones | 4/4 | Done | TASK-039, TASK-040, TASK-041, TASK-042 |
 
-| 5 — Debe-Haber | 0/4 | Not started | - |
+| 5 — Debe-Haber | 4/4 | Done | TASK-043, TASK-044, TASK-045, TASK-046 |
 
 | 6 — Recaudaciones extraordinarias | 0/6 | Not started | - |
 
@@ -532,25 +532,25 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 4\. Formato inválido (no JPG/PNG/PDF) o tamaño >5 MB es rechazado.
 
-\- [ ] \*\*TASK-043\*\* — Crear `DebeHaberRepository`
+\- [x] \*\*TASK-043\*\* — Crear `DebeHaberRepository`
 
   Files: `app/repositories/DebeHaberRepository.php`
 
   Notes: `obtenerPorPeriodo($periodo)`, `listarTodos()`, `upsert($datos)` (INSERT ... ON DUPLICATE KEY UPDATE). PDO prepared.
 
-\- [ ] \*\*TASK-044\*\* — Crear `DebeHaberController::subir` y vista
+\- [x] \*\*TASK-044\*\* — Crear `DebeHaberController::subir` y vista
 
   Files: `app/controllers/DebeHaberController.php`, `app/views/junta/subir_debe_haber.php`
 
   Notes: Requiere rol `junta` + CSRF. Form: período (YYYY-MM) + archivo. Usa `upload.php` con subcarpeta `debe_haber`. Determina `tipo` ('imagen' | 'pdf') según MIME real. \*\*Upsert atómico\*\*: `DebeHaberRepository::upsert($datos)` (usa `INSERT ... ON DUPLICATE KEY UPDATE` internamente). `debe_haber.periodo` es UNIQUE. Re-subida del mismo período sobrescribe registro y archivo. Redirige con flash.
 
-\- [ ] \*\*TASK-045\*\* — Crear `DebeHaberController::ver` y vista transparencia
+\- [x] \*\*TASK-045\*\* — Crear `DebeHaberController::ver` y vista transparencia
 
   Files: `app/controllers/DebeHaberController.php`, `app/views/usuario/transparencia.php`
 
   Notes: Requiere sesión. Selector de período (YYYY-MM). Muestra el documento del período: si es imagen → `<img>`, si es PDF → `<iframe>` o `<embed>`. Link de descarga. Mensaje si no existe.
 
-\- [ ] \*\*TASK-046\*\* — Links "Transparencia" y "Mi vivienda" en dashboards
+\- [x] \*\*TASK-046\*\* — Links "Transparencia" y "Mi vivienda" en dashboards
 
   Files: `app/views/usuario/dashboard.php`, `app/views/junta/dashboard.php`, `app/views/admin/dashboard.php`
 
