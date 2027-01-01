@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Repositorio de acceso a datos para la tabla usuarios.
- * Creado en TASK-007 con solo obtenerSesionVersion(); TASK-053 lo amplía con el CRUD completo.
+ * Creado en TASK-007 con obtenerSesionVersion(); TASK-053 lo amplía con el CRUD completo.
  */
 class UsuarioRepository
 {
@@ -236,12 +236,89 @@ class UsuarioRepository
     }
 
     /**
-     * Desactiva un usuario (nunca elimina el registro).
+     * Desactiva un usuario (nunca elimina el registro) e invalida sus sesiones.
      */
     public function desactivar(int $usuario_id): void
     {
-        $stmt = $this->pdo->prepare('UPDATE usuarios SET activo = 0 WHERE id = :id');
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios
+             SET activo = 0,
+                 sesion_version = sesion_version + 1
+             WHERE id = :id'
+        );
         $stmt->execute([':id' => $usuario_id]);
+    }
+
+    /**
+     * Genera una contraseña temporal aleatoria, la guarda hasheada y
+     * resetea intentos fallidos/bloqueo e invalida sesiones activas.
+     * Retorna la contraseña en texto plano para mostrarla una sola vez.
+     */
+    public function generarPasswordTemporal(int $usuario_id): string
+    {
+        $alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+        $max = strlen($alfabeto) - 1;
+        $password = '';
+        for ($i = 0; $i < 12; $i++) {
+            $password .= $alfabeto[random_int(0, $max)];
+        }
+
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios
+             SET password_hash = :password_hash,
+                 intentos_fallidos = 0,
+                 bloqueado_hasta = NULL,
+                 sesion_version = sesion_version + 1
+             WHERE id = :id'
+        );
+        $stmt->execute([
+            ':password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            ':id' => $usuario_id,
+        ]);
+
+        return $password;
+    }
+
+    /**
+     * Actualiza los campos de perfil/rol de un usuario (nunca password_hash ni activo).
+     * Si el rol cambia respecto al valor actual en BD, incrementa sesion_version
+     * para invalidar la sesión abierta del usuario.
+     *
+     * @param array<string, mixed> $datos
+     */
+    public function actualizar(int $id, array $datos): bool
+    {
+        $actual = $this->obtenerPorId($id);
+        if ($actual === null) {
+            return false;
+        }
+
+        $rol_nuevo = (string) ($datos['rol'] ?? $actual['rol']);
+        $incrementar_sesion = $rol_nuevo !== (string) $actual['rol'] ? 1 : 0;
+
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios
+             SET username = :username,
+                 nombre = :nombre,
+                 cedula = :cedula,
+                 email = :email,
+                 telefono = :telefono,
+                 sesion_version = sesion_version + :incrementar_sesion,
+                 rol = :rol
+             WHERE id = :id'
+        );
+        $stmt->execute([
+            ':username' => $datos['username'] ?? null,
+            ':nombre' => $datos['nombre'] ?? null,
+            ':cedula' => $datos['cedula'] ?? null,
+            ':email' => $datos['email'] ?? null,
+            ':telefono' => $datos['telefono'] ?? null,
+            ':incrementar_sesion' => $incrementar_sesion,
+            ':rol' => $rol_nuevo,
+            ':id' => $id,
+        ]);
+
+        return $stmt->rowCount() > 0;
     }
 
     /**
@@ -276,6 +353,32 @@ class UsuarioRepository
              ORDER BY nombre ASC, email ASC'
         );
         $stmt->execute([':rol' => $rol]);
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Lista usuarios con paginación (patrón TASK-014: LIMIT/OFFSET con lista blanca).
+     * No expone password_hash ni codigo_activacion_hash.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function listar(int $limit = 20, int $offset = 0): array
+    {
+        $limit = max(1, min(100, $limit));
+        $offset = max(0, $offset);
+
+        $stmt = $this->pdo->prepare(
+            'SELECT id, username, rol, activo, notificaciones_activas,
+                    intentos_fallidos, bloqueado_hasta, sesion_version,
+                    nombre, cedula, email, telefono, creado_en
+             FROM usuarios
+             ORDER BY id ASC
+             LIMIT :limit OFFSET :offset'
+        );
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
 
         return $stmt->fetchAll();
     }
