@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 53/75 tasks complete
+**Status:** 54/75 tasks complete
 
 **Current Phase:** Phase 6 — Recaudaciones extraordinarias
 
@@ -28,7 +28,7 @@
 
 | 5 — Debe-Haber | 4/4 | Done | TASK-043, TASK-044, TASK-045, TASK-046 |
 
-| 6 — Recaudaciones extraordinarias | 1/6 | In progress | TASK-047 |
+| 6 — Recaudaciones extraordinarias | 2/6 | In progress | TASK-047, TASK-048 |
 
 | 7 — Gestión de usuarios | 0/5 | Not started | - |
 
@@ -580,7 +580,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `crear($datos)` (incluye `request_id`), `listarActivas()`, `listarTodas()`, `obtenerPorId($id)`, `cerrar($id)`. PDO prepared.
 
-\- [ ] \*\*TASK-048\*\* — Crear `RecaudacionController::crear` y vista
+\- [x] \*\*TASK-048\*\* — Crear `RecaudacionController::crear` y vista
 
   Files: `app/controllers/RecaudacionController.php`, `app/views/junta/recaudaciones/form.php`
 
