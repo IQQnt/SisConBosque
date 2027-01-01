@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 52/75 tasks complete
+**Status:** 53/75 tasks complete
 
 **Current Phase:** Phase 6 — Recaudaciones extraordinarias
 
@@ -28,7 +28,7 @@
 
 | 5 — Debe-Haber | 4/4 | Done | TASK-043, TASK-044, TASK-045, TASK-046 |
 
-| 6 — Recaudaciones extraordinarias | 0/6 | Not started | - |
+| 6 — Recaudaciones extraordinarias | 1/6 | In progress | TASK-047 |
 
 | 7 — Gestión de usuarios | 0/5 | Not started | - |
 
@@ -574,7 +574,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 5\. \*\*Crear recaudación con doble clic no genera dos recaudaciones\*\* (request_id UNIQUE).
 
-\- [ ] \*\*TASK-047\*\* — Crear `RecaudacionRepository`
+\- [x] \*\*TASK-047\*\* — Crear `RecaudacionRepository`
 
   Files: `app/repositories/RecaudacionRepository.php`
 
