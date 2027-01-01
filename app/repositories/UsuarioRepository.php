@@ -252,9 +252,12 @@ class UsuarioRepository
     /**
      * Genera una contraseña temporal aleatoria, la guarda hasheada y
      * resetea intentos fallidos/bloqueo e invalida sesiones activas.
-     * Retorna la contraseña en texto plano para mostrarla una sola vez.
+     * Longitud 12 chars, alfabeto sin caracteres ambiguos.
+     * Retorna string en texto plano si el UPDATE fue exitoso; null si el id
+     * no existe (contraseña NO se persistió). TASK-055/057 muestran la
+     * contraseña UNA SOLA VEZ (patrón TASK-019/048) — no la guardan ni la loguean.
      */
-    public function generarPasswordTemporal(int $usuario_id): string
+    public function generarPasswordTemporal(int $usuario_id): ?string
     {
         $alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
         $max = strlen($alfabeto) - 1;
@@ -276,49 +279,66 @@ class UsuarioRepository
             ':id' => $usuario_id,
         ]);
 
-        return $password;
+        if ($stmt->rowCount() > 0) {
+            return $password;
+        }
+
+        return null;
     }
 
     /**
-     * Actualiza los campos de perfil/rol de un usuario (nunca password_hash ni activo).
-     * Si el rol cambia respecto al valor actual en BD, incrementa sesion_version
-     * para invalidar la sesión abierta del usuario.
+     * Partial update: key ausente en $datos mantiene el valor actual en BD;
+     * key presente con null → nullar (intencional).
+     * Campos fuera de [nombre, cedula, email, telefono, username, rol, activo]
+     * son ignorados (p.ej. password_hash, codigo_activacion_hash, sesion_version, creado_en).
+     * Si el rol cambia respecto al valor actual, incrementa sesion_version.
+     * true = usuario existía + UPDATE ejecutado (no-op OK, MySQL rowCount=0 normal);
+     * false = usuario no existe. NO toca password_hash.
      *
      * @param array<string, mixed> $datos
      */
     public function actualizar(int $id, array $datos): bool
     {
-        $actual = $this->obtenerPorId($id);
-        if ($actual === null) {
-            return false;
+        $existe = $this->obtenerPorId($id);
+        if ($existe === null) {
+            return false; // usuario no existe
         }
 
-        $rol_nuevo = (string) ($datos['rol'] ?? $actual['rol']);
-        $incrementar_sesion = $rol_nuevo !== (string) $actual['rol'] ? 1 : 0;
+        $campos = ['nombre', 'cedula', 'email', 'telefono', 'username', 'rol', 'activo'];
+        $sets = [];
+        $params = [':id' => $id];
 
-        $stmt = $this->pdo->prepare(
-            'UPDATE usuarios
-             SET username = :username,
-                 nombre = :nombre,
-                 cedula = :cedula,
-                 email = :email,
-                 telefono = :telefono,
-                 sesion_version = sesion_version + :incrementar_sesion,
-                 rol = :rol
-             WHERE id = :id'
-        );
-        $stmt->execute([
-            ':username' => $datos['username'] ?? null,
-            ':nombre' => $datos['nombre'] ?? null,
-            ':cedula' => $datos['cedula'] ?? null,
-            ':email' => $datos['email'] ?? null,
-            ':telefono' => $datos['telefono'] ?? null,
-            ':incrementar_sesion' => $incrementar_sesion,
-            ':rol' => $rol_nuevo,
-            ':id' => $id,
-        ]);
+        foreach ($campos as $c) {
+            if (array_key_exists($c, $datos)) {
+                $sets[] = $c . ' = :' . $c;
+                $params[':' . $c] = $datos[$c];
+            }
+            // key ausente → no se incluye en SET (mantiene valor actual en BD)
+        }
 
-        return $stmt->rowCount() > 0;
+        // sesion_version se incrementa solo si rol cambió (mantener lógica actual)
+        if (array_key_exists('rol', $datos) && $datos['rol'] !== $existe['rol']) {
+            $sets[] = 'sesion_version = sesion_version + 1';
+        }
+
+        if (empty($sets)) {
+            return true; // no hay nada que actualizar → éxito no-op
+        }
+
+        $sql = 'UPDATE usuarios SET ' . implode(', ', $sets) . ' WHERE id = :id';
+        $stmt = $this->pdo->prepare($sql);
+        foreach ($params as $k => $v) {
+            if ($v === null) {
+                $stmt->bindValue($k, null, PDO::PARAM_NULL);
+            } elseif (is_int($v)) {
+                $stmt->bindValue($k, $v, PDO::PARAM_INT);
+            } else {
+                $stmt->bindValue($k, $v, PDO::PARAM_STR);
+            }
+        }
+        $stmt->execute();
+
+        return true; // UPDATE ejecutado (aunque rowCount=0 por no-op → éxito)
     }
 
     /**
@@ -358,28 +378,60 @@ class UsuarioRepository
     }
 
     /**
-     * Lista usuarios con paginación (patrón TASK-014: LIMIT/OFFSET con lista blanca).
-     * No expone password_hash ni codigo_activacion_hash.
+     * Lista usuarios con paginación opcional y filtro por rol opcional
+     * (patrón TASK-014: LIMIT/OFFSET con clamp).
+     * Filtro por rol: bind directo al SQL (repo defensivo — rol inválido → 0 filas).
+     * El controller valida whitelist antes de llamar. listar() NO expone
+     * password_hash ni codigo_activacion_hash.
      *
      * @return array<int, array<string, mixed>>
      */
-    public function listar(int $limit = 20, int $offset = 0): array
+    public function listar(int $limit = 20, int $offset = 0, ?string $rol = null): array
     {
         $limit = max(1, min(100, $limit));
         $offset = max(0, $offset);
 
+        $where = '';
+        if ($rol !== null) {
+            $where = ' WHERE rol = :rol';
+        }
+
         $stmt = $this->pdo->prepare(
-            'SELECT id, username, rol, activo, notificaciones_activas,
-                    intentos_fallidos, bloqueado_hasta, sesion_version,
-                    nombre, cedula, email, telefono, creado_en
-             FROM usuarios
-             ORDER BY id ASC
+            'SELECT id, username, nombre, cedula, email, telefono, rol, activo,
+                    notificaciones_activas, creado_en
+             FROM usuarios'
+            . $where .
+            ' ORDER BY id ASC
              LIMIT :limit OFFSET :offset'
         );
+        if ($rol !== null) {
+            $stmt->bindValue(':rol', $rol, PDO::PARAM_STR);
+        }
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll();
+    }
+
+    /**
+     * Cuenta usuarios, con filtro por rol opcional.
+     * Filtro por rol: bind directo al SQL (repo defensivo — rol inválido → 0 filas).
+     * El controller valida whitelist antes de llamar.
+     */
+    public function contar(?string $rol = null): int
+    {
+        $where = '';
+        if ($rol !== null) {
+            $where = ' WHERE rol = :rol';
+        }
+
+        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM usuarios' . $where);
+        if ($rol !== null) {
+            $stmt->bindValue(':rol', $rol, PDO::PARAM_STR);
+        }
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
     }
 }
