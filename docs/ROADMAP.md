@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 50/75 tasks complete
+**Status:** 51/75 tasks complete
 
 **Current Phase:** Phase 5 — Debe-Haber (transparencia)
 
@@ -26,7 +26,7 @@
 
 | 4 — Notificaciones | 4/4 | Done | TASK-039, TASK-040, TASK-041, TASK-042 |
 
-| 5 — Debe-Haber | 2/4 | In progress | TASK-043, TASK-044 |
+| 5 — Debe-Haber | 3/4 | In progress | TASK-043, TASK-044, TASK-045 |
 
 | 6 — Recaudaciones extraordinarias | 0/6 | Not started | - |
 
@@ -544,7 +544,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere rol `junta` + CSRF. Form: período (YYYY-MM) + archivo. Usa `upload.php` con subcarpeta `debe_haber`. Determina `tipo` ('imagen' | 'pdf') según MIME real. \*\*Upsert atómico\*\*: `DebeHaberRepository::upsert($datos)` (usa `INSERT ... ON DUPLICATE KEY UPDATE` internamente). `debe_haber.periodo` es UNIQUE. Re-subida del mismo período sobrescribe registro y archivo. Redirige con flash.
 
-\- [ ] \*\*TASK-045\*\* — Crear `DebeHaberController::ver` y vista transparencia
+\- [x] \*\*TASK-045\*\* — Crear `DebeHaberController::ver` y vista transparencia
 
   Files: `app/controllers/DebeHaberController.php`, `app/views/usuario/transparencia.php`
 
