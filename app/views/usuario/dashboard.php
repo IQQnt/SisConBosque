@@ -41,6 +41,7 @@ require dirname(__DIR__) . '/layouts/navbar.php';
             </p>
             <div class="d-flex flex-wrap gap-2">
                 <a href="?c=DebeHaber&amp;a=ver" class="btn btn-primary">Transparencia</a>
+                <a href="?c=Recaudacion&amp;a=verActivas" class="btn btn-outline-primary">Recaudaciones</a>
             </div>
         </div>
     </div>

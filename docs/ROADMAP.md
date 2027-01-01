@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 52/75 tasks complete
+**Status:** 58/75 tasks complete
 
-**Current Phase:** Phase 6 — Recaudaciones extraordinarias
+**Current Phase:** Phase 7 — Gestión de usuarios (admin)
 
 \---
 
@@ -28,7 +28,7 @@
 
 | 5 — Debe-Haber | 4/4 | Done | TASK-043, TASK-044, TASK-045, TASK-046 |
 
-| 6 — Recaudaciones extraordinarias | 0/6 | Not started | - |
+| 6 — Recaudaciones extraordinarias | 6/6 | Done | TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052 |
 
 | 7 — Gestión de usuarios | 0/5 | Not started | - |
 
@@ -574,41 +574,41 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 5\. \*\*Crear recaudación con doble clic no genera dos recaudaciones\*\* (request_id UNIQUE).
 
-\- [ ] \*\*TASK-047\*\* — Crear `RecaudacionRepository`
+\- [x] \*\*TASK-047\*\* — Crear `RecaudacionRepository`
 
   Files: `app/repositories/RecaudacionRepository.php`
 
   Notes: `crear($datos)` (incluye `request_id`), `listarActivas()`, `listarTodas()`, `obtenerPorId($id)`, `cerrar($id)`. PDO prepared.
 
-\- [ ] \*\*TASK-048\*\* — Crear `RecaudacionController::crear` y vista
+\- [x] \*\*TASK-048\*\* — Crear `RecaudacionController::crear` y vista
 
   Files: `app/controllers/RecaudacionController.php`, `app/views/junta/recaudaciones/form.php`
 
-  Notes: Requiere rol `junta` + CSRF. Form: título, descripción, monto USD, fecha límite. Valida `monto_usd > 0` y `fecha_limite` futura. \*\*Genera `request_id` (UUID v4).\*\* Transacción: `RecaudacionRepository::crear($datos)` + `NotificacionRepository::crear(...)` (usuarios con acceso activo, tipo `recaudacion_nueva`). \*\*Si el INSERT choca con UNIQUE (`request_id`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Incluir `request_id::field()` en el form.
+  Notes: Requiere rol `junta` + CSRF. Form: título, descripción, monto USD, fecha límite. Valida `monto_usd > 0` y `fecha_limite` futura. \*\*Genera `request_id` (UUID v4).\*\* Transacción: `RecaudacionRepository::crear($datos)` + `NotificacionRepository::crear(...)` (usuarios con acceso activo, tipo `recaudacion_nueva`). \*\*Si el INSERT choca con UNIQUE (`request_id`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Incluir `request_id::field()` en el form. Aclaración de auditoría: en el commit aprobado de TASK-048 el redirect es a `?c=Recaudacion&a=crear`; TASK-049 lo actualiza a `?c=Recaudacion&a=listar`.
 
-\- [ ] \*\*TASK-049\*\* — Crear `RecaudacionController::listar` y vista
+\- [x] \*\*TASK-049\*\* — Crear `RecaudacionController::listar` (y `cerrar`) y vista
 
   Files: `app/controllers/RecaudacionController.php`, `app/views/junta/recaudaciones/index.php`
 
-  Notes: Requiere rol `junta`. Listado de recaudaciones con estado. Botón "Cerrar" para las activas.
+  Notes: Requiere rol `junta`. Listado de recaudaciones con estado (`RecaudacionRepository::listarTodas()`). Botón "Cerrar" para las activas (form POST con CSRF). \*\*Incluye `RecaudacionController::cerrar()`\*\* (ruta `Recaudacion::cerrar` ya whitelistea POST): `requerirSesion()` + `requiereRol(['junta'])` + `csrf_verify()`; valida `id` POST entero positivo (404 si no); `RecaudacionRepository::obtenerPorId($id)` → 404 si no existe; llama `RecaudacionRepository::cerrar($id)` (`UPDATE` condicional `WHERE estado='activa'`, sin SQL en controller). Si retorna `true` → flash éxito "Recaudación cerrada." + redirect PRG a `?c=Recaudacion&a=listar`. Si retorna `false` (ya estaba cerrada) → idempotente: flash "La recaudación ya estaba cerrada." + redirect a `listar`, sin error. \*\*En este mismo commit\*\*, `RecaudacionController::crear()` cambia su redirect de éxito y de colisión idempotente (`request_id` UNIQUE) a `?c=Recaudacion&a=listar`.
 
-\- [ ] \*\*TASK-050\*\* — Vista `usuario/recaudaciones`
+\- [x] \*\*TASK-050\*\* — Vista `usuario/recaudaciones` y `RecaudacionController::verActivas`
 
-  Files: `app/views/usuario/recaudaciones.php`
+  Files: `app/views/usuario/recaudaciones.php`, `app/controllers/RecaudacionController.php`
 
-  Notes: Listado de recaudaciones activas. Botón "Subir comprobante" (link a `PagoController::subirComprobante` con `recaudacion_id` preseleccionado).
+  Notes: Añade `RecaudacionController::verActivas()` (GET, ya whitelisteado en `routes.php`; ruta `?c=Recaudacion&a=verActivas`) y crea `app/views/usuario/recaudaciones.php`. Listado de recaudaciones activas (`RecaudacionRepository::listarActivas()`). Autorización ortogonal al rol: `requerirSesion()` + verificar al menos un `accesos_vivienda.activo=1` vía `ViviendaRepository::obtenerPorUsuario($_SESSION['usuario_id'])` (NO restringe por rol: `admin`/`junta` con acceso activo sí entran; `admin`/`junta` sin accesos → 403; `usuario` con accesos → ok; `usuario` sin accesos → 403 o mensaje "No tienes viviendas asignadas", mismo patrón que TASK-022). Botón "Subir comprobante" (link GET a `?c=Pago&a=subirComprobante&tipo=extraordinario&recaudacion_id={id}` con `recaudacion_id` preseleccionado; la autorización real para pagar la hace `subirComprobante` validando `accesos_vivienda.activo=1` sobre la vivienda elegida). En TASK-051 se validará en GET `tipo='extraordinario'` (whitelist), `recaudacion_id` entero positivo y recaudación existente con `estado='activa'` para precargar concepto y monto.
 
-\- [ ] \*\*TASK-051\*\* — Integrar `recaudacion_id` en `PagoController::subirComprobante`
+\- [x] \*\*TASK-051\*\* — Integrar `recaudacion_id` en `PagoController::subirComprobante`
 
   Files: `app/controllers/PagoController.php`, `app/views/usuario/subir_comprobante.php`
 
-  Notes: Si `tipo='extraordinario'` y hay recaudaciones activas, mostrar selector opcional. Si se selecciona, precargar concepto y monto desde la recaudación. Guardar `recaudacion_id` en `pagos`.
+  Notes: \*\*En GET: leer query params `tipo` (whitelist 'ordinario'|'extraordinario') y `recaudacion_id` (entero positivo; verificar que la recaudación existe y estado='activa').\*\* Si `tipo='extraordinario'` y hay recaudaciones activas, mostrar selector; si viene `recaudacion_id` del GET, pre-seleccionar y \*\*precargar concepto y monto desde la recaudación\*\*. \*\*En POST: validar `recaudacion_id` si tipo='extraordinario' (nullable — si NULL, guardar NULL en pagos); si no es NULL, verificar que la recaudación existe y está activa.\*\* Guardar `recaudacion_id` en `pagos`. (Los query params los genera TASK-050 en el botón "Subir comprobante".)
 
-\- [ ] \*\*TASK-052\*\* — Link "Recaudaciones" en dashboards
+\- [x] \*\*TASK-052\*\* — Link "Recaudaciones" en dashboards
 
   Files: `app/views/usuario/dashboard.php`, `app/views/junta/dashboard.php`
 
-  Notes: Botón/link a `?c=Recaudacion&a=listar` (junta) o `?c=Recaudacion&a=verActivas` (usuario).
+  Notes: Botón/link a `?c=Recaudacion&a=listar` (junta) o `?c=Recaudacion&a=verActivas` (usuario). En `usuario/dashboard.php` el botón "Recaudaciones" se muestra SIEMPRE (sin condicionar a `$tiene_vivienda_propia`): si el `usuario` tiene 0 accesos activos, `verActivas()` ya muestra el mensaje "No tienes viviendas asignadas. Contacta al administrador..." (TASK-050), de modo que entiende por qué no puede pagar (consistente con entrar por URL directa). En `junta/dashboard.php` el link a `listar` es independiente de `$tiene_vivienda_propia` (es gestión de la Junta: crear/listar/cerrar recaudaciones no requiere tener vivienda propia). No tocar `app/views/admin/dashboard.php` ni `routes.php` (ambas acciones ya whitelisteadas como GET).
 
 \---
 
@@ -630,7 +630,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/repositories/UsuarioRepository.php`
 
-  Notes: `UsuarioRepository` ya existe (creado en TASK-007 con `obtenerSesionVersion(int $usuario_id): ?int`). CONSERVAR ese método. Añadir los métodos del CRUD: `listar()`, `obtenerPorId($id)`, `crear($datos)`, `actualizar($id, $datos)`, `desactivar($id)`, `generarPasswordTemporal($id)` (también resetea `intentos_fallidos=0, bloqueado_hasta=NULL` e \*\*incrementa `sesion_version = sesion_version + 1`\*\*). PDO prepared. `crear` debe aceptar campos nullable (para inquilinos). \*\*NO crear el archivo desde cero\*\*: ampliar el existente.
+  Notes: `UsuarioRepository` ya existe. \*\*CONSERVAR TODOS los métodos existentes (NO eliminar ni sobrescribir):\*\* `obtenerSesionVersion` (TASK-007), `existeAdmin` + `crear` (TASK-009), `obtenerParaLogin` (TASK-010), `listarPorRol` (TASK-028), `desactivar` (TASK-020), `obtenerPorId` (TASK-069), `activarCuenta` (TASK-069), `obtenerPorCedulaOEmail` (TASK-068), `existeUsername` (usado en `AccesoViviendaController`), `registrarIntentoFallido` y `resetearIntentosLogin` (login lockout, usados en `AuthController`), y `listarParaSelect` (selector de propietarios en `ViviendaController`) — son los 13 métodos públicos actuales, la lista es exhaustiva. \*\*Añadir/verificar los del CRUD completo:\*\* `listar()` (con paginación opcional: parámetros `$limit`/`$offset` — patrón TASK-014), `actualizar($id, $datos)`, `generarPasswordTemporal($id)` (genera contraseña aleatoria, `password_hash()`, UPDATE con `intentos_fallidos=0`, `bloqueado_hasta=NULL`, `sesion_version = sesion_version + 1`, retorna la contraseña en texto plano para mostrarla una vez). PDO prepared. `crear` debe aceptar campos nullable (para inquilinos). \*\*`desactivar($id)` debe incrementar también `sesion_version = sesion_version + 1`\*\* (coherencia con TASK-020/057 — invalidación de sesión inmediata). \*\*NO crear el archivo desde cero\*\*: ampliar el existente.
 
 \- [ ] \*\*TASK-054\*\* — Crear `UsuarioController::listar` y vista `admin/usuarios/index`
 
@@ -642,19 +642,19 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`
 
-  Notes: Requiere rol `admin` + CSRF. Form: rol (admin/junta/usuario), username (opcional), cédula, email, nombre, teléfono, contraseña. Genera contraseña temporal aleatoria si no se ingresa. Valida: al menos uno de username/cedula/email. Crea el usuario con `activo=1` y `password_hash` (no pasa por flujo de activación).
+  Notes: Requiere rol `admin` + CSRF. Form: rol (admin/junta/usuario), username (opcional), cédula, email, nombre, teléfono, contraseña. Genera contraseña temporal aleatoria si no se ingresa. Valida: al menos uno de username/cedula/email (y formato/uniqueness de `cedula`/`email`/`username` según constraints UNIQUE de `usuarios`, evitando error 23000 sin controlar). Crea el usuario con `activo=1` (pasar `'activo' => 1` explícito a `UsuarioRepository::crear()`, cuyo default es `0` para carga masiva/inquilinos) y `password_hash` (`password_hash()`; `codigo_activacion_hash=NULL` — no pasa por flujo de activación). \*\*Muestra la contraseña UNA SOLA VEZ al admin\*\* (patrón TASK-019, nunca en logs). \*\*Validación Forma B\*\* (invariante AGENTS.md — "crear usuario"): errores por campo con `flash_set('errores', $errores)` + `old_set($_POST)` + redirect PRG; la vista pinta `flash_get('errores')` y `old_get()`, y se limpia con `old_clear()` al éxito.
 
 \- [ ] \*\*TASK-056\*\* — Crear `UsuarioController::editar` y desactivar
 
-  Files: `app/controllers/UsuarioController.php`
+  Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`
 
-  Notes: Requiere rol `admin` + CSRF. Permite cambiar todos los campos excepto `password_hash`. Botón "Desactivar" → `activo=0`.
+  Notes: Requiere rol `admin` + CSRF. Permite cambiar los campos de perfil/rol (`nombre`, `username`, `cedula`, `email`, `telefono`, `rol`) — \*\*NO `password_hash` y NO `activo` desde editar\*\* (aclaración al texto original "todos los campos excepto `password_hash`": el campo `activo` NO es editable en el form; desactivar es acción separada y `actualizar()` no debe modificar `activo`, evitando reactivaciones accidentales o bypass de activación). Reutiliza la vista `app/views/admin/usuarios/form.php` de TASK-055 (ya incluida en `Files` arriba; en edición no se pide contraseña y action apunta a `?c=Usuario&a=editar`). Botón "Desactivar" → POST a `?c=Usuario&a=desactivar` (método `desactivar()` en `UsuarioController` + ruta `desactivar` POST ya whitelisteada en `routes.php`, no requiere tocar `routes.php`) que llama a `UsuarioRepository::desactivar($id)` incrementando `sesion_version` (coherencia TASK-020/057 — sesión del desactivado muere en el siguiente request; nunca `DELETE FROM`). \*\*Cambio de `rol` e invalidación de sesión\*\*: como `requerirSesion()` solo compara `sesion_version` y `requiereRol()` lee `$_SESSION['rol']` cacheado en sesión, si en editar cambia `rol` respecto al valor actual en BD, el UPDATE debe incrementar también `sesion_version = sesion_version + 1` para que la sesión abierta del usuario se invalide y renueve su rol en el próximo login. \*\*Validación Forma B\*\* (errores por campo + `old_set`/`old_get` + PRG; mínimo uno de username/cédula/email).
 
 \- [ ] \*\*TASK-057\*\* — Crear `UsuarioController::resetPassword`
 
   Files: `app/controllers/UsuarioController.php`
 
-  Notes: Requiere rol `admin` + CSRF. Genera contraseña temporal aleatoria, actualiza `password_hash`. \*\*También resetea `intentos_fallidos=0`, `bloqueado_hasta=NULL` e incrementa `sesion_version = sesion_version + 1`\*\* (invalida sesiones activas del usuario). Muestra la contraseña UNA SOLA VEZ al admin para que la entregue al usuario.
+  Notes: Requiere rol `admin` + CSRF. \*\*Llama a `UsuarioRepository::generarPasswordTemporal($id)`\*\* (TASK-053 — el repo genera contraseña aleatoria, `password_hash()`, UPDATE con `intentos_fallidos=0`, `bloqueado_hasta=NULL` e `sesion_version = sesion_version + 1`; retorna la contraseña en texto plano). \*\*El controller NO hace UPDATE directo ni incrementa sesion_version\*\* (eso lo hace el repo). \*\*Muestra la contraseña UNA SOLA VEZ al admin\*\* (flash + redirect o vista dedicada — patrón de TASK-019 para credenciales de inquilino). El admin la entrega al usuario manualmente.
 
 \---
 
@@ -674,19 +674,19 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/repositories/ConfiguracionRepository.php`
 
-  Notes: `obtener()` (devuelve la fila única, `id=1`), `actualizar($valor, $usuario_id)`. PDO prepared. La tabla tiene una sola fila (`id=1`).
+  Notes: `ConfiguracionRepository` ya existe (creado en TASK-009 con `crear()`, más `obtener()` mínimo de TASK-028). \*\*CONSERVAR `crear()`\*\* (usado por SetupController) y \*\*conservar/verificar `obtener()` (ya existe, NO volver a declararlo)\*\*: SELECT fila única `id=1`; retorna array o `null` si no existe (fallback a `CUOTA_ORDINARIA_USD` en el caller). \*\*Añadir `actualizar($valor, $usuario_id)`\*\*: UPDATE con `cuota_ordinaria_usd = :valor`, `actualizado_por = :uid`, `actualizado_en = NOW()` WHERE id=1. PDO prepared.
 
 \- [ ] \*\*TASK-059\*\* — Crear `ConfiguracionController::index` y actualizar
 
   Files: `app/controllers/ConfiguracionController.php`, `app/views/admin/configuracion/index.php`
 
-  Notes: Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida `> 0`. `ConfiguracionRepository::actualizar($valor, $usuario_id)` (el repo hace el UPDATE con `WHERE id=1` internamente).
+  Notes: \*\*Ruta: GET `?c=Configuracion&a=index`\*\* (muestra form) + \*\*POST `?c=Configuracion&a=actualizar`\*\* (procesa). El form action apunta a `?c=Configuracion&a=actualizar`. (Ambas rutas ya whitelisteadas en routes.php — TASK-006.) Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida numérico y `> 0`. \*\*Forma B\*\* si inválido (invariante AGENTS.md para "configuración"): error por campo `cuota_ordinaria_usd` + `old_set`/`old_get` + PRG a `?c=Configuracion&a=index`; `old_clear()` + flash éxito al guardar. `ConfiguracionRepository::actualizar($valor, $usuario_id)` (el repo hace el UPDATE con `WHERE id=1` internamente). Ojo: `ConfiguracionController` debe existir con ambos métodos `index()` y `actualizar()` públicos (`routes.php` whitelistea `index` y `actualizar`).
 
 \- [ ] \*\*TASK-060\*\* — Usar `configuracion.cuota_ordinaria_usd` en `PagoController::subirComprobante`
 
   Files: `app/controllers/PagoController.php`
 
-  Notes: Reemplazar cualquier uso de constante `CUOTA_ORDINARIA_USD` por `ConfiguracionRepository::obtener()->cuota_ordinaria_usd`.
+  Notes: Reemplazar cualquier uso de constante `CUOTA_ORDINARIA_USD` por `ConfiguracionRepository::obtener()->cuota_ordinaria_usd`. \*\*Fallback\*\*: si `obtener()` retorna `null` (fila no existe — edge case), usar `CUOTA_ORDINARIA_USD` (constante en config.php). \*\*Actualizar `data-cuota` del form `subir_comprobante.php`\*\* (atributo que el JS de precarga usa — TASK-028) para que refleje la cuota vigente de `configuracion`. \*\*Actualizar el JS de precarga\*\* (si tenía 8.00 hardcoded) para leer el nuevo valor de `data-cuota`. Verificar en DBeaver tras cambiar la cuota en TASK-059: el form precarga el nuevo monto.
 
 \---
 
@@ -740,7 +740,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: —
 
-  Notes: Subir archivos por FTP/panel. Ejecutar `schema.sql` + `seed_inicial.sql` en la BD del hosting. Configurar `config.php` y `.env` con credenciales de producción. Crear `/storage/logs/`, `/storage/comprobantes/`, `/storage/debe_haber/` con permisos de escritura (`chmod 755`). Verificar que `ini_set('error_log', ...)` escribe correctamente. Verificar `APP_ENV=production`. Probar login, setup, activación, pago de punta a punta. Ejecutar `scripts/migrate.php` (o SQL manual + insert en `migraciones_aplicadas`) tras el deploy inicial.
+  Notes: Subir archivos por FTP/panel. Ejecutar `schema.sql` + `seed_inicial.sql` en la BD del hosting. Configurar `config.php` y `.env` con credenciales de producción. Crear `/storage/logs/`, `/storage/comprobantes/`, `/storage/debe_haber/` con permisos de escritura (`chmod 755`). Verificar que `ini_set('error_log', ...)` escribe correctamente. Verificar `APP_ENV=production`. Probar login, setup, activación, pago de punta a punta. Ejecutar `scripts/migrate.php` (o SQL manual + insert en `migraciones_aplicadas`) tras el deploy inicial. \*\*Configurar límites de upload en el hosting\*\*: `upload_max_filesize = 8M` y `post_max_size = 10M` (via php.ini del panel o `.htaccess` con `php_value upload_max_filesize 8M` / `php_value post_max_size 10M` si el hosting permite `mod_php`; en PHP-FPM, php.ini del pool o panel). \*\*Requerido\*\* para que archivos entre 5MB y 8MB lleguen al validador (que rechaza >5MB por límite de negocio). Sin esto, archivos >2MB (default) darán error genérico de upload.
 
 \- [ ] \*\*TASK-066\*\* — Checklist de entrega
 

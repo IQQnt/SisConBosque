@@ -38,6 +38,7 @@ require dirname(__DIR__) . '/layouts/navbar.php';
             </p>
             <div class="d-flex flex-wrap gap-2">
                 <a href="?c=DebeHaber&amp;a=ver" class="btn btn-primary">Transparencia</a>
+                <a href="?c=Recaudacion&amp;a=listar" class="btn btn-outline-primary">Recaudaciones</a>
                 <?php if (!empty($tiene_vivienda_propia)): ?>
                     <a href="?c=Solvencia&amp;a=estadoCuenta" class="btn btn-outline-primary">Mi vivienda</a>
                 <?php endif; ?>
