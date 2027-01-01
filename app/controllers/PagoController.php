@@ -8,6 +8,7 @@ declare(strict_types=1);
  * TASK-031: rechazar() (transacción + UPDATE condicional).
  * TASK-032: listarPendientes() (cola de pagos pendientes para la Junta).
  * TASK-033: verDetalle() (detalle de pago para la Junta).
+ * TASK-051: GET de subirComprobante integra tipo/recaudacion_id para precargar recaudación.
  */
 class PagoController
 {
@@ -49,6 +50,32 @@ class PagoController
             : (float) CUOTA_ORDINARIA_USD;
 
         $tasa_sugerida = obtenerTasaOficial();
+
+        // TASK-051: precarga desde query params (tipo whitelist + recaudación activa).
+        $tipo_get = 'ordinario';
+        $tipo_raw = $_GET['tipo'] ?? '';
+        if (is_string($tipo_raw) && in_array($tipo_raw, ['ordinario', 'extraordinario'], true)) {
+            $tipo_get = $tipo_raw;
+        }
+
+        $recaudacion_id_get = '';
+        $monto_recaudacion_get = '';
+        $concepto_recaudacion_get = '';
+
+        if ($tipo_get === 'extraordinario' && isset($_GET['recaudacion_id'])) {
+            $rid_raw = $_GET['recaudacion_id'];
+            if (is_string($rid_raw) && ctype_digit($rid_raw) && (int) $rid_raw > 0) {
+                $rid = (int) $rid_raw;
+                foreach ($recaudaciones_activas as $recaudacion) {
+                    if ((int) ($recaudacion['id'] ?? 0) === $rid) {
+                        $recaudacion_id_get = (string) $rid;
+                        $monto_recaudacion_get = number_format((float) ($recaudacion['monto_usd'] ?? 0), 2, '.', '');
+                        $concepto_recaudacion_get = (string) ($recaudacion['titulo'] ?? '');
+                        break;
+                    }
+                }
+            }
+        }
 
         $errores = flash_get('errores', []);
         if (!is_array($errores)) {
