@@ -11,32 +11,36 @@ $tipo_valor = old_get('tipo', (string) ($tipo_get ?? 'ordinario'));
 $periodo_valor = old_get('periodo', '');
 $recaudacion_valor = old_get('recaudacion_id', (string) ($recaudacion_id_get ?? ''));
 $monto_old = old_get('monto_usd', '');
-$monto_precarga = $monto_old;
-if ($monto_precarga === '' && $tipo_valor === 'ordinario' && isset($cuota_ordinaria)) {
-    $monto_precarga = number_format((float) $cuota_ordinaria, 2, '.', '');
-}
-if (
-    $monto_precarga === ''
-    && $tipo_valor === 'extraordinario'
-    && $recaudacion_valor !== ''
-    && $recaudacion_valor === (string) ($recaudacion_id_get ?? '')
-    && (string) ($monto_recaudacion_get ?? '') !== ''
-) {
-    $monto_precarga = (string) $monto_recaudacion_get;
-}
-$monto_usd_valor = $monto_precarga;
-$cuota_ordinaria_valor = isset($cuota_ordinaria) ? number_format((float) $cuota_ordinaria, 2, '.', '') : '';
-$monto_editado_inicial = $monto_old !== '' && $monto_old !== $cuota_ordinaria_valor;
 
-$concepto_valor = (string) ($concepto_recaudacion_get ?? '');
-if ($concepto_valor === '' && $tipo_valor === 'extraordinario' && $recaudacion_valor !== '') {
+$recaudacion_monto_opcion = '';
+$concepto_valor = '';
+if ($recaudacion_valor !== '') {
     foreach ($recaudaciones_activas as $recaudacion_opcion) {
         if ((string) ($recaudacion_opcion['id'] ?? '') === $recaudacion_valor) {
+            $recaudacion_monto_opcion = number_format((float) ($recaudacion_opcion['monto_usd'] ?? 0), 2, '.', '');
             $concepto_valor = (string) ($recaudacion_opcion['titulo'] ?? '');
             break;
         }
     }
 }
+if ($concepto_valor === '' && (string) ($concepto_recaudacion_get ?? '') !== '') {
+    $concepto_valor = (string) $concepto_recaudacion_get;
+}
+$recaudacion_seleccionada = $recaudacion_valor !== '' && $recaudacion_monto_opcion !== '';
+
+$monto_precarga = $monto_old;
+if ($tipo_valor === 'ordinario' && isset($cuota_ordinaria)) {
+    $monto_precarga = number_format((float) $cuota_ordinaria, 2, '.', '');
+} elseif ($tipo_valor === 'extraordinario' && $recaudacion_seleccionada) {
+    $monto_precarga = $recaudacion_monto_opcion;
+}
+$monto_usd_valor = $monto_precarga;
+$cuota_ordinaria_valor = isset($cuota_ordinaria) ? number_format((float) $cuota_ordinaria, 2, '.', '') : '';
+$monto_readonly = $tipo_valor === 'ordinario'
+    || ($tipo_valor === 'extraordinario' && $recaudacion_seleccionada);
+$monto_editado_inicial = $tipo_valor === 'extraordinario'
+    && !$recaudacion_seleccionada
+    && $monto_old !== '';
 $tasa_valor = old_get('tasa', $tasa_sugerida !== null ? number_format((float) $tasa_sugerida, 2, '.', '') : '');
 $fecha_pago_valor = old_get('fecha_pago', '');
 $metodo_valor = old_get('metodo', 'transferencia');
@@ -145,7 +149,7 @@ require dirname(__DIR__) . '/layouts/navbar.php';
                                 <?php endif; ?>
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-md-6<?= $es_extraordinario ? ' d-none' : '' ?>" id="grupo_periodo">
                                 <label for="periodo" class="form-label">Período</label>
                                 <input
                                     type="month"
@@ -154,7 +158,7 @@ require dirname(__DIR__) . '/layouts/navbar.php';
                                     name="periodo"
                                     maxlength="7"
                                     value="<?= htmlspecialchars($periodo_valor, ENT_QUOTES, 'UTF-8') ?>"
-                                    required
+                                    <?= $es_extraordinario ? '' : 'required' ?>
                                 >
                                 <?php if (isset($errores['periodo'])): ?>
                                     <div class="invalid-feedback"><?= htmlspecialchars((string) $errores['periodo'], ENT_QUOTES, 'UTF-8') ?></div>
@@ -189,7 +193,7 @@ require dirname(__DIR__) . '/layouts/navbar.php';
                             <?php if (isset($errores['recaudacion_id'])): ?>
                                 <div class="invalid-feedback"><?= htmlspecialchars((string) $errores['recaudacion_id'], ENT_QUOTES, 'UTF-8') ?></div>
                             <?php endif; ?>
-                            <div class="form-text">Al seleccionar una recaudación se precargan su concepto y monto en USD; el monto puedes editarlo.</div>
+                            <div class="form-text">Al seleccionar una recaudación se precargan su concepto y monto en USD (monto fijo).</div>
                         </div>
 
                         <div class="mb-3<?= $es_extraordinario ? '' : ' d-none' ?>" id="grupo_concepto">
@@ -217,6 +221,7 @@ require dirname(__DIR__) . '/layouts/navbar.php';
                                     value="<?= htmlspecialchars($monto_usd_valor, ENT_QUOTES, 'UTF-8') ?>"
                                     data-cuota="<?= htmlspecialchars($cuota_ordinaria_valor, ENT_QUOTES, 'UTF-8') ?>"
                                     data-monto-editado="<?= $monto_editado_inicial ? '1' : '0' ?>"
+                                    <?= $monto_readonly ? 'readonly' : '' ?>
                                     required
                                 >
                                 <?php if (isset($errores['monto_usd'])): ?>
@@ -398,6 +403,8 @@ require dirname(__DIR__) . '/layouts/navbar.php';
 (function () {
     var tipo = document.getElementById('tipo');
     var metodo = document.getElementById('metodo');
+    var grupoPeriodo = document.getElementById('grupo_periodo');
+    var periodo = document.getElementById('periodo');
     var grupoRecaudacion = document.getElementById('grupo_recaudacion');
     var grupoConcepto = document.getElementById('grupo_concepto');
     var conceptoPrecarga = document.getElementById('concepto_precarga');
@@ -455,10 +462,17 @@ require dirname(__DIR__) . '/layouts/navbar.php';
     function actualizarVisibilidad() {
         var esExtra = tipo && tipo.value === 'extraordinario';
         var esEfectivo = metodo && metodo.value === 'efectivo';
+        if (grupoPeriodo) { grupoPeriodo.classList.toggle('d-none', esExtra); }
+        if (periodo) { periodo.required = !esExtra; }
         if (grupoRecaudacion) { grupoRecaudacion.classList.toggle('d-none', !esExtra); }
         if (grupoConcepto) { grupoConcepto.classList.toggle('d-none', !esExtra); }
         if (grupoEfectivo) { grupoEfectivo.classList.toggle('d-none', !esEfectivo); }
         if (grupoNoEfectivo) { grupoNoEfectivo.classList.toggle('d-none', esEfectivo); }
+        if (montoUsd) {
+            var esOrdinario = tipo && tipo.value === 'ordinario';
+            var recSeleccionada = recaudacion && recaudacion.value !== '';
+            montoUsd.readOnly = esOrdinario || (esExtra && recSeleccionada);
+        }
         if (recibidoPor) { recibidoPor.required = esEfectivo; }
         if (referencia) { referencia.required = !esEfectivo; }
         if (banco) { banco.required = !esEfectivo; }
@@ -493,6 +507,7 @@ require dirname(__DIR__) . '/layouts/navbar.php';
                 montoUsd.value = monto;
                 montoEditadoManualmente = false;
             }
+            actualizarVisibilidad();
             calcularBs();
         });
     }

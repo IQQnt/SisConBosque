@@ -9,6 +9,7 @@ declare(strict_types=1);
  * TASK-032: listarPendientes() (cola de pagos pendientes para la Junta).
  * TASK-033: verDetalle() (detalle de pago para la Junta).
  * TASK-051: GET de subirComprobante integra tipo/recaudacion_id para precargar recaudación.
+ * Mini-fix TASK-051: fecha_pago no futura, periodo server-side para extraordinarios y monto fijo.
  */
 class PagoController
 {
@@ -149,7 +150,10 @@ class PagoController
             $errores['tipo'] = 'Selecciona un tipo de pago válido.';
         }
 
-        if ($periodo === '') {
+        if ($tipo === 'extraordinario') {
+            // Extras: el período se calcula en servidor (mes actual UTC); se ignora el form.
+            $periodo = date('Y-m');
+        } elseif ($periodo === '') {
             $errores['periodo'] = 'El período es obligatorio (formato AAAA-MM).';
         } elseif (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $periodo)) {
             $errores['periodo'] = 'El período debe tener formato AAAA-MM.';
@@ -188,6 +192,8 @@ class PagoController
             $fecha_dt = DateTimeImmutable::createFromFormat('Y-m-d', $fecha_pago);
             if ($fecha_dt === false || $fecha_dt->format('Y-m-d') !== $fecha_pago) {
                 $errores['fecha_pago'] = 'La fecha de pago no es válida.';
+            } elseif ($fecha_pago > date('Y-m-d')) {
+                $errores['fecha_pago'] = 'La fecha del pago no puede ser futura.';
             }
         }
 
@@ -229,6 +235,30 @@ class PagoController
                 $errores['recaudacion_id'] = 'Selecciona una recaudación activa válida.';
             } else {
                 $recaudacion_id = (int) $recaudacion_id_raw;
+            }
+        }
+
+        // Monto fijo: ordinario = cuota vigente; extraordinario con recaudación = su monto.
+        if ($tipo === 'ordinario' && !isset($errores['monto_usd'])) {
+            $config = (new ConfiguracionRepository($pdo))->obtener();
+            $cuota = $config !== null
+                ? (float) $config['cuota_ordinaria_usd']
+                : (float) CUOTA_ORDINARIA_USD;
+
+            if (abs($monto_usd - $cuota) >= 0.01) {
+                $errores['monto_usd'] = 'El monto debe coincidir con la cuota ordinaria ('
+                    . number_format($cuota, 2) . ' USD).';
+            }
+        } elseif (
+            $tipo === 'extraordinario'
+            && $recaudacion_id !== null
+            && !isset($errores['monto_usd'])
+        ) {
+            $monto_recaudacion = (float) $recaudaciones_por_id[$recaudacion_id]['monto_usd'];
+
+            if (abs($monto_usd - $monto_recaudacion) >= 0.01) {
+                $errores['monto_usd'] = 'El monto debe coincidir con la recaudación ('
+                    . number_format($monto_recaudacion, 2) . ' USD).';
             }
         }
 
