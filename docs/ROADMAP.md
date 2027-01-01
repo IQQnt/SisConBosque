@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 58/75 tasks complete
+**Status:** 59/75 tasks complete
 
 **Current Phase:** Phase 7 — Gestión de usuarios (admin)
 
@@ -30,7 +30,7 @@
 
 | 6 — Recaudaciones extraordinarias | 6/6 | Done | TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052 |
 
-| 7 — Gestión de usuarios | 0/5 | Not started | - |
+| 7 — Gestión de usuarios | 1/5 | In progress | TASK-053 |
 
 | 8 — Configuración | 0/3 | Not started | - |
 
@@ -626,7 +626,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 4\. Validación: al menos uno de `username`, `cedula` o `email` está presente.
 
-\- [ ] \*\*TASK-053\*\* — Ampliar `UsuarioRepository` existente con CRUD completo
+\- [x] \*\*TASK-053\*\* — Ampliar `UsuarioRepository` existente con CRUD completo
 
   Files: `app/repositories/UsuarioRepository.php`
 
