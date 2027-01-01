@@ -584,13 +584,13 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/RecaudacionController.php`, `app/views/junta/recaudaciones/form.php`
 
-  Notes: Requiere rol `junta` + CSRF. Form: título, descripción, monto USD, fecha límite. Valida `monto_usd > 0` y `fecha_limite` futura. \*\*Genera `request_id` (UUID v4).\*\* Transacción: `RecaudacionRepository::crear($datos)` + `NotificacionRepository::crear(...)` (usuarios con acceso activo, tipo `recaudacion_nueva`). \*\*Si el INSERT choca con UNIQUE (`request_id`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Incluir `request_id::field()` en el form.
+  Notes: Requiere rol `junta` + CSRF. Form: título, descripción, monto USD, fecha límite. Valida `monto_usd > 0` y `fecha_limite` futura. \*\*Genera `request_id` (UUID v4).\*\* Transacción: `RecaudacionRepository::crear($datos)` + `NotificacionRepository::crear(...)` (usuarios con acceso activo, tipo `recaudacion_nueva`). \*\*Si el INSERT choca con UNIQUE (`request_id`) → rollback + redirect a éxito (operación ya ejecutada).\*\* Incluir `request_id::field()` en el form. Aclaración de auditoría: en el commit aprobado de TASK-048 el redirect es a `?c=Recaudacion&a=crear`; TASK-049 lo actualiza a `?c=Recaudacion&a=listar`.
 
-\- [ ] \*\*TASK-049\*\* — Crear `RecaudacionController::listar` y vista
+\- [ ] \*\*TASK-049\*\* — Crear `RecaudacionController::listar` (y `cerrar`) y vista
 
   Files: `app/controllers/RecaudacionController.php`, `app/views/junta/recaudaciones/index.php`
 
-  Notes: Requiere rol `junta`. Listado de recaudaciones con estado. Botón "Cerrar" para las activas.
+  Notes: Requiere rol `junta`. Listado de recaudaciones con estado (`RecaudacionRepository::listarTodas()`). Botón "Cerrar" para las activas (form POST con CSRF). \*\*Incluye `RecaudacionController::cerrar()`\*\* (ruta `Recaudacion::cerrar` ya whitelistea POST): `requerirSesion()` + `requiereRol(['junta'])` + `csrf_verify()`; valida `id` POST entero positivo (404 si no); `RecaudacionRepository::obtenerPorId($id)` → 404 si no existe; llama `RecaudacionRepository::cerrar($id)` (`UPDATE` condicional `WHERE estado='activa'`, sin SQL en controller). Si retorna `true` → flash éxito "Recaudación cerrada." + redirect PRG a `?c=Recaudacion&a=listar`. Si retorna `false` (ya estaba cerrada) → idempotente: flash "La recaudación ya estaba cerrada." + redirect a `listar`, sin error. \*\*En este mismo commit\*\*, `RecaudacionController::crear()` cambia su redirect de éxito y de colisión idempotente (`request_id` UNIQUE) a `?c=Recaudacion&a=listar`.
 
 \- [ ] \*\*TASK-050\*\* — Vista `usuario/recaudaciones`
 
