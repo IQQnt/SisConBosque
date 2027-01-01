@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 56/75 tasks complete
+**Status:** 57/75 tasks complete
 
 **Current Phase:** Phase 6 — Recaudaciones extraordinarias
 
@@ -28,7 +28,7 @@
 
 | 5 — Debe-Haber | 4/4 | Done | TASK-043, TASK-044, TASK-045, TASK-046 |
 
-| 6 — Recaudaciones extraordinarias | 4/6 | In progress | TASK-047, TASK-048, TASK-049, TASK-050 |
+| 6 — Recaudaciones extraordinarias | 5/6 | In progress | TASK-047, TASK-048, TASK-049, TASK-050, TASK-051 |
 
 | 7 — Gestión de usuarios | 0/5 | Not started | - |
 
@@ -598,7 +598,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Añade `RecaudacionController::verActivas()` (GET, ya whitelisteado en `routes.php`; ruta `?c=Recaudacion&a=verActivas`) y crea `app/views/usuario/recaudaciones.php`. Listado de recaudaciones activas (`RecaudacionRepository::listarActivas()`). Autorización ortogonal al rol: `requerirSesion()` + verificar al menos un `accesos_vivienda.activo=1` vía `ViviendaRepository::obtenerPorUsuario($_SESSION['usuario_id'])` (NO restringe por rol: `admin`/`junta` con acceso activo sí entran; `admin`/`junta` sin accesos → 403; `usuario` con accesos → ok; `usuario` sin accesos → 403 o mensaje "No tienes viviendas asignadas", mismo patrón que TASK-022). Botón "Subir comprobante" (link GET a `?c=Pago&a=subirComprobante&tipo=extraordinario&recaudacion_id={id}` con `recaudacion_id` preseleccionado; la autorización real para pagar la hace `subirComprobante` validando `accesos_vivienda.activo=1` sobre la vivienda elegida). En TASK-051 se validará en GET `tipo='extraordinario'` (whitelist), `recaudacion_id` entero positivo y recaudación existente con `estado='activa'` para precargar concepto y monto.
 
-\- [ ] \*\*TASK-051\*\* — Integrar `recaudacion_id` en `PagoController::subirComprobante`
+\- [x] \*\*TASK-051\*\* — Integrar `recaudacion_id` en `PagoController::subirComprobante`
 
   Files: `app/controllers/PagoController.php`, `app/views/usuario/subir_comprobante.php`
 
