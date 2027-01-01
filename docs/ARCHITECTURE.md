@@ -395,6 +395,9 @@ Tras login exitoso: `session_regenerate_id(true)`.
 - Validar MIME real (finfo) + extensión + tamaño (≤5 MB)
 - Servir vía proxy `public/archivo.php?id=XYZ` que valida sesión y autorización antes de `readfile()`
 - Helper `upload.php` con `validarYGuardar($file, $subcarpeta)`
+- **Límites PHP vs límite de negocio**: el límite de negocio es 5 MB (validado en `upload.php`). PHP requiere `upload_max_filesize >= 8M` y `post_max_size >= 10M` para que archivos >5MB lleguen al validador (que los rechaza con "El archivo excede 5 MB"). Configurar en:
+  - Sandbox: `php -d upload_max_filesize=8M -d post_max_size=10M -S 0.0.0.0:8000 -t public`
+  - Producción (hosting): `php.ini` del panel o `.htaccess` con `php_value upload_max_filesize 8M` / `php_value post_max_size 10M` (si el hosting permite `.htaccess` con `mod_php`; en PHP-FPM, `php.ini` del pool o panel).
 
 ### 5.9 Setup inicial
 
