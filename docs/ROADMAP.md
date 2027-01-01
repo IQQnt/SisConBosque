@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 49/75 tasks complete
+**Status:** 50/75 tasks complete
 
 **Current Phase:** Phase 5 — Debe-Haber (transparencia)
 
@@ -26,7 +26,7 @@
 
 | 4 — Notificaciones | 4/4 | Done | TASK-039, TASK-040, TASK-041, TASK-042 |
 
-| 5 — Debe-Haber | 1/4 | In progress | TASK-043 |
+| 5 — Debe-Haber | 2/4 | In progress | TASK-043, TASK-044 |
 
 | 6 — Recaudaciones extraordinarias | 0/6 | Not started | - |
 
@@ -538,7 +538,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `obtenerPorPeriodo($periodo)`, `listarTodos()`, `upsert($datos)` (INSERT ... ON DUPLICATE KEY UPDATE). PDO prepared.
 
-\- [ ] \*\*TASK-044\*\* — Crear `DebeHaberController::subir` y vista
+\- [x] \*\*TASK-044\*\* — Crear `DebeHaberController::subir` y vista
 
   Files: `app/controllers/DebeHaberController.php`, `app/views/junta/subir_debe_haber.php`
 
