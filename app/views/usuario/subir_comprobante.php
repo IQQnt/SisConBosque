@@ -471,7 +471,22 @@ require dirname(__DIR__) . '/layouts/navbar.php';
         if (montoUsd) {
             var esOrdinario = tipo && tipo.value === 'ordinario';
             var recSeleccionada = recaudacion && recaudacion.value !== '';
-            montoUsd.readOnly = esOrdinario || (esExtra && recSeleccionada);
+            if (esOrdinario) {
+                // Ordinario: siempre mostrar la cuota vigente (fresca), nunca un old stale.
+                if (cuotaOrdinaria !== '') { montoUsd.value = cuotaOrdinaria; }
+                montoUsd.readOnly = true;
+                montoEditadoManualmente = false;
+            } else if (esExtra && recSeleccionada) {
+                // Extra con recaudación: siempre el monto vigente de la recaudación.
+                var opt = recaudacion.options[recaudacion.selectedIndex];
+                var monto = opt && opt.getAttribute('data-monto') ? opt.getAttribute('data-monto') : '';
+                if (monto !== '') { montoUsd.value = monto; }
+                montoUsd.readOnly = true;
+                montoEditadoManualmente = false;
+            } else {
+                // Extra sin recaudación: monto libre (se respeta lo escrito/old).
+                montoUsd.readOnly = false;
+            }
         }
         if (recibidoPor) { recibidoPor.required = esEfectivo; }
         if (referencia) { referencia.required = !esEfectivo; }
