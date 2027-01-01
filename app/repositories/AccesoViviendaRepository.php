@@ -104,6 +104,25 @@ class AccesoViviendaRepository
     }
 
     /**
+     * Lista los IDs de usuarios con al menos un acceso activo a vivienda.
+     * Usado para notificar eventos a los usuarios con acceso vigente.
+     *
+     * @return array<int, int>
+     */
+    public function listarUsuariosConAccesoActivo(): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT DISTINCT usuario_id
+             FROM accesos_vivienda
+             WHERE activo = 1
+             ORDER BY usuario_id ASC'
+        );
+        $stmt->execute();
+
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /**
      * Revoca (desactiva) un acceso de vivienda sin eliminar el registro.
      * Retorna true si se actualizó una fila activa.
      */
