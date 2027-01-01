@@ -4,6 +4,7 @@ declare(strict_types=1);
 /**
  * Controlador del Debe-Haber mensual (transparencia).
  * TASK-044: subir() (form + POST, Forma B, upsert atómico).
+ * TASK-045: ver() (consulta del documento por período para cualquier rol).
  */
 class DebeHaberController
 {
@@ -33,6 +34,43 @@ class DebeHaberController
         $flash_exito = flash_get('exito');
 
         require dirname(__DIR__) . '/views/junta/subir_debe_haber.php';
+    }
+
+    /**
+     * Vista de transparencia: documento Debe-Haber del período seleccionado.
+     * Disponible para todos los usuarios autenticados.
+     */
+    public function ver(): void
+    {
+        requerirSesion();
+
+        $pdo = db_connect();
+        $debe_haber_repo = new DebeHaberRepository($pdo);
+
+        $periodos = $debe_haber_repo->listarTodos();
+
+        $periodo_seleccionado = null;
+        if (isset($_GET['periodo']) && $_GET['periodo'] !== '') {
+            $periodo_raw = $_GET['periodo'];
+            if (!is_string($periodo_raw)
+                || !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $periodo_raw)
+            ) {
+                render_error(404);
+            }
+            $periodo_seleccionado = $periodo_raw;
+        } elseif (!empty($periodos)) {
+            $periodo_seleccionado = (string) $periodos[0]['periodo'];
+        }
+
+        $debe_haber = null;
+        if ($periodo_seleccionado !== null) {
+            $debe_haber = $debe_haber_repo->obtenerPorPeriodo($periodo_seleccionado);
+        }
+
+        $flash_error = flash_get('error');
+        $flash_exito = flash_get('exito');
+
+        require dirname(__DIR__) . '/views/usuario/transparencia.php';
     }
 
     private function procesarSubida(
