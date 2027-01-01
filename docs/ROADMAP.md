@@ -602,7 +602,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/PagoController.php`, `app/views/usuario/subir_comprobante.php`
 
-  Notes: Si `tipo='extraordinario'` y hay recaudaciones activas, mostrar selector opcional. Si se selecciona, precargar concepto y monto desde la recaudación. Guardar `recaudacion_id` en `pagos`.
+  Notes: \*\*En GET: leer query params `tipo` (whitelist 'ordinario'|'extraordinario') y `recaudacion_id` (entero positivo; verificar que la recaudación existe y estado='activa').\*\* Si `tipo='extraordinario'` y hay recaudaciones activas, mostrar selector; si viene `recaudacion_id` del GET, pre-seleccionar y \*\*precargar concepto y monto desde la recaudación\*\*. \*\*En POST: validar `recaudacion_id` si tipo='extraordinario' (nullable — si NULL, guardar NULL en pagos); si no es NULL, verificar que la recaudación existe y está activa.\*\* Guardar `recaudacion_id` en `pagos`. (Los query params los genera TASK-050 en el botón "Subir comprobante".)
 
 \- [ ] \*\*TASK-052\*\* — Link "Recaudaciones" en dashboards
 
@@ -630,7 +630,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/repositories/UsuarioRepository.php`
 
-  Notes: `UsuarioRepository` ya existe (creado en TASK-007 con `obtenerSesionVersion(int $usuario_id): ?int`). CONSERVAR ese método. Añadir los métodos del CRUD: `listar()`, `obtenerPorId($id)`, `crear($datos)`, `actualizar($id, $datos)`, `desactivar($id)`, `generarPasswordTemporal($id)` (también resetea `intentos_fallidos=0, bloqueado_hasta=NULL` e \*\*incrementa `sesion_version = sesion_version + 1`\*\*). PDO prepared. `crear` debe aceptar campos nullable (para inquilinos). \*\*NO crear el archivo desde cero\*\*: ampliar el existente.
+  Notes: `UsuarioRepository` ya existe. \*\*CONSERVAR TODOS los métodos existentes (NO eliminar ni sobrescribir):\*\* `obtenerSesionVersion` (TASK-007), `existeAdmin` + `crear` (TASK-009), `obtenerParaLogin` (TASK-010), `listarPorRol` (TASK-028), `desactivar` (TASK-020), `obtenerPorId` (TASK-069), `activarCuenta` (TASK-069), `obtenerPorCedulaOEmail` (TASK-068). \*\*Añadir/verificar los del CRUD completo:\*\* `listar()` (con paginación opcional: parámetros `$limit`/`$offset` — patrón TASK-014), `actualizar($id, $datos)`, `generarPasswordTemporal($id)` (genera contraseña aleatoria, `password_hash()`, UPDATE con `intentos_fallidos=0`, `bloqueado_hasta=NULL`, `sesion_version = sesion_version + 1`, retorna la contraseña en texto plano para mostrarla una vez). PDO prepared. `crear` debe aceptar campos nullable (para inquilinos). \*\*`desactivar($id)` debe incrementar también `sesion_version = sesion_version + 1`\*\* (coherencia con TASK-020/057 — invalidación de sesión inmediata). \*\*NO crear el archivo desde cero\*\*: ampliar el existente.
 
 \- [ ] \*\*TASK-054\*\* — Crear `UsuarioController::listar` y vista `admin/usuarios/index`
 
@@ -648,13 +648,13 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/controllers/UsuarioController.php`
 
-  Notes: Requiere rol `admin` + CSRF. Permite cambiar todos los campos excepto `password_hash`. Botón "Desactivar" → `activo=0`.
+  Notes: Requiere rol `admin` + CSRF. Permite cambiar todos los campos excepto `password_hash`. Botón "Desactivar" → `activo=0`. Al desactivar, `UsuarioRepository::desactivar($id)` incrementa `sesion_version` (coherencia TASK-020/057 — sesión del desactivado muere en el siguiente request).
 
 \- [ ] \*\*TASK-057\*\* — Crear `UsuarioController::resetPassword`
 
   Files: `app/controllers/UsuarioController.php`
 
-  Notes: Requiere rol `admin` + CSRF. Genera contraseña temporal aleatoria, actualiza `password_hash`. \*\*También resetea `intentos_fallidos=0`, `bloqueado_hasta=NULL` e incrementa `sesion_version = sesion_version + 1`\*\* (invalida sesiones activas del usuario). Muestra la contraseña UNA SOLA VEZ al admin para que la entregue al usuario.
+  Notes: Requiere rol `admin` + CSRF. \*\*Llama a `UsuarioRepository::generarPasswordTemporal($id)`\*\* (TASK-053 — el repo genera contraseña aleatoria, `password_hash()`, UPDATE con `intentos_fallidos=0`, `bloqueado_hasta=NULL` e `sesion_version = sesion_version + 1`; retorna la contraseña en texto plano). \*\*El controller NO hace UPDATE directo ni incrementa sesion_version\*\* (eso lo hace el repo). \*\*Muestra la contraseña UNA SOLA VEZ al admin\*\* (flash + redirect o vista dedicada — patrón de TASK-019 para credenciales de inquilino). El admin la entrega al usuario manualmente.
 
 \---
 
@@ -674,19 +674,19 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/repositories/ConfiguracionRepository.php`
 
-  Notes: `obtener()` (devuelve la fila única, `id=1`), `actualizar($valor, $usuario_id)`. PDO prepared. La tabla tiene una sola fila (`id=1`).
+  Notes: `ConfiguracionRepository` ya existe (creado en TASK-009 con solo `crear()`). \*\*CONSERVAR `crear()`\*\* (usado por SetupController). Añadir: `obtener()` (SELECT fila única `id=1`; retorna array o `null` si no existe — fallback a `CUOTA_ORDINARIA_USD` en el caller), `actualizar($valor, $usuario_id)` (UPDATE con `cuota_ordinaria_usd = :valor`, `actualizado_por = :uid`, `actualizado_en = NOW()` WHERE id=1). PDO prepared.
 
 \- [ ] \*\*TASK-059\*\* — Crear `ConfiguracionController::index` y actualizar
 
   Files: `app/controllers/ConfiguracionController.php`, `app/views/admin/configuracion/index.php`
 
-  Notes: Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida `> 0`. `ConfiguracionRepository::actualizar($valor, $usuario_id)` (el repo hace el UPDATE con `WHERE id=1` internamente).
+  Notes: \*\*Ruta: GET `?c=Configuracion&a=index`\*\* (muestra form) + \*\*POST `?c=Configuracion&a=actualizar`\*\* (procesa). El form action apunta a `?c=Configuracion&a=actualizar`. (Ambas rutas ya whitelisteadas en routes.php — TASK-006.) Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida `> 0`. `ConfiguracionRepository::actualizar($valor, $usuario_id)` (el repo hace el UPDATE con `WHERE id=1` internamente).
 
 \- [ ] \*\*TASK-060\*\* — Usar `configuracion.cuota_ordinaria_usd` en `PagoController::subirComprobante`
 
   Files: `app/controllers/PagoController.php`
 
-  Notes: Reemplazar cualquier uso de constante `CUOTA_ORDINARIA_USD` por `ConfiguracionRepository::obtener()->cuota_ordinaria_usd`.
+  Notes: Reemplazar cualquier uso de constante `CUOTA_ORDINARIA_USD` por `ConfiguracionRepository::obtener()->cuota_ordinaria_usd`. \*\*Fallback\*\*: si `obtener()` retorna `null` (fila no existe — edge case), usar `CUOTA_ORDINARIA_USD` (constante en config.php). \*\*Actualizar `data-cuota` del form `subir_comprobante.php`\*\* (atributo que el JS de precarga usa — TASK-028) para que refleje la cuota vigente de `configuracion`. \*\*Actualizar el JS de precarga\*\* (si tenía 8.00 hardcoded) para leer el nuevo valor de `data-cuota`. Verificar en DBeaver tras cambiar la cuota en TASK-059: el form precarga el nuevo monto.
 
 \---
 
@@ -740,7 +740,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: —
 
-  Notes: Subir archivos por FTP/panel. Ejecutar `schema.sql` + `seed_inicial.sql` en la BD del hosting. Configurar `config.php` y `.env` con credenciales de producción. Crear `/storage/logs/`, `/storage/comprobantes/`, `/storage/debe_haber/` con permisos de escritura (`chmod 755`). Verificar que `ini_set('error_log', ...)` escribe correctamente. Verificar `APP_ENV=production`. Probar login, setup, activación, pago de punta a punta. Ejecutar `scripts/migrate.php` (o SQL manual + insert en `migraciones_aplicadas`) tras el deploy inicial.
+  Notes: Subir archivos por FTP/panel. Ejecutar `schema.sql` + `seed_inicial.sql` en la BD del hosting. Configurar `config.php` y `.env` con credenciales de producción. Crear `/storage/logs/`, `/storage/comprobantes/`, `/storage/debe_haber/` con permisos de escritura (`chmod 755`). Verificar que `ini_set('error_log', ...)` escribe correctamente. Verificar `APP_ENV=production`. Probar login, setup, activación, pago de punta a punta. Ejecutar `scripts/migrate.php` (o SQL manual + insert en `migraciones_aplicadas`) tras el deploy inicial. \*\*Configurar límites de upload en el hosting\*\*: `upload_max_filesize = 8M` y `post_max_size = 10M` (via php.ini del panel o `.htaccess` con `php_value upload_max_filesize 8M` / `php_value post_max_size 10M` si el hosting permite `mod_php`; en PHP-FPM, php.ini del pool o panel). \*\*Requerido\*\* para que archivos entre 5MB y 8MB lleguen al validador (que rechaza >5MB por límite de negocio). Sin esto, archivos >2MB (default) darán error genérico de upload.
 
 \- [ ] \*\*TASK-066\*\* — Checklist de entrega
 
