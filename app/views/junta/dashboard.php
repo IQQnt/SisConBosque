@@ -33,9 +33,15 @@ require dirname(__DIR__) . '/layouts/navbar.php';
     <div class="card shadow-sm border-0 mb-4">
         <div class="card-body p-4">
             <h1 class="h4 mb-2">Bienvenido, <?= $nombre_seguro ?></h1>
-            <p class="text-muted mb-0">
+            <p class="text-muted mb-3">
                 Panel de la Junta Directiva. Desde aquí podrás revisar y confirmar pagos, publicar el Debe-Haber mensual y gestionar recaudaciones extraordinarias.
             </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="?c=DebeHaber&amp;a=ver" class="btn btn-primary">Transparencia</a>
+                <?php if (!empty($tiene_vivienda_propia)): ?>
+                    <a href="?c=Solvencia&amp;a=estadoCuenta" class="btn btn-outline-primary">Mi vivienda</a>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 
