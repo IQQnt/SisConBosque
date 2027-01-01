@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 55/75 tasks complete
+**Status:** 56/75 tasks complete
 
 **Current Phase:** Phase 6 — Recaudaciones extraordinarias
 
@@ -28,7 +28,7 @@
 
 | 5 — Debe-Haber | 4/4 | Done | TASK-043, TASK-044, TASK-045, TASK-046 |
 
-| 6 — Recaudaciones extraordinarias | 3/6 | In progress | TASK-047, TASK-048, TASK-049 |
+| 6 — Recaudaciones extraordinarias | 4/6 | In progress | TASK-047, TASK-048, TASK-049, TASK-050 |
 
 | 7 — Gestión de usuarios | 0/5 | Not started | - |
 
@@ -592,7 +592,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Requiere rol `junta`. Listado de recaudaciones con estado (`RecaudacionRepository::listarTodas()`). Botón "Cerrar" para las activas (form POST con CSRF). \*\*Incluye `RecaudacionController::cerrar()`\*\* (ruta `Recaudacion::cerrar` ya whitelistea POST): `requerirSesion()` + `requiereRol(['junta'])` + `csrf_verify()`; valida `id` POST entero positivo (404 si no); `RecaudacionRepository::obtenerPorId($id)` → 404 si no existe; llama `RecaudacionRepository::cerrar($id)` (`UPDATE` condicional `WHERE estado='activa'`, sin SQL en controller). Si retorna `true` → flash éxito "Recaudación cerrada." + redirect PRG a `?c=Recaudacion&a=listar`. Si retorna `false` (ya estaba cerrada) → idempotente: flash "La recaudación ya estaba cerrada." + redirect a `listar`, sin error. \*\*En este mismo commit\*\*, `RecaudacionController::crear()` cambia su redirect de éxito y de colisión idempotente (`request_id` UNIQUE) a `?c=Recaudacion&a=listar`.
 
-\- [ ] \*\*TASK-050\*\* — Vista `usuario/recaudaciones` y `RecaudacionController::verActivas`
+\- [x] \*\*TASK-050\*\* — Vista `usuario/recaudaciones` y `RecaudacionController::verActivas`
 
   Files: `app/views/usuario/recaudaciones.php`, `app/controllers/RecaudacionController.php`
 
