@@ -608,7 +608,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Files: `app/views/usuario/dashboard.php`, `app/views/junta/dashboard.php`
 
-  Notes: Botón/link a `?c=Recaudacion&a=listar` (junta) o `?c=Recaudacion&a=verActivas` (usuario).
+  Notes: Botón/link a `?c=Recaudacion&a=listar` (junta) o `?c=Recaudacion&a=verActivas` (usuario). En `usuario/dashboard.php` el botón "Recaudaciones" se muestra SIEMPRE (sin condicionar a `$tiene_vivienda_propia`): si el `usuario` tiene 0 accesos activos, `verActivas()` ya muestra el mensaje "No tienes viviendas asignadas. Contacta al administrador..." (TASK-050), de modo que entiende por qué no puede pagar (consistente con entrar por URL directa). En `junta/dashboard.php` el link a `listar` es independiente de `$tiene_vivienda_propia` (es gestión de la Junta: crear/listar/cerrar recaudaciones no requiere tener vivienda propia). No tocar `app/views/admin/dashboard.php` ni `routes.php` (ambas acciones ya whitelisteadas como GET).
 
 \---
 
