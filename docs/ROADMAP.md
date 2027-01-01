@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 57/75 tasks complete
+**Status:** 58/75 tasks complete
 
-**Current Phase:** Phase 6 — Recaudaciones extraordinarias
+**Current Phase:** Phase 7 — Gestión de usuarios (admin)
 
 \---
 
@@ -28,7 +28,7 @@
 
 | 5 — Debe-Haber | 4/4 | Done | TASK-043, TASK-044, TASK-045, TASK-046 |
 
-| 6 — Recaudaciones extraordinarias | 5/6 | In progress | TASK-047, TASK-048, TASK-049, TASK-050, TASK-051 |
+| 6 — Recaudaciones extraordinarias | 6/6 | Done | TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052 |
 
 | 7 — Gestión de usuarios | 0/5 | Not started | - |
 
@@ -604,7 +604,7 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: \*\*En GET: leer query params `tipo` (whitelist 'ordinario'|'extraordinario') y `recaudacion_id` (entero positivo; verificar que la recaudación existe y estado='activa').\*\* Si `tipo='extraordinario'` y hay recaudaciones activas, mostrar selector; si viene `recaudacion_id` del GET, pre-seleccionar y \*\*precargar concepto y monto desde la recaudación\*\*. \*\*En POST: validar `recaudacion_id` si tipo='extraordinario' (nullable — si NULL, guardar NULL en pagos); si no es NULL, verificar que la recaudación existe y está activa.\*\* Guardar `recaudacion_id` en `pagos`. (Los query params los genera TASK-050 en el botón "Subir comprobante".)
 
-\- [ ] \*\*TASK-052\*\* — Link "Recaudaciones" en dashboards
+\- [x] \*\*TASK-052\*\* — Link "Recaudaciones" en dashboards
 
   Files: `app/views/usuario/dashboard.php`, `app/views/junta/dashboard.php`
 
