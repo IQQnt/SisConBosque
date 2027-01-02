@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 63/78 tasks complete
+**Status:** 64/78 tasks complete
 
 **Current Phase:** Phase 8 — Configuración
 
@@ -34,7 +34,7 @@
 
 | 8 — Configuración | 0/3 | Not started | - |
 
-| 9 — Cierre | 0/12 | Not started | - |
+| 9 — Cierre | 1/12 | In progress | TASK-078 |
 
 Estados válidos: `Not started` · `In progress` · `Ready for audit` · `Done`.
 
@@ -782,11 +782,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: Verificar/ajustar cumplimiento en los flujos restantes: `SetupController` bloquea (`403`) si `existeAdmin()` (incluye admin único inactivo); `scripts/reset_admin.php` actualiza al único admin (`WHERE (email=:x OR cedula=:x) AND rol='admin'`) y muestra la contraseña una sola vez; `scripts/carga_masiva.php` y `AccesoViviendaController` nunca crean `admin`. Pruebas manuales: crear segundo admin → error; promover a admin → error; degradar/desactivar al admin único → bloqueado; reset CLI funciona. Añadir checks a `tests/smoke.php` si aplica (setup bloqueado con admin). Ver `docs/ARCHITECTURE.md` DA-03 y 5.19.
 
-\- [ ] \*\*TASK-078\*\* — Ajustar mensaje neutro de sesión expirada por `sesion_version`
+\- [x] \*\*TASK-078\*\* — Ajustar mensaje neutro de sesión expirada por `sesion_version`
 
   Files: `app/helpers/auth.php`
 
-  Notes: En `requerirSesion()`, al detectar `sesion_version` distinta (o `null`), reemplazar el flash actual "Tu sesión expiró por cambio de contraseña" por el mensaje neutro "Tu sesión expiró por un cambio en tu cuenta. Inicia sesión de nuevo." (sin revelar si fue contraseña, rol o desactivación). Mantener `session_destroy()` + redirect a `?c=Auth&a=login` y el manejo de `redirect_after_login` en GET. Probar manualmente: cambiar rol/resetear contraseña/desactivar usuario con sesión abierta → siguiente request redirige a login con el flash neutro. Ver `docs/ARCHITECTURE.md` DA-15 / 5.4 y `AGENTS.md` (Seguridad y autenticación).
+  Notes: `requerirSesion()` en `app/helpers/auth.php`: si `sesion_version` de BD es distinta o `null`, limpia `$_SESSION` y cookie, `session_destroy()`, `session_start()`, `session_regenerate_id(true)`, flash neutro "Tu sesión expiró por un cambio en tu cuenta. Inicia sesión de nuevo." y redirect a `?c=Auth&a=login`; no revela el motivo. Rama sin sesión y `redirect_after_login` en GET permanecen intactos; `public/archivo.php` mantiene 403 sin flash (no usa `requerirSesion`). Ver `docs/ARCHITECTURE.md` DA-15 / 5.4 y `AGENTS.md` (Seguridad y autenticación).
 
 \---
 
