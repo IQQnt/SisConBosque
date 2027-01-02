@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 62/75 tasks complete
+**Status:** 63/75 tasks complete
 
-**Current Phase:** Phase 7 — Gestión de usuarios (admin)
+**Current Phase:** Phase 8 — Configuración
 
 \---
 
@@ -30,7 +30,7 @@
 
 | 6 — Recaudaciones extraordinarias | 6/6 | Done | TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052 |
 
-| 7 — Gestión de usuarios | 4/5 | In progress | TASK-053, TASK-054, TASK-055, TASK-056 |
+| 7 — Gestión de usuarios | 5/5 | Done | TASK-053, TASK-054, TASK-055, TASK-056, TASK-057 |
 
 | 8 — Configuración | 0/3 | Not started | - |
 
@@ -650,11 +650,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `editar()` (GET/POST, ruta whitelisteada) con `requerirSesion()` + `requiereRol(['admin'])` + `csrf_verify()` en POST. Valida `id` GET numérico>0 y existencia (si no, `render_error(404)`); POST usa `?id=` en action. Reutiliza `form.php` (sin campo password en edición; action `?c=Usuario&a=editar&id=`). Validación Forma B compartida con crear (`extraerCamposPerfil()`/`validarCamposPerfil($datos,$repo,$excluir_id)`): whitelist rol, nombre<=100, mínimo un identificador, formato+unicidad con `$excluir_id` (`existeUsername/Cedula/Email`), teléfono opcional; error → `flash_set('errores')`+`old_set($_POST)`+PRG a editar; éxito → `old_clear()`+flash+PRG a listar. `actualizar()` recibe solo `[rol,nombre,username,cedula,email,telefono]` (nunca `password_hash`/`activo`); si retorna `false` (id inexistente) → 404. `desactivar()` (POST, ruta whitelisteada) con auth admin+CSRF, valida `id` POST, 404 si no existe, bloquea auto-desactivación (`usuario_id` sesión) con flash error+redirect a editar, si ya inactivo flash exito idempotente; llama `UsuarioRepository::desactivar($id)` (`activo=0` + `sesion_version+1`, nunca DELETE) y PRG a listar. Cambio de rol invalida sesión por bump de `sesion_version` en repo (`requerirSesion()` compara versión). Defensa 23000/1062 en crear/editar vía `manejarErrorDuplicado()` (flash error genérico + preserva old sin password + PRG, sin 500).
 
-\- [ ] \*\*TASK-057\*\* — Crear `UsuarioController::resetPassword`
+\- [x] \*\*TASK-057\*\* — Crear `UsuarioController::resetPassword`
 
-  Files: `app/controllers/UsuarioController.php`
+  Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`
 
-  Notes: Requiere rol `admin` + CSRF. \*\*Llama a `UsuarioRepository::generarPasswordTemporal($id)`\*\* (TASK-053 — el repo genera contraseña aleatoria, `password_hash()`, UPDATE con `intentos_fallidos=0`, `bloqueado_hasta=NULL` e `sesion_version = sesion_version + 1`; retorna la contraseña en texto plano). \*\*El controller NO hace UPDATE directo ni incrementa sesion_version\*\* (eso lo hace el repo). \*\*Muestra la contraseña UNA SOLA VEZ al admin\*\* (flash + redirect o vista dedicada — patrón de TASK-019 para credenciales de inquilino). El admin la entrega al usuario manualmente.
+  Notes: `resetPassword()` con `requerirSesion()` + `requiereRol(['admin'])`. GET no muta (redirige a editar si `id` válido, si no a listar). POST: `csrf_verify()`, valida `id` numérico>0 y existencia (404 si no), bloquea auto-reset (`$_SESSION['usuario_id']`) con flash error + PRG a editar (evita bump de `sesion_version` propio y pérdida del flash/lockout) antes de llamar al repo. Delega solo en `UsuarioRepository::generarPasswordTemporal($id)` (repo: password aleatoria + `password_hash()`, `intentos_fallidos=0`, `bloqueado_hasta=NULL`, `sesion_version+1`; retorna plaintext o `null` si no existe) — controller NO hace UPDATE ni incrementa `sesion_version`; `null` → flash error + PRG a editar. Éxito: flash `credenciales_usuario` una sola vez (identificador username>cedula>email>`ID #`, nombre fallback) + exito, PRG a listar (modal en `index.php` lo consume). Botón POST+CSRF+confirm en `form.php` visible solo si no es el mismo usuario.
 
 \---
 
