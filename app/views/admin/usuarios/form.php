@@ -211,14 +211,16 @@ require dirname(__DIR__, 2) . '/layouts/navbar.php';
                             </div>
 
                             <div class="d-flex flex-wrap gap-2">
-                                <form method="POST"
-                                      action="?c=Usuario&amp;a=resetPassword"
-                                      class="m-0"
-                                      onsubmit="if (!confirm('¿Generar una nueva contraseña temporal? La contraseña actual dejará de funcionar y se cerrarán las sesiones activas del usuario.')) { return false; } this.querySelector('button[type=submit]').disabled=true; return true;">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="id" value="<?= (int) $usuario['id'] ?>">
-                                    <button type="submit" class="btn btn-outline-warning btn-sm">Resetear contraseña</button>
-                                </form>
+                                <?php if (!$es_mismo_usuario): ?>
+                                    <form method="POST"
+                                          action="?c=Usuario&amp;a=resetPassword"
+                                          class="m-0"
+                                          onsubmit="if (!confirm('¿Generar una nueva contraseña temporal? La contraseña actual dejará de funcionar y se cerrarán las sesiones activas del usuario.')) { return false; } this.querySelector('button[type=submit]').disabled=true; return true;">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="id" value="<?= (int) $usuario['id'] ?>">
+                                        <button type="submit" class="btn btn-outline-warning btn-sm">Resetear contraseña</button>
+                                    </form>
+                                <?php endif; ?>
 
                                 <?php if ($esta_activo && !$es_mismo_usuario): ?>
                                     <form method="POST"

@@ -181,6 +181,12 @@ class UsuarioController
             render_error(404);
         }
 
+        if ($id === (int) ($_SESSION['usuario_id'] ?? 0)) {
+            flash_set('error', 'No puedes resetear tu propia contraseña desde aquí.');
+            header('Location: ?c=Usuario&a=editar&id=' . $id);
+            exit;
+        }
+
         $password_temporal = $usuario_repo->generarPasswordTemporal($id);
         if ($password_temporal === null) {
             flash_set('error', 'No se pudo generar la contraseña temporal.');
