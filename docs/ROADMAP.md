@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 59/75 tasks complete
+**Status:** 60/75 tasks complete
 
 **Current Phase:** Phase 7 — Gestión de usuarios (admin)
 
@@ -30,7 +30,7 @@
 
 | 6 — Recaudaciones extraordinarias | 6/6 | Done | TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052 |
 
-| 7 — Gestión de usuarios | 1/5 | In progress | TASK-053 |
+| 7 — Gestión de usuarios | 2/5 | In progress | TASK-053, TASK-054 |
 
 | 8 — Configuración | 0/3 | Not started | - |
 
@@ -632,11 +632,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `UsuarioRepository` ya existe. \*\*CONSERVAR TODOS los métodos existentes (NO eliminar ni sobrescribir):\*\* `obtenerSesionVersion` (TASK-007), `existeAdmin` + `crear` (TASK-009), `obtenerParaLogin` (TASK-010), `listarPorRol` (TASK-028), `desactivar` (TASK-020), `obtenerPorId` (TASK-069), `activarCuenta` (TASK-069), `obtenerPorCedulaOEmail` (TASK-068), `existeUsername` (usado en `AccesoViviendaController`), `registrarIntentoFallido` y `resetearIntentosLogin` (login lockout, usados en `AuthController`), y `listarParaSelect` (selector de propietarios en `ViviendaController`) — son los 13 métodos públicos actuales, la lista es exhaustiva. \*\*NO crear el archivo desde cero\*\*; PDO prepared. Contratos finales (TASK-053 aprobada): `listar(int $limit = 20, int $offset = 0, ?string $rol = null): array` + `contar(?string $rol = null): int` (patrón TASK-014, clamp `1..100`/offset>=0, `bindValue` LIMIT/OFFSET; filtro rol por bind directo — repo defensivo: rol inválido → 0 filas; el controller valida whitelist `['admin','junta','usuario']` antes de llamar; no exponen `password_hash` ni `codigo_activacion_hash`). `actualizar(int $id, array $datos): bool` — partial update por `array_key_exists`; campos permitidos `[nombre, cedula, email, telefono, username, rol]`; \*\*IGNORA `password_hash` y `activo`\*\* (`activo` solo por `desactivar()`/`activarCuenta()`; evita bypass de activación); `true` si el usuario existía y el UPDATE se ejecutó (no-op OK), `false` solo si no existe; incrementa `sesion_version = sesion_version + 1` solo si `rol` cambia y es string válido en whitelist. `generarPasswordTemporal(int $id): ?string` — 12 chars (`random_int`), `password_hash()`, UPDATE con `intentos_fallidos=0`, `bloqueado_hasta=NULL`, `sesion_version = sesion_version + 1`; retorna plaintext solo si `rowCount()>0`, `null` si id inexistente (no mostrar contraseña fantasma). `desactivar(int $usuario_id): void` — `activo=0` + `sesion_version = sesion_version + 1` en un solo UPDATE. `crear()` conserva default `activo=0` (carga masiva/inquilinos) y acepta campos nullable.
 
-\- [ ] \*\*TASK-054\*\* — Crear `UsuarioController::listar` y vista `admin/usuarios/index`
+\- [x] \*\*TASK-054\*\* — Crear `UsuarioController::listar` y vista `admin/usuarios/index`
 
   Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/index.php`
 
-  Notes: Requiere rol `admin`. Listado con paginación. Filtro por rol. Botón "Crear usuario".
+  Notes: `UsuarioController::listar()` (GET, ruta whitelisteada) con `requerirSesion()` + `requiereRol(['admin'])`. Paginación 20/pág: `p` numérico clamp `>=1` y `<=total_paginas`; usa `UsuarioRepository::contar($rol_filtro)` + `listar(20, $offset, $rol_filtro)`. Filtro `rol` por whitelist `['admin','junta','usuario']`; valor inválido/ausente → `null` (muestra todos, no se pasa valor inválido al repo, consistente con contrato defensivo TASK-053). Vista `admin/usuarios/index.php`: tabla (nombre/usuario/cédula/email/rol/estado/creado_en) + acción Editar, botón "Crear usuario", flash error/exito, paginación preserva `rol` válido (`urlencode`), escape HTML `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` y `format_fecha_corta()`. Links a `crear`/`editar` los implementan TASK-055/056.
 
 \- [ ] \*\*TASK-055\*\* — Crear `UsuarioController::crear` y vista form
 
