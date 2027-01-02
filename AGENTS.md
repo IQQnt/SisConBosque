@@ -114,6 +114,8 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 \- \*\*Rol y `accesos_vivienda` son ortogonales\*\*: un usuario de cualquier rol (`admin`, `junta`, `usuario`) puede ser titular de una o más viviendas y operar sobre ellas como propietario (subir comprobante, ver estado de cuenta, descargar solvencia). Las funciones de "usuario" se autorizan por `accesos_vivienda.activo=1`, no por el rol.
 
+\- \*\*Admin único\*\*: existe un solo usuario con `rol='admin'` en el sistema. No se crea ni promueve un segundo `admin`, y el admin único no se degrada ni desactiva desde la UI (recuperación vía `scripts/reset_admin.php`). Ver `docs/ARCHITECTURE.md` DA-03 y TASK-076/TASK-077.
+
 \- \*\*Carga masiva\*\*: al crear usuario → `activo=0`, `password_hash=NULL`, `codigo_activacion_hash=<hash>`. Al activar → `activo=1`, `password_hash=<hash>`, `codigo_activacion_hash=NULL`.
 
 \- \*\*Activación\*\*: NUNCA revelar si la cédula/email existe en el flujo de activación (mismo mensaje genérico "Credenciales de activación inválidas" para usuario inexistente y código incorrecto).
@@ -121,6 +123,8 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 \- \*\*Código de activación\*\*: 8 caracteres hex en mayúsculas: `strtoupper(bin2hex(random_bytes(4)))`. Se guarda `hash('sha256', $codigo)` en `usuarios.codigo_activacion_hash`. Se verifica con `hash_equals(hash('sha256', $codigo_ingresado), $hash)`.
 
 \- \*\*Login lockout\*\*: 5 intentos fallidos (`password_verify()` falla) → bloqueo 15 min. Campos `usuarios.intentos_fallidos` (INT, DEFAULT 0) y `usuarios.bloqueado_hasta` (DATETIME, NULL, UTC). Si `bloqueado_hasta > NOW()` → "Cuenta bloqueada temporalmente. Intenta de nuevo en X minutos." Login exitoso o reset admin → resetean ambos campos. Los casos "pendiente de activación" y "cuenta desactivada" NO cuentan como intento fallido.
+
+\- \*\*Invalidación de sesión por `sesion_version`\*\*: si `usuarios.sesion_version` no coincide con `$_SESSION['sesion_version']` (cambio de contraseña, rol o desactivación), `auth.php` destruye la sesión y redirige a login con flash neutro "Tu sesión expiró por un cambio en tu cuenta. Inicia sesión de nuevo." (sin revelar el motivo). Ver `docs/ARCHITECTURE.md` 5.4 / DA-15.
 
 \- \*\*Redirect tras login\*\*: `auth.php` guarda `$_SESSION['redirect_after_login']` en GET con sesión expirada; `AuthController::login` consume el redirect tras login exitoso. Validar contra open redirect: regex `^(\/|\?)`; si falla → dashboard. En POST no se guarda (se pierde el POST).
 
@@ -190,7 +194,7 @@ Variables `snake_case` · métodos `camelCase` · clases `PascalCase` · constan
 
 \## Roles (detalle en `docs/ARCHITECTURE.md`)
 
-\- `admin`: usuarios, configuración, cuota ordinaria, accesos como respaldo. NO confirma pagos.
+\- `admin`: \*\*único en el sistema\*\*. Gestiona usuarios, configuración, cuota ordinaria, accesos como respaldo. NO confirma pagos. Recuperación vía `scripts/reset_admin.php`.
 
 \- `junta`: confirma/rechaza pagos, crea recaudaciones, sube Debe-Haber. Múltiples usuarios.
 

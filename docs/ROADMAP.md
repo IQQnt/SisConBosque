@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 63/75 tasks complete
+**Status:** 63/78 tasks complete
 
 **Current Phase:** Phase 8 — Configuración
 
@@ -34,7 +34,7 @@
 
 | 8 — Configuración | 0/3 | Not started | - |
 
-| 9 — Cierre | 0/9 | Not started | - |
+| 9 — Cierre | 0/12 | Not started | - |
 
 Estados válidos: `Not started` · `In progress` · `Ready for audit` · `Done`.
 
@@ -626,6 +626,10 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 4\. Validación: al menos uno de `username`, `cedula` o `email` está presente.
 
+5\. Cualquier cambio de cuenta (contraseña, rol o desactivación) invalida la sesión activa por `sesion_version` con flash neutro "Tu sesión expiró por un cambio en tu cuenta. Inicia sesión de nuevo." (no revela el motivo). Ver `docs/ARCHITECTURE.md` DA-15 / 5.4.
+
+\*\*Regla de negocio (acuerdo Phase 7):\*\* existe un único usuario `admin` en el sistema. El setup se bloquea si ya existe admin; alta/edición de usuarios no permite crear ni promover un segundo `admin`, ni degradar o desactivar al admin único desde la UI (recuperación vía `scripts/reset_admin.php`). Ver `docs/ARCHITECTURE.md` DA-03 y `AGENTS.md` (Roles). Verificación/ajuste en TASK-076/TASK-077.
+
 \- [x] \*\*TASK-053\*\* — Ampliar `UsuarioRepository` existente con CRUD completo
 
   Files: `app/repositories/UsuarioRepository.php`
@@ -765,6 +769,24 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
   Files: `.github/workflows/ci.yml`
 
   Notes: Trigger: push a `main`/`develop`, pull requests. Steps: checkout → `php -v` (verificar 8.x) → `find . -name '*.php' -exec php -l {} \;` → `git diff --check` → (opcional) levantar MariaDB + Apache + `php tests/smoke.php`. Falla el job si cualquier step falla. Ver `docs/ARCHITECTURE.md` 5.18.
+
+\- [ ] \*\*TASK-076\*\* — Verificar/ajustar regla de `admin` único en alta y edición
+
+  Files: `app/controllers/UsuarioController.php`, `app/repositories/UsuarioRepository.php`, `app/views/admin/usuarios/form.php`
+
+  Notes: Verificar/ajustar DA-03: como máximo un usuario con `rol='admin'` en `usuarios`. En `UsuarioController::crear()` y `editar()` (validación `validarCamposPerfil()`): rechazar creación de un usuario con `rol='admin'` o cambio de rol a `admin` cuando ya existe otro admin; impedir degradar o desactivar al admin único desde la UI (`editar`/`desactivar`), manteniendo el único administrador. Usar `UsuarioRepository` (reutilizar/expandir `existeAdmin(?int $excluir_id = null): bool` con PDO prepared; no SQL en controller). Errores Forma B en campo `rol` (`flash_set('errores')` + `old_set` + PRG) y flash error + PRG en `desactivar()`. Conservar `crear()` default `activo=0` (carga masiva/inquilinos) y `actualizar()` sin tocar `password_hash`/`activo`. Ver `docs/ARCHITECTURE.md` DA-03 y `AGENTS.md` (Roles).
+
+\- [ ] \*\*TASK-077\*\* — Verificar regla de `admin` único en setup, scripts y pruebas
+
+  Files: `app/controllers/SetupController.php`, `scripts/reset_admin.php`, `scripts/carga_masiva.php`, `app/controllers/AccesoViviendaController.php`, `tests/smoke.php`
+
+  Notes: Verificar/ajustar cumplimiento en los flujos restantes: `SetupController` bloquea (`403`) si `existeAdmin()` (incluye admin único inactivo); `scripts/reset_admin.php` actualiza al único admin (`WHERE (email=:x OR cedula=:x) AND rol='admin'`) y muestra la contraseña una sola vez; `scripts/carga_masiva.php` y `AccesoViviendaController` nunca crean `admin`. Pruebas manuales: crear segundo admin → error; promover a admin → error; degradar/desactivar al admin único → bloqueado; reset CLI funciona. Añadir checks a `tests/smoke.php` si aplica (setup bloqueado con admin). Ver `docs/ARCHITECTURE.md` DA-03 y 5.19.
+
+\- [ ] \*\*TASK-078\*\* — Ajustar mensaje neutro de sesión expirada por `sesion_version`
+
+  Files: `app/helpers/auth.php`
+
+  Notes: En `requerirSesion()`, al detectar `sesion_version` distinta (o `null`), reemplazar el flash actual "Tu sesión expiró por cambio de contraseña" por el mensaje neutro "Tu sesión expiró por un cambio en tu cuenta. Inicia sesión de nuevo." (sin revelar si fue contraseña, rol o desactivación). Mantener `session_destroy()` + redirect a `?c=Auth&a=login` y el manejo de `redirect_after_login` en GET. Probar manualmente: cambiar rol/resetear contraseña/desactivar usuario con sesión abierta → siguiente request redirige a login con el flash neutro. Ver `docs/ARCHITECTURE.md` DA-15 / 5.4 y `AGENTS.md` (Seguridad y autenticación).
 
 \---
 
