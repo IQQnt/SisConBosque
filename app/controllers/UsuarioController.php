@@ -150,6 +150,63 @@ class UsuarioController
         exit;
     }
 
+    public function resetPassword(): void
+    {
+        requerirSesion();
+        requiereRol(['admin']);
+
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            $id_get = $_GET['id'] ?? '';
+            if (is_string($id_get) && ctype_digit($id_get) && (int) $id_get > 0) {
+                header('Location: ?c=Usuario&a=editar&id=' . (int) $id_get);
+                exit;
+            }
+            header('Location: ?c=Usuario&a=listar');
+            exit;
+        }
+
+        csrf_verify();
+
+        $id_raw = $_POST['id'] ?? '';
+        if (!is_string($id_raw) || !ctype_digit($id_raw) || (int) $id_raw <= 0) {
+            render_error(404);
+        }
+        $id = (int) $id_raw;
+
+        $pdo = db_connect();
+        $usuario_repo = new UsuarioRepository($pdo);
+
+        $usuario = $usuario_repo->obtenerPorId($id);
+        if ($usuario === null) {
+            render_error(404);
+        }
+
+        $password_temporal = $usuario_repo->generarPasswordTemporal($id);
+        if ($password_temporal === null) {
+            flash_set('error', 'No se pudo generar la contraseña temporal.');
+            header('Location: ?c=Usuario&a=editar&id=' . $id);
+            exit;
+        }
+
+        $username = trim((string) ($usuario['username'] ?? ''));
+        $cedula = trim((string) ($usuario['cedula'] ?? ''));
+        $email = trim((string) ($usuario['email'] ?? ''));
+        $identificador = $username !== ''
+            ? $username
+            : ($cedula !== '' ? $cedula : ($email !== '' ? $email : 'ID #' . $id));
+        $nombre = trim((string) ($usuario['nombre'] ?? ''));
+
+        flash_set('credenciales_usuario', [
+            'identificador' => $identificador,
+            'password' => $password_temporal,
+            'generada' => true,
+            'nombre' => $nombre !== '' ? $nombre : $identificador,
+        ]);
+        flash_set('exito', 'Contraseña temporal generada. Guárdala ahora: no se volverá a mostrar.');
+        header('Location: ?c=Usuario&a=listar');
+        exit;
+    }
+
     private function procesarCrear(UsuarioRepository $usuario_repo): void
     {
         csrf_verify();
