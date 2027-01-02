@@ -74,15 +74,15 @@ Cada decisión documenta: \*\*qué se decidió\*\*, \*\*qué alternativa se cons
 
 \- \*\*Consecuencia\*\*: cada capa tiene responsabilidad delimitada. Flujo: `Controlador → Modelo (reglas) → Repositorio (PDO) → BD`.
 
-\### DA-03 — Tres roles con Junta Directiva multi-usuario
+\### DA-03 — Tres roles con `admin` único y Junta Directiva multi-usuario
 
-\- \*\*Decisión\*\*: `admin`, `junta`, `usuario` (propietario/inquilino unificados).
+\- \*\*Decisión\*\*: `admin` (único en el sistema), `junta` (múltiples usuarios), `usuario` (propietario/inquilino unificados).
 
-\- \*\*Alternativa\*\*: dos roles; un rol "tesorero" único.
+\- \*\*Alternativa\*\*: dos roles; un rol "tesorero" único; múltiples administradores.
 
-\- \*\*Justificación\*\*: principio de menor privilegio. En la operación real, cualquier miembro de la junta confirma pagos. El rol operativo debe ser multi-usuario. Propietario e inquilino comparten rol y se distinguen por `accesos_vivienda.tipo`.
+\- \*\*Justificación\*\*: principio de menor privilegio. El administrador es único para centralizar usuarios/configuración y evitar privilegios administrativos dispersos; su recuperación es vía CLI (`scripts/reset_admin.php`). En la operación real, cualquier miembro de la junta confirma pagos, por lo que el rol operativo debe ser multi-usuario. Propietario e inquilino comparten rol y se distinguen por `accesos_vivienda.tipo`.
 
-\- \*\*Consecuencia\*\*: `usuarios.rol` con tres valores. Verificación de rol en cada controlador. Propietario vs inquilino se decide por `accesos_vivienda.tipo` (titular/inquilino), no por el rol.
+\- \*\*Consecuencia\*\*: `usuarios.rol` con tres valores. Solo puede existir un usuario con `rol='admin'`: `SetupController` se bloquea si ya existe (`UsuarioRepository::existeAdmin()`), y alta/edición de usuarios deben impedir crear o promover un segundo `admin`, así como degradar o desactivar al admin único desde la UI (recuperación vía `scripts/reset_admin.php`). Verificación/ajuste en TASK-076/TASK-077. Verificación de rol en cada controlador. Propietario vs inquilino se decide por `accesos_vivienda.tipo` (titular/inquilino), no por el rol.
 
 \### DA-04 — Autenticación con sesiones PHP + PDO
 
@@ -226,15 +226,15 @@ Cada decisión documenta: \*\*qué se decidió\*\*, \*\*qué alternativa se cons
 
   \- \*\*No hay rate limiting en activación ni en subir comprobante\*\* (decisión): activación mitigada por código de 8 hex chars; subir comprobante mitigado por `clave_unica`.
 
-\### DA-15 — Invalidación de sesión por cambio de contraseña
+\### DA-15 — Invalidación de sesión por cambio de cuenta (`sesion_version`)
 
-\- \*\*Decisión\*\*: `usuarios.sesion_version INT NOT NULL DEFAULT 1`. Al login se guarda en `$_SESSION['sesion_version']`. `auth.php` compara en cada petición (SELECT). Reset de contraseña o cambio voluntario incrementa `sesion_version`, invalidando sesiones activas del usuario.
+\- \*\*Decisión\*\*: `usuarios.sesion_version INT NOT NULL DEFAULT 1`. Al login se guarda en `$_SESSION['sesion_version']`. `auth.php` compara en cada petición (SELECT). Incrementa `sesion_version` cualquier cambio de cuenta que deba invalidar sesiones: reset de contraseña (admin), cambio de rol y desactivación del usuario (y cambio voluntario si se implementa). Si no coincide → sesión destruida + redirect a login con flash neutro \*\*"Tu sesión expiró por un cambio en tu cuenta. Inicia sesión de nuevo."\*\* (no revela si fue contraseña, rol o desactivación). Detalle de comparación en 5.4.
 
 \- \*\*Alternativa considerada\*\*: (a) no invalidar sesiones (deuda de seguridad); (b) destruir sesiones recorriendo archivos de sesión del servidor (complejo, requiere acceso a filesystem de sesiones); (c) usar Redis/memcached (fuera de alcance, presupuesto cero).
 
-\- \*\*Justificación\*\*: si un admin resetea la contraseña de un usuario comprometido, el atacante con sesión activa sigue dentro hasta que expire `gc_maxlifetime` (2h). La invalidación inmediata es seguridad básica. `sesion_version` es la solución mínima sin infraestructura extra.
+\- \*\*Justificación\*\*: si un admin resetea la contraseña de un usuario comprometido, cambia su rol o lo desactiva, el atacante con sesión activa sigue dentro hasta que expire `gc_maxlifetime` (2h). La invalidación inmediata es seguridad básica. `sesion_version` es la solución mínima sin infraestructura extra.
 
-\- \*\*Consecuencia\*\*: 1 SELECT extra por request en `auth.php`. Columna nueva en `usuarios`. Reset de contraseña (TASK-057) y cambio voluntario (si se implementa) incrementan el campo. Ver `docs/ARCHITECTURE.md` 5.4 y `docs/DATABASE.md` 4.1.
+\- \*\*Consecuencia\*\*: 1 SELECT extra por request en `auth.php`. Columna nueva en `usuarios`. Incrementan el campo: reset de contraseña (TASK-057), cambio de rol y desactivación (TASK-053/TASK-056), y cambio voluntario (si se implementa). Ver `docs/ARCHITECTURE.md` 5.4 y `docs/DATABASE.md` 4.1.
 
 \---
 
@@ -364,7 +364,7 @@ En `app/config/db.php` tras conectar:
 
 Tras login exitoso: `session_regenerate_id(true)`.
 
-`sesion_version` **(invalidación de sesión)**: tras login exitoso, `$_SESSION['sesion_version'] = $usuario['sesion_version']`. `auth.php` después de verificar sesión activa, consulta `SELECT sesion_version FROM usuarios WHERE id = :id` y compara con `$_SESSION['sesion_version']`. Si no coincide → `session_destroy()` + flash "Tu sesión expiró por cambio de contraseña" + redirect a login. Costo: 1 SELECT por request. Aceptable para MVP.
+`sesion_version` **(invalidación de sesión)**: tras login exitoso, `$_SESSION['sesion_version'] = $usuario['sesion_version']`. `auth.php` después de verificar sesión activa, consulta `SELECT sesion_version FROM usuarios WHERE id = :id` y compara con `$_SESSION['sesion_version']`. Si no coincide → `session_destroy()` + flash "Tu sesión expiró por un cambio en tu cuenta. Inicia sesión de nuevo." + redirect a login. El mensaje es neutro ante cambios de cuenta (contraseña, rol o desactivación); ver DA-15. Costo: 1 SELECT por request. Aceptable para MVP.
 
 ### 5.5 CSRF
 

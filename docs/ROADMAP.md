@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 58/75 tasks complete
+**Status:** 64/78 tasks complete
 
-**Current Phase:** Phase 7 — Gestión de usuarios (admin)
+**Current Phase:** Phase 8 — Configuración
 
 \---
 
@@ -30,11 +30,11 @@
 
 | 6 — Recaudaciones extraordinarias | 6/6 | Done | TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052 |
 
-| 7 — Gestión de usuarios | 0/5 | Not started | - |
+| 7 — Gestión de usuarios | 5/5 | Done | TASK-053, TASK-054, TASK-055, TASK-056, TASK-057 |
 
 | 8 — Configuración | 0/3 | Not started | - |
 
-| 9 — Cierre | 0/9 | Not started | - |
+| 9 — Cierre | 1/12 | In progress | TASK-078 |
 
 Estados válidos: `Not started` · `In progress` · `Ready for audit` · `Done`.
 
@@ -626,35 +626,39 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 4\. Validación: al menos uno de `username`, `cedula` o `email` está presente.
 
-\- [ ] \*\*TASK-053\*\* — Ampliar `UsuarioRepository` existente con CRUD completo
+5\. Cualquier cambio de cuenta (contraseña, rol o desactivación) invalida la sesión activa por `sesion_version` con flash neutro "Tu sesión expiró por un cambio en tu cuenta. Inicia sesión de nuevo." (no revela el motivo). Ver `docs/ARCHITECTURE.md` DA-15 / 5.4.
+
+\*\*Regla de negocio (acuerdo Phase 7):\*\* existe un único usuario `admin` en el sistema. El setup se bloquea si ya existe admin; alta/edición de usuarios no permite crear ni promover un segundo `admin`, ni degradar o desactivar al admin único desde la UI (recuperación vía `scripts/reset_admin.php`). Ver `docs/ARCHITECTURE.md` DA-03 y `AGENTS.md` (Roles). Verificación/ajuste en TASK-076/TASK-077.
+
+\- [x] \*\*TASK-053\*\* — Ampliar `UsuarioRepository` existente con CRUD completo
 
   Files: `app/repositories/UsuarioRepository.php`
 
-  Notes: `UsuarioRepository` ya existe. \*\*CONSERVAR TODOS los métodos existentes (NO eliminar ni sobrescribir):\*\* `obtenerSesionVersion` (TASK-007), `existeAdmin` + `crear` (TASK-009), `obtenerParaLogin` (TASK-010), `listarPorRol` (TASK-028), `desactivar` (TASK-020), `obtenerPorId` (TASK-069), `activarCuenta` (TASK-069), `obtenerPorCedulaOEmail` (TASK-068), `existeUsername` (usado en `AccesoViviendaController`), `registrarIntentoFallido` y `resetearIntentosLogin` (login lockout, usados en `AuthController`), y `listarParaSelect` (selector de propietarios en `ViviendaController`) — son los 13 métodos públicos actuales, la lista es exhaustiva. \*\*Añadir/verificar los del CRUD completo:\*\* `listar()` (con paginación opcional: parámetros `$limit`/`$offset` — patrón TASK-014), `actualizar($id, $datos)`, `generarPasswordTemporal($id)` (genera contraseña aleatoria, `password_hash()`, UPDATE con `intentos_fallidos=0`, `bloqueado_hasta=NULL`, `sesion_version = sesion_version + 1`, retorna la contraseña en texto plano para mostrarla una vez). PDO prepared. `crear` debe aceptar campos nullable (para inquilinos). \*\*`desactivar($id)` debe incrementar también `sesion_version = sesion_version + 1`\*\* (coherencia con TASK-020/057 — invalidación de sesión inmediata). \*\*NO crear el archivo desde cero\*\*: ampliar el existente.
+  Notes: `UsuarioRepository` ya existe. \*\*CONSERVAR TODOS los métodos existentes (NO eliminar ni sobrescribir):\*\* `obtenerSesionVersion` (TASK-007), `existeAdmin` + `crear` (TASK-009), `obtenerParaLogin` (TASK-010), `listarPorRol` (TASK-028), `desactivar` (TASK-020), `obtenerPorId` (TASK-069), `activarCuenta` (TASK-069), `obtenerPorCedulaOEmail` (TASK-068), `existeUsername` (usado en `AccesoViviendaController`), `registrarIntentoFallido` y `resetearIntentosLogin` (login lockout, usados en `AuthController`), y `listarParaSelect` (selector de propietarios en `ViviendaController`) — son los 13 métodos públicos actuales, la lista es exhaustiva. \*\*NO crear el archivo desde cero\*\*; PDO prepared. Contratos finales (TASK-053 aprobada): `listar(int $limit = 20, int $offset = 0, ?string $rol = null): array` + `contar(?string $rol = null): int` (patrón TASK-014, clamp `1..100`/offset>=0, `bindValue` LIMIT/OFFSET; filtro rol por bind directo — repo defensivo: rol inválido → 0 filas; el controller valida whitelist `['admin','junta','usuario']` antes de llamar; no exponen `password_hash` ni `codigo_activacion_hash`). `actualizar(int $id, array $datos): bool` — partial update por `array_key_exists`; campos permitidos `[nombre, cedula, email, telefono, username, rol]`; \*\*IGNORA `password_hash` y `activo`\*\* (`activo` solo por `desactivar()`/`activarCuenta()`; evita bypass de activación); `true` si el usuario existía y el UPDATE se ejecutó (no-op OK), `false` solo si no existe; incrementa `sesion_version = sesion_version + 1` solo si `rol` cambia y es string válido en whitelist. `generarPasswordTemporal(int $id): ?string` — 12 chars (`random_int`), `password_hash()`, UPDATE con `intentos_fallidos=0`, `bloqueado_hasta=NULL`, `sesion_version = sesion_version + 1`; retorna plaintext solo si `rowCount()>0`, `null` si id inexistente (no mostrar contraseña fantasma). `desactivar(int $usuario_id): void` — `activo=0` + `sesion_version = sesion_version + 1` en un solo UPDATE. `crear()` conserva default `activo=0` (carga masiva/inquilinos) y acepta campos nullable.
 
-\- [ ] \*\*TASK-054\*\* — Crear `UsuarioController::listar` y vista `admin/usuarios/index`
+\- [x] \*\*TASK-054\*\* — Crear `UsuarioController::listar` y vista `admin/usuarios/index`
 
   Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/index.php`
 
-  Notes: Requiere rol `admin`. Listado con paginación. Filtro por rol. Botón "Crear usuario".
+  Notes: `UsuarioController::listar()` (GET, ruta whitelisteada) con `requerirSesion()` + `requiereRol(['admin'])`. Paginación 20/pág: `p` numérico clamp `>=1` y `<=total_paginas`; usa `UsuarioRepository::contar($rol_filtro)` + `listar(20, $offset, $rol_filtro)`. Filtro `rol` por whitelist `['admin','junta','usuario']`; valor inválido/ausente → `null` (muestra todos, no se pasa valor inválido al repo, consistente con contrato defensivo TASK-053). Vista `admin/usuarios/index.php`: tabla (nombre/usuario/cédula/email/rol/estado/creado_en) + acción Editar, botón "Crear usuario", flash error/exito, paginación preserva `rol` válido (`urlencode`), escape HTML `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` y `format_fecha_corta()`. Links a `crear`/`editar` los implementan TASK-055/056.
 
-\- [ ] \*\*TASK-055\*\* — Crear `UsuarioController::crear` y vista form
+\- [x] \*\*TASK-055\*\* — Crear `UsuarioController::crear` y vista form
+
+  Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`, `app/views/admin/usuarios/index.php`, `app/repositories/UsuarioRepository.php`
+
+  Notes: `UsuarioController::crear()` (GET/POST, ruta whitelisteada) con `requerirSesion()` + `requiereRol(['admin'])` + `csrf_verify()` en POST. Valida Forma B: `rol` whitelist `['admin','junta','usuario']`, nombre<=100, al menos uno de username/cédula/email (si faltan los 3 marca error en los 3 campos), formato+unicidad por campo (`existeUsername/Cedula/Email`), teléfono formato opcional, contraseña opcional min 8. En error: `flash_set('errores')` + `old_set($_POST sin password)` + PRG a `?c=Usuario&a=crear`; éxito: `old_clear()`. Crea con `UsuarioRepository::crear()` pasando `'activo'=>1` explícito y `'codigo_activacion_hash'=>null` + `password_hash()` (default repo sigue `0` para carga masiva/inquilinos). Password: si vacía genera 12 chars aleatorios (`random_int`, alfabeto sin ambiguos); se muestra **una sola vez** via `flash_set('credenciales_usuario', {identificador,password,generada,nombre})` + redirect a listar, donde `index.php` la consume y la muestra en modal Bootstrap (copiar); nunca se loguea ni se guarda en `old`. Defensa carrera: captura `PDOException` 23000/1062 → flash `error` genérico + preserva old (sin 500). Repo expandido (sin borrar métodos previos): `existeUsername(string $username, ?int $excluir_id = null): bool`, `existeCedula(...)`, `existeEmail(...)` vía `existeCampoUnico()` interno (campo literal interno, valor/excluir_id bind); `$excluir_id` queda listo para TASK-056.
+
+\- [x] \*\*TASK-056\*\* — Crear `UsuarioController::editar` y desactivar
 
   Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`
 
-  Notes: Requiere rol `admin` + CSRF. Form: rol (admin/junta/usuario), username (opcional), cédula, email, nombre, teléfono, contraseña. Genera contraseña temporal aleatoria si no se ingresa. Valida: al menos uno de username/cedula/email (y formato/uniqueness de `cedula`/`email`/`username` según constraints UNIQUE de `usuarios`, evitando error 23000 sin controlar). Crea el usuario con `activo=1` (pasar `'activo' => 1` explícito a `UsuarioRepository::crear()`, cuyo default es `0` para carga masiva/inquilinos) y `password_hash` (`password_hash()`; `codigo_activacion_hash=NULL` — no pasa por flujo de activación). \*\*Muestra la contraseña UNA SOLA VEZ al admin\*\* (patrón TASK-019, nunca en logs). \*\*Validación Forma B\*\* (invariante AGENTS.md — "crear usuario"): errores por campo con `flash_set('errores', $errores)` + `old_set($_POST)` + redirect PRG; la vista pinta `flash_get('errores')` y `old_get()`, y se limpia con `old_clear()` al éxito.
+  Notes: `editar()` (GET/POST, ruta whitelisteada) con `requerirSesion()` + `requiereRol(['admin'])` + `csrf_verify()` en POST. Valida `id` GET numérico>0 y existencia (si no, `render_error(404)`); POST usa `?id=` en action. Reutiliza `form.php` (sin campo password en edición; action `?c=Usuario&a=editar&id=`). Validación Forma B compartida con crear (`extraerCamposPerfil()`/`validarCamposPerfil($datos,$repo,$excluir_id)`): whitelist rol, nombre<=100, mínimo un identificador, formato+unicidad con `$excluir_id` (`existeUsername/Cedula/Email`), teléfono opcional; error → `flash_set('errores')`+`old_set($_POST)`+PRG a editar; éxito → `old_clear()`+flash+PRG a listar. `actualizar()` recibe solo `[rol,nombre,username,cedula,email,telefono]` (nunca `password_hash`/`activo`); si retorna `false` (id inexistente) → 404. `desactivar()` (POST, ruta whitelisteada) con auth admin+CSRF, valida `id` POST, 404 si no existe, bloquea auto-desactivación (`usuario_id` sesión) con flash error+redirect a editar, si ya inactivo flash exito idempotente; llama `UsuarioRepository::desactivar($id)` (`activo=0` + `sesion_version+1`, nunca DELETE) y PRG a listar. Cambio de rol invalida sesión por bump de `sesion_version` en repo (`requerirSesion()` compara versión). Defensa 23000/1062 en crear/editar vía `manejarErrorDuplicado()` (flash error genérico + preserva old sin password + PRG, sin 500).
 
-\- [ ] \*\*TASK-056\*\* — Crear `UsuarioController::editar` y desactivar
+\- [x] \*\*TASK-057\*\* — Crear `UsuarioController::resetPassword`
 
   Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`
 
-  Notes: Requiere rol `admin` + CSRF. Permite cambiar los campos de perfil/rol (`nombre`, `username`, `cedula`, `email`, `telefono`, `rol`) — \*\*NO `password_hash` y NO `activo` desde editar\*\* (aclaración al texto original "todos los campos excepto `password_hash`": el campo `activo` NO es editable en el form; desactivar es acción separada y `actualizar()` no debe modificar `activo`, evitando reactivaciones accidentales o bypass de activación). Reutiliza la vista `app/views/admin/usuarios/form.php` de TASK-055 (ya incluida en `Files` arriba; en edición no se pide contraseña y action apunta a `?c=Usuario&a=editar`). Botón "Desactivar" → POST a `?c=Usuario&a=desactivar` (método `desactivar()` en `UsuarioController` + ruta `desactivar` POST ya whitelisteada en `routes.php`, no requiere tocar `routes.php`) que llama a `UsuarioRepository::desactivar($id)` incrementando `sesion_version` (coherencia TASK-020/057 — sesión del desactivado muere en el siguiente request; nunca `DELETE FROM`). \*\*Cambio de `rol` e invalidación de sesión\*\*: como `requerirSesion()` solo compara `sesion_version` y `requiereRol()` lee `$_SESSION['rol']` cacheado en sesión, si en editar cambia `rol` respecto al valor actual en BD, el UPDATE debe incrementar también `sesion_version = sesion_version + 1` para que la sesión abierta del usuario se invalide y renueve su rol en el próximo login. \*\*Validación Forma B\*\* (errores por campo + `old_set`/`old_get` + PRG; mínimo uno de username/cédula/email).
-
-\- [ ] \*\*TASK-057\*\* — Crear `UsuarioController::resetPassword`
-
-  Files: `app/controllers/UsuarioController.php`
-
-  Notes: Requiere rol `admin` + CSRF. \*\*Llama a `UsuarioRepository::generarPasswordTemporal($id)`\*\* (TASK-053 — el repo genera contraseña aleatoria, `password_hash()`, UPDATE con `intentos_fallidos=0`, `bloqueado_hasta=NULL` e `sesion_version = sesion_version + 1`; retorna la contraseña en texto plano). \*\*El controller NO hace UPDATE directo ni incrementa sesion_version\*\* (eso lo hace el repo). \*\*Muestra la contraseña UNA SOLA VEZ al admin\*\* (flash + redirect o vista dedicada — patrón de TASK-019 para credenciales de inquilino). El admin la entrega al usuario manualmente.
+  Notes: `resetPassword()` con `requerirSesion()` + `requiereRol(['admin'])`. GET no muta (redirige a editar si `id` válido, si no a listar). POST: `csrf_verify()`, valida `id` numérico>0 y existencia (404 si no), bloquea auto-reset (`$_SESSION['usuario_id']`) con flash error + PRG a editar (evita bump de `sesion_version` propio y pérdida del flash/lockout) antes de llamar al repo. Delega solo en `UsuarioRepository::generarPasswordTemporal($id)` (repo: password aleatoria + `password_hash()`, `intentos_fallidos=0`, `bloqueado_hasta=NULL`, `sesion_version+1`; retorna plaintext o `null` si no existe) — controller NO hace UPDATE ni incrementa `sesion_version`; `null` → flash error + PRG a editar. Éxito: flash `credenciales_usuario` una sola vez (identificador username>cedula>email>`ID #`, nombre fallback) + exito, PRG a listar (modal en `index.php` lo consume). Botón POST+CSRF+confirm en `form.php` visible solo si no es el mismo usuario.
 
 \---
 
@@ -765,6 +769,24 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
   Files: `.github/workflows/ci.yml`
 
   Notes: Trigger: push a `main`/`develop`, pull requests. Steps: checkout → `php -v` (verificar 8.x) → `find . -name '*.php' -exec php -l {} \;` → `git diff --check` → (opcional) levantar MariaDB + Apache + `php tests/smoke.php`. Falla el job si cualquier step falla. Ver `docs/ARCHITECTURE.md` 5.18.
+
+\- [ ] \*\*TASK-076\*\* — Verificar/ajustar regla de `admin` único en alta y edición
+
+  Files: `app/controllers/UsuarioController.php`, `app/repositories/UsuarioRepository.php`, `app/views/admin/usuarios/form.php`
+
+  Notes: Verificar/ajustar DA-03: como máximo un usuario con `rol='admin'` en `usuarios`. En `UsuarioController::crear()` y `editar()` (validación `validarCamposPerfil()`): rechazar creación de un usuario con `rol='admin'` o cambio de rol a `admin` cuando ya existe otro admin; impedir degradar o desactivar al admin único desde la UI (`editar`/`desactivar`), manteniendo el único administrador. Usar `UsuarioRepository` (reutilizar/expandir `existeAdmin(?int $excluir_id = null): bool` con PDO prepared; no SQL en controller). Errores Forma B en campo `rol` (`flash_set('errores')` + `old_set` + PRG) y flash error + PRG en `desactivar()`. Conservar `crear()` default `activo=0` (carga masiva/inquilinos) y `actualizar()` sin tocar `password_hash`/`activo`. Ver `docs/ARCHITECTURE.md` DA-03 y `AGENTS.md` (Roles).
+
+\- [ ] \*\*TASK-077\*\* — Verificar regla de `admin` único en setup, scripts y pruebas
+
+  Files: `app/controllers/SetupController.php`, `scripts/reset_admin.php`, `scripts/carga_masiva.php`, `app/controllers/AccesoViviendaController.php`, `tests/smoke.php`
+
+  Notes: Verificar/ajustar cumplimiento en los flujos restantes: `SetupController` bloquea (`403`) si `existeAdmin()` (incluye admin único inactivo); `scripts/reset_admin.php` actualiza al único admin (`WHERE (email=:x OR cedula=:x) AND rol='admin'`) y muestra la contraseña una sola vez; `scripts/carga_masiva.php` y `AccesoViviendaController` nunca crean `admin`. Pruebas manuales: crear segundo admin → error; promover a admin → error; degradar/desactivar al admin único → bloqueado; reset CLI funciona. Añadir checks a `tests/smoke.php` si aplica (setup bloqueado con admin). Ver `docs/ARCHITECTURE.md` DA-03 y 5.19.
+
+\- [x] \*\*TASK-078\*\* — Ajustar mensaje neutro de sesión expirada por `sesion_version`
+
+  Files: `app/helpers/auth.php`
+
+  Notes: `requerirSesion()` en `app/helpers/auth.php`: si `sesion_version` de BD es distinta o `null`, limpia `$_SESSION` y cookie, `session_destroy()`, `session_start()`, `session_regenerate_id(true)`, flash neutro "Tu sesión expiró por un cambio en tu cuenta. Inicia sesión de nuevo." y redirect a `?c=Auth&a=login`; no revela el motivo. Rama sin sesión y `redirect_after_login` en GET permanecen intactos; `public/archivo.php` mantiene 403 sin flash (no usa `requerirSesion`). Ver `docs/ARCHITECTURE.md` DA-15 / 5.4 y `AGENTS.md` (Seguridad y autenticación).
 
 \---
 
