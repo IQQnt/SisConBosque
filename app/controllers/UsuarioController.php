@@ -60,6 +60,9 @@ class UsuarioController
             $errores = [];
         }
         $flash_error = flash_get('error');
+        if ($errores === [] && empty($flash_error)) {
+            old_clear();
+        }
         $usuario = null;
         $titulo = 'Crear usuario';
         $accion_url = '?c=Usuario&a=crear';
@@ -68,72 +71,93 @@ class UsuarioController
         require dirname(__DIR__) . '/views/admin/usuarios/form.php';
     }
 
+    public function editar(): void
+    {
+        requerirSesion();
+        requiereRol(['admin']);
+
+        $id_raw = $_GET['id'] ?? '';
+        if (!is_string($id_raw) || !ctype_digit($id_raw) || (int) $id_raw <= 0) {
+            render_error(404);
+        }
+        $id = (int) $id_raw;
+
+        $pdo = db_connect();
+        $usuario_repo = new UsuarioRepository($pdo);
+
+        $usuario = $usuario_repo->obtenerPorId($id);
+        if ($usuario === null) {
+            render_error(404);
+        }
+
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $this->procesarEditar($id, $usuario_repo);
+            return;
+        }
+
+        $errores = flash_get('errores', []);
+        if (!is_array($errores)) {
+            $errores = [];
+        }
+        $flash_error = flash_get('error');
+        if ($errores === [] && empty($flash_error)) {
+            old_clear();
+        }
+
+        $titulo = 'Editar usuario';
+        $accion_url = '?c=Usuario&a=editar&id=' . $id;
+        $boton_texto = 'Guardar cambios';
+
+        require dirname(__DIR__) . '/views/admin/usuarios/form.php';
+    }
+
+    public function desactivar(): void
+    {
+        requerirSesion();
+        requiereRol(['admin']);
+        csrf_verify();
+
+        $id_raw = $_POST['id'] ?? '';
+        if (!is_string($id_raw) || !ctype_digit($id_raw) || (int) $id_raw <= 0) {
+            render_error(404);
+        }
+        $id = (int) $id_raw;
+
+        $pdo = db_connect();
+        $usuario_repo = new UsuarioRepository($pdo);
+
+        $usuario = $usuario_repo->obtenerPorId($id);
+        if ($usuario === null) {
+            render_error(404);
+        }
+
+        if ($id === (int) ($_SESSION['usuario_id'] ?? 0)) {
+            flash_set('error', 'No puedes desactivar tu propia cuenta.');
+            header('Location: ?c=Usuario&a=editar&id=' . $id);
+            exit;
+        }
+
+        if ((int) ($usuario['activo'] ?? 0) === 0) {
+            flash_set('exito', 'El usuario ya estaba desactivado.');
+            header('Location: ?c=Usuario&a=listar');
+            exit;
+        }
+
+        $usuario_repo->desactivar($id);
+
+        flash_set('exito', 'Usuario desactivado correctamente.');
+        header('Location: ?c=Usuario&a=listar');
+        exit;
+    }
+
     private function procesarCrear(UsuarioRepository $usuario_repo): void
     {
         csrf_verify();
 
-        $rol = trim((string) ($_POST['rol'] ?? ''));
-        $username = trim((string) ($_POST['username'] ?? ''));
-        $cedula = trim((string) ($_POST['cedula'] ?? ''));
-        $email = trim((string) ($_POST['email'] ?? ''));
-        $nombre = trim((string) ($_POST['nombre'] ?? ''));
-        $telefono = trim((string) ($_POST['telefono'] ?? ''));
+        $datos = $this->extraerCamposPerfil($_POST);
         $password = (string) ($_POST['password'] ?? '');
 
-        $errores = [];
-
-        if (!in_array($rol, self::ROLES_VALIDOS, true)) {
-            $errores['rol'] = 'Selecciona un rol válido.';
-        }
-
-        if ($nombre !== '' && mb_strlen($nombre) > 100) {
-            $errores['nombre'] = 'El nombre no puede exceder 100 caracteres.';
-        }
-
-        if ($username === '' && $cedula === '' && $email === '') {
-            $mensaje_identificador = 'Ingresa al menos un usuario, cédula o correo electrónico.';
-            $errores['username'] = $mensaje_identificador;
-            $errores['cedula'] = $mensaje_identificador;
-            $errores['email'] = $mensaje_identificador;
-        } else {
-            if ($username !== '') {
-                if (mb_strlen($username) > 50) {
-                    $errores['username'] = 'El usuario no puede exceder 50 caracteres.';
-                } elseif (preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $username) !== 1) {
-                    $errores['username'] = 'El usuario debe tener entre 3 y 50 caracteres (letras, números, ".", "_" o "-").';
-                } elseif ($usuario_repo->existeUsername($username)) {
-                    $errores['username'] = 'Ya existe un usuario con ese nombre de usuario.';
-                }
-            }
-
-            if ($cedula !== '') {
-                if (mb_strlen($cedula) > 20) {
-                    $errores['cedula'] = 'La cédula no puede exceder 20 caracteres.';
-                } elseif (preg_match('/^[A-Za-z0-9-]{4,20}$/', $cedula) !== 1) {
-                    $errores['cedula'] = 'Ingresa una cédula válida (solo letras, números y guiones).';
-                } elseif ($usuario_repo->existeCedula($cedula)) {
-                    $errores['cedula'] = 'Ya existe un usuario registrado con esa cédula.';
-                }
-            }
-
-            if ($email !== '') {
-                if (mb_strlen($email) > 100) {
-                    $errores['email'] = 'El correo electrónico no puede exceder 100 caracteres.';
-                } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-                    $errores['email'] = 'Ingresa un correo electrónico válido.';
-                } elseif ($usuario_repo->existeEmail($email)) {
-                    $errores['email'] = 'Ya existe un usuario registrado con ese correo electrónico.';
-                }
-            }
-        }
-
-        if ($telefono !== '') {
-            if (mb_strlen($telefono) > 20) {
-                $errores['telefono'] = 'El teléfono no puede exceder 20 caracteres.';
-            } elseif (preg_match('/^[0-9+\-\s()]{7,20}$/', $telefono) !== 1) {
-                $errores['telefono'] = 'Ingresa un teléfono válido.';
-            }
-        }
+        $errores = $this->validarCamposPerfil($datos, $usuario_repo);
 
         if ($password !== '' && strlen($password) < 8) {
             $errores['password'] = 'La contraseña debe tener al menos 8 caracteres.';
@@ -153,47 +177,178 @@ class UsuarioController
 
         try {
             $usuario_repo->crear([
-                'username' => $username !== '' ? $username : null,
+                'username' => $datos['username'] !== '' ? $datos['username'] : null,
                 'password_hash' => password_hash($password_plano, PASSWORD_DEFAULT),
                 'codigo_activacion_hash' => null,
-                'rol' => $rol,
+                'rol' => $datos['rol'],
                 'activo' => 1,
-                'nombre' => $nombre !== '' ? $nombre : null,
-                'cedula' => $cedula !== '' ? $cedula : null,
-                'email' => $email !== '' ? $email : null,
-                'telefono' => $telefono !== '' ? $telefono : null,
+                'nombre' => $datos['nombre'] !== '' ? $datos['nombre'] : null,
+                'cedula' => $datos['cedula'] !== '' ? $datos['cedula'] : null,
+                'email' => $datos['email'] !== '' ? $datos['email'] : null,
+                'telefono' => $datos['telefono'] !== '' ? $datos['telefono'] : null,
             ]);
         } catch (PDOException $e) {
-            error_log('[USUARIO] Error al crear usuario: ' . $e->getMessage());
-
-            $codigo_sql = (string) $e->getCode();
-            $info = $e->errorInfo ?? null;
-            $codigo_mysql = is_array($info) ? (int) ($info[1] ?? 0) : 0;
-
-            if ($codigo_sql === '23000' || $codigo_mysql === 1062) {
-                flash_set('error', 'Ya existe un usuario con el mismo nombre de usuario, cédula o correo.');
-            } else {
-                flash_set('error', 'No se pudo crear el usuario. Intenta de nuevo.');
-            }
-
-            $old_data = $_POST;
-            unset($old_data['password']);
-            old_set($old_data);
-            header('Location: ?c=Usuario&a=crear');
-            exit;
+            $this->manejarErrorDuplicado($e, '?c=Usuario&a=crear', 'No se pudo crear el usuario. Intenta de nuevo.');
         }
 
         old_clear();
 
-        $identificador = $username !== '' ? $username : ($cedula !== '' ? $cedula : $email);
+        $identificador = $datos['username'] !== ''
+            ? $datos['username']
+            : ($datos['cedula'] !== '' ? $datos['cedula'] : $datos['email']);
         flash_set('credenciales_usuario', [
             'identificador' => $identificador,
             'password' => $password_plano,
             'generada' => $password_generada,
-            'nombre' => $nombre !== '' ? $nombre : $identificador,
+            'nombre' => $datos['nombre'] !== '' ? $datos['nombre'] : $identificador,
         ]);
         flash_set('exito', 'Usuario creado correctamente. Guarda la contraseña ahora: no se volverá a mostrar.');
         header('Location: ?c=Usuario&a=listar');
+        exit;
+    }
+
+    private function procesarEditar(int $id, UsuarioRepository $usuario_repo): void
+    {
+        csrf_verify();
+
+        $datos = $this->extraerCamposPerfil($_POST);
+        $errores = $this->validarCamposPerfil($datos, $usuario_repo, $id);
+
+        if ($errores !== []) {
+            flash_set('errores', $errores);
+            old_set($_POST);
+            header('Location: ?c=Usuario&a=editar&id=' . $id);
+            exit;
+        }
+
+        try {
+            $actualizado = $usuario_repo->actualizar($id, [
+                'rol' => $datos['rol'],
+                'nombre' => $datos['nombre'] !== '' ? $datos['nombre'] : null,
+                'username' => $datos['username'] !== '' ? $datos['username'] : null,
+                'cedula' => $datos['cedula'] !== '' ? $datos['cedula'] : null,
+                'email' => $datos['email'] !== '' ? $datos['email'] : null,
+                'telefono' => $datos['telefono'] !== '' ? $datos['telefono'] : null,
+            ]);
+        } catch (PDOException $e) {
+            $this->manejarErrorDuplicado(
+                $e,
+                '?c=Usuario&a=editar&id=' . $id,
+                'No se pudo actualizar el usuario. Intenta de nuevo.'
+            );
+        }
+
+        if (!$actualizado) {
+            render_error(404);
+        }
+
+        old_clear();
+        flash_set('exito', 'Usuario actualizado correctamente.');
+        header('Location: ?c=Usuario&a=listar');
+        exit;
+    }
+
+    /**
+     * @param array<string, mixed> $post
+     * @return array<string, string>
+     */
+    private function extraerCamposPerfil(array $post): array
+    {
+        return [
+            'rol' => trim((string) ($post['rol'] ?? '')),
+            'username' => trim((string) ($post['username'] ?? '')),
+            'cedula' => trim((string) ($post['cedula'] ?? '')),
+            'email' => trim((string) ($post['email'] ?? '')),
+            'nombre' => trim((string) ($post['nombre'] ?? '')),
+            'telefono' => trim((string) ($post['telefono'] ?? '')),
+        ];
+    }
+
+    /**
+     * @param array<string, string> $datos
+     * @return array<string, string>
+     */
+    private function validarCamposPerfil(
+        array $datos,
+        UsuarioRepository $usuario_repo,
+        ?int $excluir_id = null
+    ): array {
+        $errores = [];
+
+        if (!in_array($datos['rol'], self::ROLES_VALIDOS, true)) {
+            $errores['rol'] = 'Selecciona un rol válido.';
+        }
+
+        if ($datos['nombre'] !== '' && mb_strlen($datos['nombre']) > 100) {
+            $errores['nombre'] = 'El nombre no puede exceder 100 caracteres.';
+        }
+
+        if ($datos['username'] === '' && $datos['cedula'] === '' && $datos['email'] === '') {
+            $mensaje_identificador = 'Ingresa al menos un usuario, cédula o correo electrónico.';
+            $errores['username'] = $mensaje_identificador;
+            $errores['cedula'] = $mensaje_identificador;
+            $errores['email'] = $mensaje_identificador;
+        } else {
+            if ($datos['username'] !== '') {
+                if (mb_strlen($datos['username']) > 50) {
+                    $errores['username'] = 'El usuario no puede exceder 50 caracteres.';
+                } elseif (preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $datos['username']) !== 1) {
+                    $errores['username'] = 'El usuario debe tener entre 3 y 50 caracteres (letras, números, ".", "_" o "-").';
+                } elseif ($usuario_repo->existeUsername($datos['username'], $excluir_id)) {
+                    $errores['username'] = 'Ya existe un usuario con ese nombre de usuario.';
+                }
+            }
+
+            if ($datos['cedula'] !== '') {
+                if (mb_strlen($datos['cedula']) > 20) {
+                    $errores['cedula'] = 'La cédula no puede exceder 20 caracteres.';
+                } elseif (preg_match('/^[A-Za-z0-9-]{4,20}$/', $datos['cedula']) !== 1) {
+                    $errores['cedula'] = 'Ingresa una cédula válida (solo letras, números y guiones).';
+                } elseif ($usuario_repo->existeCedula($datos['cedula'], $excluir_id)) {
+                    $errores['cedula'] = 'Ya existe un usuario registrado con esa cédula.';
+                }
+            }
+
+            if ($datos['email'] !== '') {
+                if (mb_strlen($datos['email']) > 100) {
+                    $errores['email'] = 'El correo electrónico no puede exceder 100 caracteres.';
+                } elseif (filter_var($datos['email'], FILTER_VALIDATE_EMAIL) === false) {
+                    $errores['email'] = 'Ingresa un correo electrónico válido.';
+                } elseif ($usuario_repo->existeEmail($datos['email'], $excluir_id)) {
+                    $errores['email'] = 'Ya existe un usuario registrado con ese correo electrónico.';
+                }
+            }
+        }
+
+        if ($datos['telefono'] !== '') {
+            if (mb_strlen($datos['telefono']) > 20) {
+                $errores['telefono'] = 'El teléfono no puede exceder 20 caracteres.';
+            } elseif (preg_match('/^[0-9+\-\s()]{7,20}$/', $datos['telefono']) !== 1) {
+                $errores['telefono'] = 'Ingresa un teléfono válido.';
+            }
+        }
+
+        return $errores;
+    }
+
+    private function manejarErrorDuplicado(PDOException $e, string $redirect, string $mensaje_generico): never
+    {
+        error_log('[USUARIO] Error de persistencia: ' . $e->getMessage());
+
+        $codigo_sql = (string) $e->getCode();
+        $info = $e->errorInfo ?? null;
+        $codigo_mysql = is_array($info) ? (int) ($info[1] ?? 0) : 0;
+
+        if ($codigo_sql === '23000' || $codigo_mysql === 1062) {
+            flash_set('error', 'Ya existe un usuario con el mismo nombre de usuario, cédula o correo.');
+        } else {
+            flash_set('error', $mensaje_generico);
+        }
+
+        $old_data = $_POST;
+        unset($old_data['password']);
+        old_set($old_data);
+        header('Location: ' . $redirect);
         exit;
     }
 

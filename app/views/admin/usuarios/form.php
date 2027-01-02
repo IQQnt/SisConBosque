@@ -193,6 +193,35 @@ require dirname(__DIR__, 2) . '/layouts/navbar.php';
                             </button>
                         </div>
                     </form>
+
+                    <?php if ($es_edicion): ?>
+                        <?php
+                        $esta_activo = (int) ($usuario['activo'] ?? 0) === 1;
+                        $es_mismo_usuario = (int) ($usuario['id'] ?? 0) === (int) ($_SESSION['usuario_id'] ?? 0);
+                        ?>
+                        <hr class="my-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <span class="text-muted small me-2">Estado actual:</span>
+                                <?php if ($esta_activo): ?>
+                                    <span class="badge bg-success">Activo</span>
+                                <?php else: ?>
+                                    <span class="badge bg-secondary">Inactivo</span>
+                                <?php endif; ?>
+                            </div>
+
+                            <?php if ($esta_activo && !$es_mismo_usuario): ?>
+                                <form method="POST"
+                                      action="?c=Usuario&amp;a=desactivar"
+                                      class="m-0"
+                                      onsubmit="if (!confirm('¿Desactivar este usuario? Su sesión activa se cerrará inmediatamente.')) { return false; } this.querySelector('button[type=submit]').disabled=true; return true;">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $usuario['id'] ?>">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Desactivar usuario</button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
