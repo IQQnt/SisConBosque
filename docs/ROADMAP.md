@@ -4,9 +4,9 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 66/78 tasks complete
+**Status:** 67/78 tasks complete
 
-**Current Phase:** Phase 8 — Configuración
+**Current Phase:** Phase 9 — Cierre
 
 \---
 
@@ -32,7 +32,7 @@
 
 | 7 — Gestión de usuarios | 5/5 | Done | TASK-053, TASK-054, TASK-055, TASK-056, TASK-057 |
 
-| 8 — Configuración | 2/3 | In progress | TASK-058, TASK-059 |
+| 8 — Configuración | 3/3 | Done | TASK-058, TASK-059, TASK-060 |
 
 | 9 — Cierre | 1/12 | In progress | TASK-078 |
 
@@ -686,11 +686,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `ConfiguracionController::index()` (GET; requiere sesión + rol admin; si POST delega en `actualizar()`): lee `ConfiguracionRepository::obtener()` con fallback `CUOTA_ORDINARIA_USD`; pasa `$cuota_actual`, `$actualizado_en`, `$errores`, `$flash_error`, `$flash_exito` a `admin/configuracion/index.php` (vista escapa HTML, input `cuota_ordinaria_usd` con `old_get`, `csrf_field()`, form POST a `?c=Configuracion&a=actualizar`, `format_fecha()` para `actualizado_en`). `actualizar()` (POST; auth admin + `csrf_verify()`): valida `cuota_ordinaria_usd` vacío/no numérico/no finito/≤0/>99999999.99 con error por campo; error → `flash_set('errores')` + `old_set($_POST)` + PRG a `?c=Configuracion&a=index`; éxito → `round((float)$raw, 2)` + `ConfiguracionRepository::actualizar($valor, (int)$_SESSION['usuario_id'])` + `old_clear()` + flash éxito + PRG a index. Rutas `index`/`actualizar` ya whitelisteadas en `routes.php` (TASK-006).
 
-\- [ ] \*\*TASK-060\*\* — Usar `configuracion.cuota_ordinaria_usd` en `PagoController::subirComprobante`
+\- [x] \*\*TASK-060\*\* — Usar `configuracion.cuota_ordinaria_usd` en `PagoController::subirComprobante`
 
-  Files: `app/controllers/PagoController.php`
+  Files: `app/controllers/PagoController.php` (verificado también `app/views/usuario/subir_comprobante.php`)
 
-  Notes: Reemplazar cualquier uso de constante `CUOTA_ORDINARIA_USD` por `ConfiguracionRepository::obtener()->cuota_ordinaria_usd`. \*\*Fallback\*\*: si `obtener()` retorna `null` (fila no existe — edge case), usar `CUOTA_ORDINARIA_USD` (constante en config.php). \*\*Actualizar `data-cuota` del form `subir_comprobante.php`\*\* (atributo que el JS de precarga usa — TASK-028) para que refleje la cuota vigente de `configuracion`. \*\*Actualizar el JS de precarga\*\* (si tenía 8.00 hardcoded) para leer el nuevo valor de `data-cuota`. Verificar en DBeaver tras cambiar la cuota en TASK-059: el form precarga el nuevo monto.
+  Notes: Implementación ya presente en HEAD (sin diff pendiente). `subirComprobante()` (GET) lee `ConfiguracionRepository::obtener()` y usa `cuota_ordinaria_usd` con fallback a `CUOTA_ORDINARIA_USD` si retorna `null`; pasa la cuota vigente a la vista, que la usa en `data-cuota` y en el texto de ayuda, y el JS de precarga lee `data-cuota` (sin 8.00 hardcodeado). `procesarSubida()` (POST) vuelve a leer la cuota vigente con el mismo fallback y valida que `monto_usd` coincida con ella (±0.01) antes de crear el pago. No hay SQL fuera de repositorios ni `DELETE FROM`.
 
 \---
 
