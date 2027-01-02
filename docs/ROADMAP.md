@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 60/75 tasks complete
+**Status:** 61/75 tasks complete
 
 **Current Phase:** Phase 7 — Gestión de usuarios (admin)
 
@@ -30,7 +30,7 @@
 
 | 6 — Recaudaciones extraordinarias | 6/6 | Done | TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052 |
 
-| 7 — Gestión de usuarios | 2/5 | In progress | TASK-053, TASK-054 |
+| 7 — Gestión de usuarios | 3/5 | In progress | TASK-053, TASK-054, TASK-055 |
 
 | 8 — Configuración | 0/3 | Not started | - |
 
@@ -638,11 +638,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `UsuarioController::listar()` (GET, ruta whitelisteada) con `requerirSesion()` + `requiereRol(['admin'])`. Paginación 20/pág: `p` numérico clamp `>=1` y `<=total_paginas`; usa `UsuarioRepository::contar($rol_filtro)` + `listar(20, $offset, $rol_filtro)`. Filtro `rol` por whitelist `['admin','junta','usuario']`; valor inválido/ausente → `null` (muestra todos, no se pasa valor inválido al repo, consistente con contrato defensivo TASK-053). Vista `admin/usuarios/index.php`: tabla (nombre/usuario/cédula/email/rol/estado/creado_en) + acción Editar, botón "Crear usuario", flash error/exito, paginación preserva `rol` válido (`urlencode`), escape HTML `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` y `format_fecha_corta()`. Links a `crear`/`editar` los implementan TASK-055/056.
 
-\- [ ] \*\*TASK-055\*\* — Crear `UsuarioController::crear` y vista form
+\- [x] \*\*TASK-055\*\* — Crear `UsuarioController::crear` y vista form
 
-  Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`
+  Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`, `app/views/admin/usuarios/index.php`, `app/repositories/UsuarioRepository.php`
 
-  Notes: Requiere rol `admin` + CSRF. Form: rol (admin/junta/usuario), username (opcional), cédula, email, nombre, teléfono, contraseña. Genera contraseña temporal aleatoria si no se ingresa. Valida: al menos uno de username/cedula/email (y formato/uniqueness de `cedula`/`email`/`username` según constraints UNIQUE de `usuarios`, evitando error 23000 sin controlar). Crea el usuario con `activo=1` (pasar `'activo' => 1` explícito a `UsuarioRepository::crear()`, cuyo default es `0` para carga masiva/inquilinos) y `password_hash` (`password_hash()`; `codigo_activacion_hash=NULL` — no pasa por flujo de activación). \*\*Muestra la contraseña UNA SOLA VEZ al admin\*\* (patrón TASK-019, nunca en logs). \*\*Validación Forma B\*\* (invariante AGENTS.md — "crear usuario"): errores por campo con `flash_set('errores', $errores)` + `old_set($_POST)` + redirect PRG; la vista pinta `flash_get('errores')` y `old_get()`, y se limpia con `old_clear()` al éxito.
+  Notes: `UsuarioController::crear()` (GET/POST, ruta whitelisteada) con `requerirSesion()` + `requiereRol(['admin'])` + `csrf_verify()` en POST. Valida Forma B: `rol` whitelist `['admin','junta','usuario']`, nombre<=100, al menos uno de username/cédula/email (si faltan los 3 marca error en los 3 campos), formato+unicidad por campo (`existeUsername/Cedula/Email`), teléfono formato opcional, contraseña opcional min 8. En error: `flash_set('errores')` + `old_set($_POST sin password)` + PRG a `?c=Usuario&a=crear`; éxito: `old_clear()`. Crea con `UsuarioRepository::crear()` pasando `'activo'=>1` explícito y `'codigo_activacion_hash'=>null` + `password_hash()` (default repo sigue `0` para carga masiva/inquilinos). Password: si vacía genera 12 chars aleatorios (`random_int`, alfabeto sin ambiguos); se muestra **una sola vez** via `flash_set('credenciales_usuario', {identificador,password,generada,nombre})` + redirect a listar, donde `index.php` la consume y la muestra en modal Bootstrap (copiar); nunca se loguea ni se guarda en `old`. Defensa carrera: captura `PDOException` 23000/1062 → flash `error` genérico + preserva old (sin 500). Repo expandido (sin borrar métodos previos): `existeUsername(string $username, ?int $excluir_id = null): bool`, `existeCedula(...)`, `existeEmail(...)` vía `existeCampoUnico()` interno (campo literal interno, valor/excluir_id bind); `$excluir_id` queda listo para TASK-056.
 
 \- [ ] \*\*TASK-056\*\* — Crear `UsuarioController::editar` y desactivar
 
