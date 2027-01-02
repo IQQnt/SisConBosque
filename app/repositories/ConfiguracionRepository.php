@@ -42,4 +42,23 @@ class ConfiguracionRepository
 
         return $fila === false ? null : $fila;
     }
+
+    /**
+     * Actualiza la cuota ordinaria mensual en la fila única de configuración (id=1).
+     */
+    public function actualizar(float $valor, int $usuario_id): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE configuracion
+             SET cuota_ordinaria_usd = :valor,
+                 actualizado_por = :uid,
+                 actualizado_en = NOW()
+             WHERE id = 1'
+        );
+
+        $stmt->execute([
+            ':valor' => round($valor, 2),
+            ':uid' => $usuario_id,
+        ]);
+    }
 }
