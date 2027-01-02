@@ -185,10 +185,40 @@ class UsuarioRepository
     /**
      * Indica si ya existe un usuario con el username indicado.
      */
-    public function existeUsername(string $username): bool
+    public function existeUsername(string $username, ?int $excluir_id = null): bool
     {
-        $stmt = $this->pdo->prepare('SELECT 1 FROM usuarios WHERE username = :username LIMIT 1');
-        $stmt->execute([':username' => $username]);
+        return $this->existeCampoUnico('username', $username, $excluir_id);
+    }
+
+    /**
+     * Indica si ya existe un usuario con la cédula indicada.
+     */
+    public function existeCedula(string $cedula, ?int $excluir_id = null): bool
+    {
+        return $this->existeCampoUnico('cedula', $cedula, $excluir_id);
+    }
+
+    /**
+     * Indica si ya existe un usuario con el email indicado.
+     */
+    public function existeEmail(string $email, ?int $excluir_id = null): bool
+    {
+        return $this->existeCampoUnico('email', $email, $excluir_id);
+    }
+
+    private function existeCampoUnico(string $campo, string $valor, ?int $excluir_id = null): bool
+    {
+        $sql = "SELECT 1 FROM usuarios WHERE {$campo} = :valor";
+        $params = [':valor' => $valor];
+
+        if ($excluir_id !== null) {
+            $sql .= ' AND id <> :excluir_id';
+            $params[':excluir_id'] = $excluir_id;
+        }
+
+        $sql .= ' LIMIT 1';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
 
         return $stmt->fetchColumn() !== false;
     }

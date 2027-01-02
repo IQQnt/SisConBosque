@@ -159,5 +159,84 @@ require dirname(__DIR__, 2) . '/layouts/navbar.php';
         </nav>
     <?php endif; ?>
 </main>
+
+<?php if (is_array($credenciales ?? null) && isset($credenciales['identificador'], $credenciales['password'])): ?>
+    <?php
+        $cred_identificador = htmlspecialchars((string) $credenciales['identificador'], ENT_QUOTES, 'UTF-8');
+        $cred_password = htmlspecialchars((string) $credenciales['password'], ENT_QUOTES, 'UTF-8');
+        $cred_nombre = htmlspecialchars((string) ($credenciales['nombre'] ?? $credenciales['identificador']), ENT_QUOTES, 'UTF-8');
+    ?>
+    <div class="modal fade" id="modalCredencialesUsuario" tabindex="-1" aria-labelledby="modalCredencialesUsuarioLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalCredencialesUsuarioLabel">Credenciales del usuario</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning" role="alert">
+                        Esta contraseña <strong>no se volverá a mostrar</strong>. Cópiala y entrégala al usuario ahora.
+                    </div>
+                    <p class="mb-2"><strong>Usuario:</strong> <?= $cred_nombre ?></p>
+                    <div class="mb-3">
+                        <label for="credIdentificador" class="form-label">Identificador de acceso</label>
+                        <input type="text" class="form-control" id="credIdentificador" value="<?= $cred_identificador ?>" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="credPasswordUsuario" class="form-label">Contraseña</label>
+                        <input type="text" class="form-control" id="credPasswordUsuario" value="<?= $cred_password ?>" readonly>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="btnCopiarCredencialesUsuario">Copiar credenciales</button>
+                    <span id="copiarEstadoUsuario" class="small text-success ms-2" aria-live="polite"></span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php if (is_array($credenciales ?? null) && isset($credenciales['identificador'], $credenciales['password'])): ?>
+<script>
+(function () {
+    var modalEl = document.getElementById('modalCredencialesUsuario');
+    if (modalEl && window.bootstrap) {
+        var modal = new bootstrap.Modal(modalEl);
+        modal.show();
+    }
+
+    var btn = document.getElementById('btnCopiarCredencialesUsuario');
+    var estado = document.getElementById('copiarEstadoUsuario');
+    if (btn) {
+        btn.addEventListener('click', function () {
+            var u = document.getElementById('credIdentificador').value;
+            var p = document.getElementById('credPasswordUsuario').value;
+            var texto = 'Usuario: ' + u + '\nContraseña: ' + p;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(texto).then(function () {
+                    if (estado) { estado.textContent = 'Copiado.'; }
+                }, function () {
+                    if (estado) { estado.textContent = 'No se pudo copiar automáticamente.'; }
+                });
+            } else {
+                var ta = document.createElement('textarea');
+                ta.value = texto;
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    if (estado) { estado.textContent = 'Copiado.'; }
+                } catch (e) {
+                    if (estado) { estado.textContent = 'No se pudo copiar automáticamente.'; }
+                }
+                document.body.removeChild(ta);
+            }
+        });
+    }
+})();
+</script>
+<?php endif; ?>
 </body>
 </html>
