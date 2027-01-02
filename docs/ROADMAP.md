@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 65/78 tasks complete
+**Status:** 66/78 tasks complete
 
 **Current Phase:** Phase 8 — Configuración
 
@@ -32,7 +32,7 @@
 
 | 7 — Gestión de usuarios | 5/5 | Done | TASK-053, TASK-054, TASK-055, TASK-056, TASK-057 |
 
-| 8 — Configuración | 1/3 | In progress | TASK-058 |
+| 8 — Configuración | 2/3 | In progress | TASK-058, TASK-059 |
 
 | 9 — Cierre | 1/12 | In progress | TASK-078 |
 
@@ -680,11 +680,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `ConfiguracionRepository` existía con `crear()` (TASK-009) y `obtener(): ?array` (TASK-028, SELECT fila única `id=1`, `null` si no existe; fallback `CUOTA_ORDINARIA_USD` en caller). \*\*CONSERVAR ambos\*\*. Agregado `actualizar(float $valor, int $usuario_id): void` — PDO prepared `UPDATE configuracion SET cuota_ordinaria_usd = :valor, actualizado_por = :uid, actualizado_en = NOW() WHERE id = 1`, con `round($valor, 2)` antes de vincular. No valida `> 0` ni retorna estado (validación/PRG en TASK-059).
 
-\- [ ] \*\*TASK-059\*\* — Crear `ConfiguracionController::index` y actualizar
+\- [x] \*\*TASK-059\*\* — Crear `ConfiguracionController::index` y actualizar
 
   Files: `app/controllers/ConfiguracionController.php`, `app/views/admin/configuracion/index.php`
 
-  Notes: \*\*Ruta: GET `?c=Configuracion&a=index`\*\* (muestra form) + \*\*POST `?c=Configuracion&a=actualizar`\*\* (procesa). El form action apunta a `?c=Configuracion&a=actualizar`. (Ambas rutas ya whitelisteadas en routes.php — TASK-006.) Requiere rol `admin` + CSRF. Form: input único `cuota_ordinaria_usd`. Valida numérico y `> 0`. \*\*Forma B\*\* si inválido (invariante AGENTS.md para "configuración"): error por campo `cuota_ordinaria_usd` + `old_set`/`old_get` + PRG a `?c=Configuracion&a=index`; `old_clear()` + flash éxito al guardar. `ConfiguracionRepository::actualizar($valor, $usuario_id)` (el repo hace el UPDATE con `WHERE id=1` internamente). Ojo: `ConfiguracionController` debe existir con ambos métodos `index()` y `actualizar()` públicos (`routes.php` whitelistea `index` y `actualizar`).
+  Notes: `ConfiguracionController::index()` (GET; requiere sesión + rol admin; si POST delega en `actualizar()`): lee `ConfiguracionRepository::obtener()` con fallback `CUOTA_ORDINARIA_USD`; pasa `$cuota_actual`, `$actualizado_en`, `$errores`, `$flash_error`, `$flash_exito` a `admin/configuracion/index.php` (vista escapa HTML, input `cuota_ordinaria_usd` con `old_get`, `csrf_field()`, form POST a `?c=Configuracion&a=actualizar`, `format_fecha()` para `actualizado_en`). `actualizar()` (POST; auth admin + `csrf_verify()`): valida `cuota_ordinaria_usd` vacío/no numérico/no finito/≤0/>99999999.99 con error por campo; error → `flash_set('errores')` + `old_set($_POST)` + PRG a `?c=Configuracion&a=index`; éxito → `round((float)$raw, 2)` + `ConfiguracionRepository::actualizar($valor, (int)$_SESSION['usuario_id'])` + `old_clear()` + flash éxito + PRG a index. Rutas `index`/`actualizar` ya whitelisteadas en `routes.php` (TASK-006).
 
 \- [ ] \*\*TASK-060\*\* — Usar `configuracion.cuota_ordinaria_usd` en `PagoController::subirComprobante`
 
