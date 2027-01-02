@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 61/75 tasks complete
+**Status:** 62/75 tasks complete
 
 **Current Phase:** Phase 7 — Gestión de usuarios (admin)
 
@@ -30,7 +30,7 @@
 
 | 6 — Recaudaciones extraordinarias | 6/6 | Done | TASK-047, TASK-048, TASK-049, TASK-050, TASK-051, TASK-052 |
 
-| 7 — Gestión de usuarios | 3/5 | In progress | TASK-053, TASK-054, TASK-055 |
+| 7 — Gestión de usuarios | 4/5 | In progress | TASK-053, TASK-054, TASK-055, TASK-056 |
 
 | 8 — Configuración | 0/3 | Not started | - |
 
@@ -644,11 +644,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
   Notes: `UsuarioController::crear()` (GET/POST, ruta whitelisteada) con `requerirSesion()` + `requiereRol(['admin'])` + `csrf_verify()` en POST. Valida Forma B: `rol` whitelist `['admin','junta','usuario']`, nombre<=100, al menos uno de username/cédula/email (si faltan los 3 marca error en los 3 campos), formato+unicidad por campo (`existeUsername/Cedula/Email`), teléfono formato opcional, contraseña opcional min 8. En error: `flash_set('errores')` + `old_set($_POST sin password)` + PRG a `?c=Usuario&a=crear`; éxito: `old_clear()`. Crea con `UsuarioRepository::crear()` pasando `'activo'=>1` explícito y `'codigo_activacion_hash'=>null` + `password_hash()` (default repo sigue `0` para carga masiva/inquilinos). Password: si vacía genera 12 chars aleatorios (`random_int`, alfabeto sin ambiguos); se muestra **una sola vez** via `flash_set('credenciales_usuario', {identificador,password,generada,nombre})` + redirect a listar, donde `index.php` la consume y la muestra en modal Bootstrap (copiar); nunca se loguea ni se guarda en `old`. Defensa carrera: captura `PDOException` 23000/1062 → flash `error` genérico + preserva old (sin 500). Repo expandido (sin borrar métodos previos): `existeUsername(string $username, ?int $excluir_id = null): bool`, `existeCedula(...)`, `existeEmail(...)` vía `existeCampoUnico()` interno (campo literal interno, valor/excluir_id bind); `$excluir_id` queda listo para TASK-056.
 
-\- [ ] \*\*TASK-056\*\* — Crear `UsuarioController::editar` y desactivar
+\- [x] \*\*TASK-056\*\* — Crear `UsuarioController::editar` y desactivar
 
   Files: `app/controllers/UsuarioController.php`, `app/views/admin/usuarios/form.php`
 
-  Notes: Requiere rol `admin` + CSRF. Permite cambiar los campos de perfil/rol (`nombre`, `username`, `cedula`, `email`, `telefono`, `rol`) — \*\*NO `password_hash` y NO `activo` desde editar\*\* (aclaración al texto original "todos los campos excepto `password_hash`": el campo `activo` NO es editable en el form; desactivar es acción separada y `actualizar()` no debe modificar `activo`, evitando reactivaciones accidentales o bypass de activación). Reutiliza la vista `app/views/admin/usuarios/form.php` de TASK-055 (ya incluida en `Files` arriba; en edición no se pide contraseña y action apunta a `?c=Usuario&a=editar`). Botón "Desactivar" → POST a `?c=Usuario&a=desactivar` (método `desactivar()` en `UsuarioController` + ruta `desactivar` POST ya whitelisteada en `routes.php`, no requiere tocar `routes.php`) que llama a `UsuarioRepository::desactivar($id)` incrementando `sesion_version` (coherencia TASK-020/057 — sesión del desactivado muere en el siguiente request; nunca `DELETE FROM`). \*\*Cambio de `rol` e invalidación de sesión\*\*: como `requerirSesion()` solo compara `sesion_version` y `requiereRol()` lee `$_SESSION['rol']` cacheado en sesión, si en editar cambia `rol` respecto al valor actual en BD, el UPDATE debe incrementar también `sesion_version = sesion_version + 1` para que la sesión abierta del usuario se invalide y renueve su rol en el próximo login. \*\*Validación Forma B\*\* (errores por campo + `old_set`/`old_get` + PRG; mínimo uno de username/cédula/email).
+  Notes: `editar()` (GET/POST, ruta whitelisteada) con `requerirSesion()` + `requiereRol(['admin'])` + `csrf_verify()` en POST. Valida `id` GET numérico>0 y existencia (si no, `render_error(404)`); POST usa `?id=` en action. Reutiliza `form.php` (sin campo password en edición; action `?c=Usuario&a=editar&id=`). Validación Forma B compartida con crear (`extraerCamposPerfil()`/`validarCamposPerfil($datos,$repo,$excluir_id)`): whitelist rol, nombre<=100, mínimo un identificador, formato+unicidad con `$excluir_id` (`existeUsername/Cedula/Email`), teléfono opcional; error → `flash_set('errores')`+`old_set($_POST)`+PRG a editar; éxito → `old_clear()`+flash+PRG a listar. `actualizar()` recibe solo `[rol,nombre,username,cedula,email,telefono]` (nunca `password_hash`/`activo`); si retorna `false` (id inexistente) → 404. `desactivar()` (POST, ruta whitelisteada) con auth admin+CSRF, valida `id` POST, 404 si no existe, bloquea auto-desactivación (`usuario_id` sesión) con flash error+redirect a editar, si ya inactivo flash exito idempotente; llama `UsuarioRepository::desactivar($id)` (`activo=0` + `sesion_version+1`, nunca DELETE) y PRG a listar. Cambio de rol invalida sesión por bump de `sesion_version` en repo (`requerirSesion()` compara versión). Defensa 23000/1062 en crear/editar vía `manejarErrorDuplicado()` (flash error genérico + preserva old sin password + PRG, sin 500).
 
 \- [ ] \*\*TASK-057\*\* — Crear `UsuarioController::resetPassword`
 
