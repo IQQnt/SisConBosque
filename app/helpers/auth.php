@@ -44,7 +44,7 @@ function requerirSesion(): void
 
         session_start();
         session_regenerate_id(true);
-        _auth_set_flash_error('Tu sesión expiró por cambio de contraseña');
+        _auth_set_flash_error('Tu sesión expiró por un cambio en tu cuenta. Inicia sesión de nuevo.');
         header('Location: ?c=Auth&a=login');
         exit;
     }
