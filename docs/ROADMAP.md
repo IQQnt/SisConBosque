@@ -4,7 +4,7 @@
 
 \# Se carga cuando el agente necesita saber qué construir a continuación.
 
-**Status:** 64/78 tasks complete
+**Status:** 65/78 tasks complete
 
 **Current Phase:** Phase 8 — Configuración
 
@@ -32,7 +32,7 @@
 
 | 7 — Gestión de usuarios | 5/5 | Done | TASK-053, TASK-054, TASK-055, TASK-056, TASK-057 |
 
-| 8 — Configuración | 0/3 | Not started | - |
+| 8 — Configuración | 1/3 | In progress | TASK-058 |
 
 | 9 — Cierre | 1/12 | In progress | TASK-078 |
 
@@ -674,11 +674,11 @@ Notes: decisiones tomadas, [POR DEFINIR] encontrados, dependencias
 
 3\. Valor ≤ 0 es rechazado.
 
-\- [ ] \*\*TASK-058\*\* — Crear `ConfiguracionRepository`
+\- [x] \*\*TASK-058\*\* — Crear `ConfiguracionRepository`
 
   Files: `app/repositories/ConfiguracionRepository.php`
 
-  Notes: `ConfiguracionRepository` ya existe (creado en TASK-009 con `crear()`, más `obtener()` mínimo de TASK-028). \*\*CONSERVAR `crear()`\*\* (usado por SetupController) y \*\*conservar/verificar `obtener()` (ya existe, NO volver a declararlo)\*\*: SELECT fila única `id=1`; retorna array o `null` si no existe (fallback a `CUOTA_ORDINARIA_USD` en el caller). \*\*Añadir `actualizar($valor, $usuario_id)`\*\*: UPDATE con `cuota_ordinaria_usd = :valor`, `actualizado_por = :uid`, `actualizado_en = NOW()` WHERE id=1. PDO prepared.
+  Notes: `ConfiguracionRepository` existía con `crear()` (TASK-009) y `obtener(): ?array` (TASK-028, SELECT fila única `id=1`, `null` si no existe; fallback `CUOTA_ORDINARIA_USD` en caller). \*\*CONSERVAR ambos\*\*. Agregado `actualizar(float $valor, int $usuario_id): void` — PDO prepared `UPDATE configuracion SET cuota_ordinaria_usd = :valor, actualizado_por = :uid, actualizado_en = NOW() WHERE id = 1`, con `round($valor, 2)` antes de vincular. No valida `> 0` ni retorna estado (validación/PRG en TASK-059).
 
 \- [ ] \*\*TASK-059\*\* — Crear `ConfiguracionController::index` y actualizar
 
